@@ -86,3 +86,7 @@ C04	lenses-enterprise/src/features/clear/requirements/RequirementTable.test.tsx	
 C05	lenses-enterprise/src/features/clear/requirements/RequirementInspectDialog.tsx	^export function RequirementInspectDialog
 C05	lenses-enterprise/src/features/clear/requirements/PhaseQueueDialog.tsx	^export function PhaseQueueDialog
 C05	lenses-enterprise/src/features/clear/requirements/RequirementDialogs.test.tsx	marks only the requirement's phase as current
+C06	lenses-enterprise/src/features/clear/shell/useFocusModeState.ts	^export function useFocusModeState
+C06	lenses-enterprise/src/features/clear/ui/FocusButton.tsx	^export function FocusButton
+C06	lenses-enterprise/src/features/clear/shell/FocusMode.test.tsx	Escape leaves the mode on while a dialog is open
+C06	lenses-enterprise/src/features/clear/shell/FocusMode.test.tsx	leaving the page ends focus mode
