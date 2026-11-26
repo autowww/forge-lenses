@@ -53,3 +53,21 @@ export function lensesCollectionTablesEnabled(): boolean {
 export function lensesSettingsWorkspacesEnabled(): boolean {
   return flag('VITE_LENSES_SETTINGS_WORKSPACES', 'lenses_settings_workspaces')
 }
+
+/** Clear UI shell. Off unless localStorage or Vite env opts in; Electron studio does not enable it. */
+export const LENSES_CLEAR_UI_STORAGE_KEY = 'lenses_clear_ui'
+
+export const LENSES_CLEAR_UI_ENV_KEY = 'VITE_LENSES_CLEAR_UI'
+
+export function lensesClearUiEnabled(): boolean {
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = window.localStorage.getItem(LENSES_CLEAR_UI_STORAGE_KEY)
+      if (stored === '1') return true
+      if (stored === '0') return false
+    } catch {
+      // A blocked storage read is no override.
+    }
+  }
+  return envTruthy(import.meta.env[LENSES_CLEAR_UI_ENV_KEY] as string | undefined)
+}
