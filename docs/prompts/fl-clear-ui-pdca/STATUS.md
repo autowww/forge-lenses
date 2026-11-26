@@ -61,8 +61,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | C05 | green | 1 | bbfe3c2 | quick-inspect and phase-queue dialogs. Known gap: quick inspect shows no outcome text until P6 (the list does not carry it). Fable: link-as-button underline rule in `clear-ui.css`, committed separately. |
 | C06 | green | 1 | 023c992 | Focus mode. Decision: the button reads "Focus" or "Exit focus" (no `aria-pressed`, so the visible and accessible names agree); coming back to the page the mode was turned on for restores it. |
 | C07 | green | 1 | 04016a3 | toolbar and view state in the URL. The executor found a false positive in Fable's stylesheet check (a modifier class before `::before` read as a custom property); Fable fixed the check (with a test of the reader) and restored the plain selectors. Default swimlanes are None; UX review at G3 may revisit. |
-| C08 | ready | 0 | | page assembly with data states behind the flag |
-| C09 | planned | 0 | | old record page opens key and section URLs (added at G2: until P6 the record page is the old one, which could not open a key URL) |
+| C08 | green | 1 | 6c4480b | page assembly with data states behind the flag. Whole-project type check clean (48 s). To examine in the browser stage: where focus lands after closing a quick inspect that was opened from a phase queue. |
+| C09 | ready | 0 | | old record page opens key and section URLs (added at G2: until P6 the record page is the old one, which could not open a key URL) |
 | C-T1 | planned | 0 | | specs (Grok) |
 | C-T2 | planned | 0 | | run and findings (Grok) |
 | C-T3 | planned | 0 | | remediation (Fable) |

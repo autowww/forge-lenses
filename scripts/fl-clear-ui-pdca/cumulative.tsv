@@ -94,3 +94,7 @@ C07	lenses-enterprise/src/features/clear/requirements/viewState.ts	^export funct
 C07	lenses-enterprise/src/features/clear/requirements/viewState.test.ts	round-trips every combination
 C07	lenses-enterprise/src/features/clear/requirements/RequirementsToolbar.tsx	^export function RequirementsToolbar
 C07	lenses-enterprise/src/features/clear/styles/featureStyles.test.ts	not modifier classes followed by a pseudo-element
+C08	lenses-enterprise/src/features/clear/requirements/RequirementsFlowPage.tsx	^export function RequirementsFlowPage
+C08	lenses-enterprise/src/features/clear/requirements/RequirementsFlowPage.test.tsx	stale data shows the refresh notice and disables every action
+C08	lenses-enterprise/src/features/clear/requirements/RequirementsFlowPage.test.tsx	never the server's error text
+C08	lenses-enterprise/src/App.tsx	lensesClearUiEnabled\(\) \? <RequirementsFlowPage /> : <RequirementsPage />
