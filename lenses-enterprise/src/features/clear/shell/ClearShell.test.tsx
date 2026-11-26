@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ClearShell } from './ClearShell'
 import { currentDestination } from './clearNav'
 
@@ -57,6 +57,10 @@ function primaryList(): HTMLElement {
 }
 
 describe('ClearShell', () => {
+  beforeEach(() => {
+    localStorage.removeItem('lenses_clear_theme')
+  })
+
   it('renders one primary navigation with the four destinations in order', () => {
     renderShell('/wiki')
     const navs = screen.getAllByRole('navigation')
@@ -132,6 +136,7 @@ describe('ClearShell', () => {
   })
 
   it('the root is scoped and themed', () => {
+    localStorage.setItem('lenses_clear_theme', 'light')
     renderShell('/wiki')
     const root = screen.getByTestId('clear-shell')
     expect(root).toHaveClass('lc-root')
@@ -183,5 +188,25 @@ describe('ClearShell', () => {
     expect(settings).not.toBeNull()
     expect(settings).toHaveAttribute('aria-label', 'Settings')
     expect(settings).toHaveAttribute('href', '/settings/models')
+  })
+
+  it('the theme toggle switches the root attribute and its pressed state', () => {
+    localStorage.setItem('lenses_clear_theme', 'light')
+    renderShell('/wiki')
+    const toggle = screen.getByRole('button', { name: 'Dark theme' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    const settings = document.querySelector('a.lc-topbar__mobile-settings')
+    expect(toggle.closest('.lc-topbar__actions')).not.toBeNull()
+    expect(toggle.nextElementSibling).toBe(settings)
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('clear-shell')).toHaveAttribute('data-lc-theme', 'dark')
+  })
+
+  it('a stored dark theme is applied on first render', () => {
+    localStorage.setItem('lenses_clear_theme', 'dark')
+    renderShell('/wiki')
+    expect(screen.getByTestId('clear-shell')).toHaveAttribute('data-lc-theme', 'dark')
+    expect(screen.getByRole('button', { name: 'Dark theme' })).toHaveAttribute('aria-pressed', 'true')
   })
 })

@@ -5,6 +5,7 @@ import { SurfaceRouteGuard } from '../../../components/SurfaceRouteGuard'
 import { MobileNav } from './MobileNav'
 import { PrimaryNav } from './PrimaryNav'
 import { TopBar } from './TopBar'
+import { useClearTheme } from './useClearTheme'
 import '../styles/clear-ui.css'
 
 function focusMain(event: MouseEvent<HTMLAnchorElement>) {
@@ -13,14 +14,15 @@ function focusMain(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 export function ClearShell() {
+  const { theme, toggleTheme } = useClearTheme()
   return (
-    <div className="lc-root" data-lc-theme="light" data-testid="clear-shell">
+    <div className="lc-root" data-lc-theme={theme} data-testid="clear-shell">
       <a className="lc-skip-link" href="#lc-main" onClick={focusMain}>
         Skip to content
       </a>
       <PrimaryNav />
       <div className="lc-main-wrap">
-        <TopBar />
+        <TopBar theme={theme} onToggleTheme={toggleTheme} />
         <main id="lc-main" className="lc-main" tabIndex={-1}>
           <div id={STUDIO_EXPORT_ROOT_ID}>
             <StudioRouteListener />

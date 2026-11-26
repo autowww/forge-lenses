@@ -526,3 +526,93 @@
     padding: 28px 20px 100px;
   }
 }
+
+.lc-dialog {
+  width: 610px;
+  max-width: min(610px, calc(100vw - 30px));
+  max-height: calc(100dvh - 50px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--lc-border);
+  border-radius: 13px;
+  background: var(--lc-surface);
+  color: var(--lc-text);
+  box-shadow: var(--lc-shadow);
+  font: inherit;
+}
+
+.lc-dialog--wide {
+  width: 760px;
+  max-width: min(760px, calc(100vw - 30px));
+}
+
+.lc-dialog::backdrop {
+  background: #08101d66;
+  backdrop-filter: blur(3px);
+}
+
+.lc-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 27px 16px;
+}
+
+.lc-dialog__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+
+.lc-dialog__body {
+  padding: 0 27px 26px;
+}
+
+.lc-dialog__body > p {
+  margin: 0 0 22px;
+  color: var(--lc-muted);
+  font-size: 14px;
+}
+
+.lc-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 18px 27px;
+  border-top: 1px solid var(--lc-border);
+  background: var(--lc-bg);
+}
+
+.lc-icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lc-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lc-icon-button:hover {
+  background: var(--lc-subtle);
+  color: var(--lc-text);
+}
+
+.lc-icon-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

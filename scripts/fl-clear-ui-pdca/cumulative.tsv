@@ -43,3 +43,7 @@ B03	lenses-enterprise/src/features/clear/shell/ClearShell.tsx	data-testid="clear
 B03	lenses-enterprise/src/features/clear/shell/pickStudioShell.ts	^export function pickStudioShell
 B03	lenses-enterprise/src/components/Layout.tsx	studioShell === 'clear'
 B03	lenses-enterprise/src/features/clear/shell/ClearShell.test.tsx	renders one primary navigation with the four destinations in order
+B04	lenses-enterprise/src/features/clear/shell/MobileNav.tsx	data-testid="clear-mobile-nav"
+B04	lenses-enterprise/src/features/clear/shell/ClearShell.tsx	lc-skip-link
+B04	lenses-enterprise/src/features/clear/styles/clear-ui.css	max-width: 700px
+B04	lenses-enterprise/src/features/clear/shell/ClearShell.test.tsx	the skip link is the first focusable element
