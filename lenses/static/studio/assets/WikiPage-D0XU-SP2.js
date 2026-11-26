@@ -1,1 +1,0 @@
-import{n as e}from"./pages-CoFekkaV.js";export{e as WikiPage};

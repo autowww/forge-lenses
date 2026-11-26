@@ -1,0 +1,1 @@
+import{P as e}from"./copilot-DEBHPcFA.js";var t=e();function n(){return(0,t.jsxs)(t.Fragment,{children:[(0,t.jsx)(`h1`,{children:`Setup`}),(0,t.jsx)(`p`,{children:`The setup wizards run in their own page outside Studio.`}),(0,t.jsx)(`a`,{className:`lc-button lc-button--primary`,href:`/wizards`,target:`_top`,children:`Open setup wizards`})]})}export{n as SetupPage};

@@ -1,7 +1,7 @@
 {
   "name": "lenses-enterprise",
   "private": true,
-  "version": "1.0.109",
+  "version": "1.0.112",
   "type": "module",
   "engines": {
     "node": ">=20.12.0"

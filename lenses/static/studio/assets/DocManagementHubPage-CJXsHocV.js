@@ -1,0 +1,1 @@
+import{mt as e}from"./pages-CSnaiFkL.js";export{e as DocManagementHubPage};

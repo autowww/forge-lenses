@@ -1,1 +1,0 @@
-import{t as e}from"./jspdf-D2xrgBBt.js";export{e as default,e as jsPDF};

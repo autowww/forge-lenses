@@ -1,0 +1,1 @@
+import{c as e}from"./pages-CSnaiFkL.js";export{e as UxInsightsPage};

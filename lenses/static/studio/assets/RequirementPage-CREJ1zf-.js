@@ -1,0 +1,1 @@
+import{b as e}from"./pages-CSnaiFkL.js";export{e as RequirementPage};
