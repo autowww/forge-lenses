@@ -1,11 +1,15 @@
-import type { PhaseId, PhaseSummary, RequirementItem } from '../api/requirements'
-import { columnsFor, PHASE_CAPTIONS } from './flowModel'
-import { RequirementCard } from './RequirementCard'
+import { useState } from 'react'
+import type { PhaseId, PhaseSummary, RepoSummary, RequirementItem } from '../api/requirements'
+import { columnsFor, lanesFor, PHASE_CAPTIONS, type FlowLane, type Grouping } from './flowModel'
+import { FlowCell } from './FlowCell'
+import { Swimlane } from './Swimlane'
 import '../styles/clear-flow.css'
 
 type RequirementFlowProps = {
   phases: PhaseSummary[]
   items: RequirementItem[]
+  grouping?: Grouping
+  repos?: RepoSummary[]
   showRepo?: boolean
   blockedBy?: string
   onInspect: (key: string) => void
@@ -25,20 +29,68 @@ function unplacedNotice(items: RequirementItem[]): string {
   return `${items.length} requirements are in a phase this version of Studio does not show: ${titles}.`
 }
 
+type LaneListProps = {
+  lanes: FlowLane[]
+  phases: PhaseSummary[]
+  showRepo: boolean
+  blockedBy?: string
+  onInspect: (key: string) => void
+}
+
+function LaneList({ lanes, phases, showRepo, blockedBy, onInspect }: LaneListProps) {
+  const [foldedIds, setFoldedIds] = useState<ReadonlySet<string>>(() => new Set())
+
+  function toggleLane(laneId: string) {
+    setFoldedIds((current) => {
+      const next = new Set(current)
+      if (next.has(laneId)) {
+        next.delete(laneId)
+      } else {
+        next.add(laneId)
+      }
+      return next
+    })
+  }
+
+  return (
+    <>
+      {lanes.map((lane) => (
+        <Swimlane
+          key={lane.id}
+          lane={lane}
+          phases={phases}
+          folded={foldedIds.has(lane.id)}
+          onToggle={toggleLane}
+          showRepo={showRepo}
+          blockedBy={blockedBy}
+          onInspect={onInspect}
+        />
+      ))}
+    </>
+  )
+}
+
 export function RequirementFlow({
   phases,
   items,
+  grouping = 'none',
+  repos = [],
   showRepo = false,
   blockedBy,
   onInspect,
   onOpenPhase,
 }: RequirementFlowProps) {
   const { columns, unplaced } = columnsFor(phases, items)
+  const phaseIds = new Set(phases.map((phase) => phase.id))
+  const placed = items.filter((item) => phaseIds.has(item.phase))
+  const lanes = grouping === 'none' ? [] : lanesFor(grouping, repos, placed)
+  const gridClass = grouping === 'none' ? 'lc-flow-grid' : 'lc-flow-grid lc-flow-grid--lanes'
 
   return (
     <div className="lc-flow-scroll" role="region" aria-label="Requirements flow" tabIndex={0}>
-      <div className="lc-flow-grid">
+      <div className={gridClass}>
         <div className="lc-flow-head">
+          {grouping === 'none' ? null : <div className="lc-flow-corner" aria-hidden="true" />}
           {columns.map((column) => {
             const caption = PHASE_CAPTIONS[column.phase.id]
             return (
@@ -61,34 +113,29 @@ export function RequirementFlow({
             )
           })}
         </div>
-        <div className="lc-flow-row">
-          {columns.map((column) => {
-            const empty = column.items.length === 0
-            return (
-              <div
+        {grouping === 'none' ? (
+          <div className="lc-flow-row">
+            {columns.map((column) => (
+              <FlowCell
                 key={column.phase.id}
-                className={empty ? 'lc-flow-cell lc-flow-cell--empty' : 'lc-flow-cell'}
-                data-phase={column.phase.id}
-                role="group"
-                aria-label={column.phase.label}
-              >
-                {empty ? (
-                  <span className="lc-sr-only">No requirements in {column.phase.label}</span>
-                ) : (
-                  column.items.map((item) => (
-                    <RequirementCard
-                      key={item.key}
-                      item={item}
-                      showRepo={showRepo}
-                      blockedBy={blockedBy}
-                      onInspect={onInspect}
-                    />
-                  ))
-                )}
-              </div>
-            )
-          })}
-        </div>
+                phase={column.phase}
+                items={column.items}
+                showRepo={showRepo}
+                blockedBy={blockedBy}
+                onInspect={onInspect}
+              />
+            ))}
+          </div>
+        ) : (
+          <LaneList
+            key={grouping}
+            lanes={lanes}
+            phases={phases}
+            showRepo={showRepo}
+            blockedBy={blockedBy}
+            onInspect={onInspect}
+          />
+        )}
       </div>
       {unplaced.length > 0 ? (
         <p className="lc-flow-notice" role="status">

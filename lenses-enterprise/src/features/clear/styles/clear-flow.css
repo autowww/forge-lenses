@@ -63,6 +63,70 @@
   min-height: 96px;
 }
 
+.lc-flow-grid--lanes .lc-flow-head,
+.lc-swimlane {
+  display: grid;
+  grid-template-columns: 150px repeat(5, minmax(0, 1fr));
+}
+
+.lc-swimlane + .lc-swimlane {
+  border-top: 1px solid var(--lc-border);
+}
+
+.lc-flow-corner,
+.lc-lane-label {
+  background: var(--lc-surface);
+  border-right: 1px solid var(--lc-border);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.lc-lane-toggle {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: var(--lc-space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lc-lane-toggle:hover {
+  background: var(--lc-subtle);
+}
+
+.lc-lane-toggle__name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lc-lane-toggle__count {
+  display: block;
+  margin-top: var(--lc-space-1);
+  font-size: 12px;
+  color: var(--lc-muted);
+}
+
+.lc-swimlane > .lc-flow-cell {
+  border-left: 1px solid var(--lc-border);
+}
+
+.lc-flow-cell--folded {
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.lc-lane-summary {
+  font-size: 13px;
+  color: var(--lc-muted);
+}
+
 .lc-flow-card {
   background: var(--lc-surface);
   border: 1px solid var(--lc-border);
@@ -161,5 +225,10 @@
 @media (max-width: 700px) {
   .lc-flow-grid {
     min-width: 1030px;
+  }
+
+  .lc-flow-grid--lanes .lc-flow-head,
+  .lc-swimlane {
+    grid-template-columns: 104px repeat(5, minmax(0, 1fr));
   }
 }
