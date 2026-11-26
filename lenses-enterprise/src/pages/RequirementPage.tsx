@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { apiGetJson, qs } from '../api/http'
 import { EpicHubPanel, type RequirementPanelId } from '../components/plan/EpicHubPanel'
 import { PageHeader, StatePanel } from '../components/page'
+import { requirementPath } from '../features/clear/api/requirements'
+import {
+  isRequirementKey,
+  legacyPanelForSection,
+  sectionForLegacyPanel,
+} from '../features/clear/requirement/legacyRecordScope'
+import { useLegacyKeyScope } from '../features/clear/requirement/useLegacyKeyScope'
 import { linkRunToRequirement } from '../nav/destUxRoutes'
 
 const PANELS: { id: RequirementPanelId; label: string }[] = [
@@ -20,13 +27,21 @@ type Milestone = {
 }
 
 export function RequirementPage() {
-  const { id = '' } = useParams()
-  const epicId = decodeURIComponent(id)
+  const { id = '', section } = useParams()
+  const routeId = decodeURIComponent(id)
+  const keyForm = isRequirementKey(routeId)
+  const keyScope = useLegacyKeyScope(keyForm ? routeId : null)
+  const navigate = useNavigate()
   const [sp, setSp] = useSearchParams()
-  const wbsP = sp.get('wbs_p') || ''
-  const repo = sp.get('repo') || ''
+  const queryWbs = sp.get('wbs_p') || ''
+  const queryRepo = sp.get('repo') || ''
   const linkRun = sp.get('linkRun') || ''
-  const panel = (PANELS.some((item) => item.id === sp.get('panel')) ? sp.get('panel') : 'spec') as RequirementPanelId
+  const epicId = keyForm ? keyScope.scope?.epicId || '' : routeId
+  const wbsP = keyForm ? queryWbs || keyScope.scope?.wbsP || '' : queryWbs
+  const repo = keyForm ? queryRepo || keyScope.scope?.repo || '' : queryRepo
+  const panelFromQuery = PANELS.find((item) => item.id === sp.get('panel'))?.id ?? null
+  const panel: RequirementPanelId = panelFromQuery ?? legacyPanelForSection(section) ?? 'spec'
+  const recordReady = !keyForm || keyScope.status === 'ready'
   const [hub, setHub] = useState<Record<string, unknown> | null>(null)
   const [stories, setStories] = useState<Milestone['stories']>([])
   const [elementRoom, setElementRoom] = useState('')
@@ -34,7 +49,7 @@ export function RequirementPage() {
   const [linked, setLinked] = useState(false)
 
   const load = useCallback(() => {
-    if (!wbsP || !epicId) return
+    if (!recordReady || !wbsP || !epicId) return
     const query = qs({ id: epicId, wbs_p: wbsP, repo: repo || undefined })
     void apiGetJson<Record<string, unknown>>(`/api/epic-hub${query}`)
       .then(setHub)
@@ -53,7 +68,7 @@ export function RequirementPage() {
         setElementRoom(card?.element_url || '')
       })
       .catch(() => setElementRoom(''))
-  }, [epicId, repo, wbsP])
+  }, [epicId, recordReady, repo, wbsP])
 
   useEffect(() => {
     load()
@@ -68,17 +83,29 @@ export function RequirementPage() {
   }, [linkRun, linked, repo, wbsP])
 
   const selectPanel = (next: RequirementPanelId) => {
+    if (keyForm) {
+      const params = new URLSearchParams(sp)
+      params.delete('panel')
+      const path = requirementPath(routeId, sectionForLegacyPanel(next))
+      const search = params.toString()
+      navigate(search ? `${path}?${search}` : path, { replace: true })
+      return
+    }
     const params = new URLSearchParams(scope)
     params.set('panel', next)
     setSp(params, { replace: true })
   }
+
+  const requirementsHref = keyForm
+    ? '/requirements'
+    : `/requirements${scope.toString() ? `?${scope.toString()}` : ''}`
 
   return (
     <>
       <PageHeader
         title={epicId || 'Requirement'}
         purpose="One OpenSpec change across spec, breakdown, agent, evidence, and ship."
-        preface={<Link to={`/requirements${scope.toString() ? `?${scope.toString()}` : ''}`}>← Requirements</Link>}
+        preface={<Link to={requirementsHref}>← Requirements</Link>}
       />
       <nav aria-label="Requirement panels" className="le-form-row">
         {PANELS.map((item) => (
@@ -92,7 +119,10 @@ export function RequirementPage() {
           </button>
         ))}
       </nav>
-      {!wbsP ? (
+      {keyForm && keyScope.status === 'loading' ? (
+        <StatePanel variant="loading" title="Loading requirement" />
+      ) : null}
+      {!keyForm && !wbsP ? (
         <StatePanel
           variant="empty"
           title="Missing WBS scope"
@@ -100,8 +130,11 @@ export function RequirementPage() {
           actions={<Link to="/requirements">Requirements</Link>}
         />
       ) : null}
+      {keyForm && keyScope.status === 'error' ? (
+        <StatePanel variant="error" title="Requirement could not be loaded" description={keyScope.error} />
+      ) : null}
       {error ? <StatePanel variant="error" title="Requirement could not be loaded" description={error} /> : null}
-      {wbsP && hub?.ok ? (
+      {recordReady && wbsP && hub?.ok ? (
         <EpicHubPanel
           hub={hub}
           epicId={epicId}
@@ -122,7 +155,7 @@ export function RequirementPage() {
           onRefreshComplete={load}
         />
       ) : null}
-      {wbsP && hub && hub.ok === false ? (
+      {recordReady && wbsP && hub && hub.ok === false ? (
         <StatePanel
           variant="error"
           title="Requirement not found"
