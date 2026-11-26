@@ -31,7 +31,7 @@ Shell (`shell.spec.ts`; run on `desktop-light`, `desktop-dark`, `tablet-light`, 
 - **B-S03** — Settings is one click away: the sidebar link above 700 px, the top-bar link at 700 px and below; the URL is `/studio/settings/models` and that link has `aria-current="page"`.
 - **B-S04** — Exactly one primary navigation is visible at any width: above 700 px the sidebar is visible and the bottom navigation is not; at 700 px and below the reverse. At 768 px the sidebar is visible.
 - **B-S05** — At 700 px and below every bottom-navigation link is at least 44 px high and the bottom navigation is inside the viewport (its bottom edge is not below `window.innerHeight`).
-- **B-S06** — The skip link is the first stop: from a fresh load, one `Tab` focuses `Skip to content`; `Enter` moves focus to `main#lc-main`.
+- **B-S06** — The skip link is the first stop: from a fresh load, the server-injected setup bar (`#lenses-setup-wizards`) is hidden, one `Tab` focuses `Skip to content`; `Enter` moves focus to `main#lc-main`.
 - **B-S07** — The theme toggle works and persists: its `aria-pressed` matches the starting theme; after a click the root's `data-lc-theme` flips and `localStorage.lenses_clear_theme` holds the new value; after `page.reload()` the root still has the new theme and the toggle's `aria-pressed` agrees. (The helpers seed the stored theme only when none is stored, so a reload keeps the toggled value.)
 - **B-S08** — Dark is really dark: with the root at `data-lc-theme="dark"`, the computed `background-color` of `.lc-root` is `rgb(7, 11, 18)`; with light it is not that colour.
 - **B-S09** — (negative) With the flag off (`clearFlag: 'off'`), `/requirements` shows no clear shell (`[data-testid="clear-shell"]` count 0, `main#lc-main` count 0, `.le-studio-chrome` visible with text) and `/ship?panel=pipeline` keeps its URL (path `/studio/ship`, query `panel=pipeline`).
@@ -39,18 +39,19 @@ Shell (`shell.spec.ts`; run on `desktop-light`, `desktop-dark`, `tablet-light`, 
 - **B-S11** — Other parameters survive a redirect: `/ship?panel=flows&project=alpha` ends at `/studio/ship/flows?project=alpha`.
 - **B-S12** — Ship panels switch in path form: at `/ship/environments`, clicking the `Pipeline` button in the `Ship panels` navigation gives `/studio/ship/pipeline`; `Flows` gives `/studio/ship/flows`; Ship stays the current destination throughout.
 - **B-S13** — Back does not loop: open `/requirements`, then go to `/deploy` by `page.goto`; it ends at `/studio/ship/pipeline`; `page.goBack()` returns to `/studio/requirements` and stays there.
-- **B-S14** — Setup stays inside Studio until asked: `/wizards` ends at `/studio/settings/setup` (the browser did not leave `/studio`), with an `h1` `Setup` and a link `Open setup wizards` whose `href` ends with `/wizards` and whose `target` is `_top`. Do not click it.
+- **B-S14** — Setup stays inside Studio until asked: an in-app move to `/wizards` (from `/requirements`, `history.pushState` to `/studio/wizards` followed by a `popstate` event, which is how an in-app link reaches the router) ends at `/studio/settings/setup` (the browser did not leave `/studio`), with an `h1` `Setup` and a link `Open setup wizards` whose `href` ends with `/wizards` and whose `target` is `_top`. Do not click it. A full page load of `/studio/wizards` is answered by the server and is covered by B-S20.
 - **B-S15** — A record section URL is served: `/requirements/alpha%3AM1E3/plan` keeps its URL and Requirements is the current destination; `/requirements/alpha%3AM1E3/nonsense` ends at `/studio/requirements/alpha%3AM1E3`.
 - **B-S16** — (negative) An unknown path ends at `/studio/requirements` inside the clear shell.
+- In B-S02, B-S13 and B-S16 a landing on `/studio/requirements` compares the path only, for the reason given under B-S20.
 - **B-S17** — No page inside the shell scrolls sideways at this width: `/requirements`, `/agents`, `/repos`, `/ship/environments`, `/settings/models`, `/settings/setup` each pass `expectNoHorizontalOverflow` (import it from the helpers).
 
 Legacy routes (`legacy-routes.spec.ts`; run on `desktop-light` only, in four batches):
 
 - **B-S20** — For each of the 64 entries of `LEGACY_ROUTES` (import the constant from `../../src/features/clear/shell/legacyRouteOutcomes`; assert its length is 64), one generated test: open the entry's `sample`, wait for the URL to settle, and check the outcome:
-  - `redirect`: the final path and query equal `/studio` + `to`.
-  - `same`, `fold`, `optional`: the final path equals `/studio` + the sample's path.
-  - `leave`: the same, except `local-site`, whose page has always forwarded to the websites browser: its final path is `/studio/websites/browse/index.html`.
-  - In every case the clear shell is visible and `main#lc-main` has non-empty text.
+  - `redirect`: the final path and query equal `/studio` + `to`. Two exceptions: a landing on `/requirements` compares the path only (until P3 replaces it, the old requirements page adds its own scope query after it loads); and `wizards`, where a full page load is answered by the server before the application starts, so the test expects the server page (path `/studio/wizards`, an `h1` `Setup wizards`, no clear shell).
+  - `same`, `fold`, `optional`, `leave`: the final path equals `/studio` + the sample's path.
+  - In every case except `wizards` the clear shell is visible and `main#lc-main` has non-empty text.
+  - `project-autonomy` may also call `allowConsoleError(page, /Failed to load resource.*\b404\b/)`: the autonomy-maturity server feature is off in the fixture and its API answers 404 by design.
   - Title format: `B-S20 [batchN] <legacy_id> -> <kind>`, where N is 1 to 4 and entry i (0-based) is in batch `Math.floor(i / 16) + 1`.
   - Samples that carry a made-up identifier (`s1`, `job-1`, `run-1`, `e1`, `hello`, `flow-1`, `site`, board `1`, `index.html`) may call `allowConsoleError(page, /Failed to load resource.*\b404\b/)`: the page asking for a thing that does not exist is expected. No other console error is allowed, and a 5xx is never allowed.
 - **B-S21** — The fold outcomes are honest: for every `fold` entry, `clearRedirectTarget` is not involved yet, so the test for that entry (B-S20) asserts the legacy path is kept. No extra test; this line records that a fold that starts redirecting before its phase is a failure of B-S20.
@@ -125,4 +126,8 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- **Round 1** (2026-11-26) — eight findings triaged (see the triage notes in `findings/B.md`).
+  - Product fixes: F-B-004 `4e32a4a`, F-B-002 `473a96f`, F-B-005 `85345a7`, F-B-007 `1992477`.
+  - Spec changes by Fable (scenario text above updated to match): F-B-001 path-only comparison for a landing on `/requirements`; F-B-003 B-S14 tests the in-app move and the `wizards` entry expects the server page; F-B-006 `local-site` special case removed; F-B-008 the 404 is allowed for `project-autonomy`.
+  - Bundle rebuilt and fixture restarted after the fixes.
+  - Re-run: `shell.spec.ts` on all five projects, and `legacy-routes.spec.ts` on `desktop-light` in its four batches. Both files in full, because the fixes touch shared code (page header, shell, location helper).
