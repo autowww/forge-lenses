@@ -83,3 +83,6 @@ C04	lenses-enterprise/src/features/clear/requirements/filters.ts	^export functio
 C04	lenses-enterprise/src/features/clear/requirements/filters.test.ts	every requirement is in exactly one of needs_you, in_progress and shipped
 C04	lenses-enterprise/src/features/clear/requirements/RequirementTable.tsx	^export function RequirementTable
 C04	lenses-enterprise/src/features/clear/requirements/RequirementTable.test.tsx	a click on a cell does nothing, and nothing is draggable
+C05	lenses-enterprise/src/features/clear/requirements/RequirementInspectDialog.tsx	^export function RequirementInspectDialog
+C05	lenses-enterprise/src/features/clear/requirements/PhaseQueueDialog.tsx	^export function PhaseQueueDialog
+C05	lenses-enterprise/src/features/clear/requirements/RequirementDialogs.test.tsx	marks only the requirement's phase as current

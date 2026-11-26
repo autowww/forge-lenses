@@ -58,8 +58,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | C02 | green | 1 | ad39fdf | RequirementCard, PhaseHeader, five-column flow. One deviation accepted (a space before the hidden count word so the header reads "5 requirements"). Fable polish: status-line spacing; card actions wrap and carry no underline. |
 | C03 | green | 1 | f9ec3ba | swimlanes with collapse. Deviations accepted: lane separator on following lanes only, `z-index: 1` on the sticky lane label. |
 | C04 | green | 1 | 2bf5cdc | List view and filter model. Decision: the three specific filters split the list (Shipped = shipped or closed; Needs you = the server's flag on what is not shipped; In progress = the rest), so their counts add up to All. Fable fix: no doubled border under the last stacked row. Lint evidence is the executor's run. |
-| C05 | ready | 0 | | quick-inspect and phase-queue dialogs |
-| C06 | planned | 0 | | Focus mode |
+| C05 | green | 1 | bbfe3c2 | quick-inspect and phase-queue dialogs. Known gap: quick inspect shows no outcome text until P6 (the list does not carry it). Fable: link-as-button underline rule in `clear-ui.css`, committed separately. |
+| C06 | ready | 0 | | Focus mode |
 | C07 | planned | 0 | | toolbar and view state in the URL |
 | C08 | planned | 0 | | page assembly with data states behind the flag |
 | C09 | planned | 0 | | old record page opens key and section URLs (added at G2: until P6 the record page is the old one, which could not open a key URL) |
