@@ -37,7 +37,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| B01 | ready | 0 | | flag |
+| B01 | green | 1 | d6cce29 | `lensesClearUiEnabled`, off by default, no Electron auto-on. 8 tests passed (re-run by Fable); lint clean; gate ok; diff read, no deviation. |
 | B02 | ready | 0 | | scoped tokens and primitives |
 | B03 | ready | 0 | | ClearShell, PrimaryNav, TopBar, Layout precedence |
 | B04 | ready | 0 | | MobileNav, breakpoints, skip link |
