@@ -21,8 +21,15 @@ def handle_environments_get(
     workspace_root: Path,
     path: str,
     send_json: SendJson,
+    query: str = "",
 ) -> bool:
-    p = path.rstrip("/") or "/"
+    """``path`` is the request path; ``query`` is its query string.
+
+    The server routes on a path without its query, so the query has to arrive separately.
+    A query still attached to ``path`` is honoured for callers that pass the raw target.
+    """
+    parsed = urllib.parse.urlparse(path)
+    p = parsed.path.rstrip("/") or "/"
     if not p.startswith("/api/environments"):
         return False
     if p == "/api/environments/enabled":
@@ -31,8 +38,7 @@ def handle_environments_get(
     if not experimental_environments_enabled():
         send_json(200, _disabled())
         return True
-    parsed = urllib.parse.urlparse(path)
-    qs = urllib.parse.parse_qs(parsed.query)
+    qs = urllib.parse.parse_qs(query or parsed.query)
     app = (qs.get("app") or [None])[0]
     if p == "/api/environments/log":
         send_json(200, fleet_client.provision_log(workspace_root))

@@ -1819,6 +1819,7 @@ class LensesHandler(BaseHTTPRequestHandler):
             if handle_deploy_get(
                 workspace_root=self.workspace_root,
                 path=path,
+                query=parsed.query or "",
                 send_json=self._send_json,
             ):
                 return
@@ -1829,6 +1830,7 @@ class LensesHandler(BaseHTTPRequestHandler):
             if handle_environments_get(
                 workspace_root=self.workspace_root,
                 path=path,
+                query=parsed.query or "",
                 send_json=self._send_json,
             ):
                 return

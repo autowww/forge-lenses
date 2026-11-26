@@ -39,8 +39,15 @@ def handle_deploy_get(
     workspace_root: Path,
     path: str,
     send_json: SendJson,
+    query: str = "",
 ) -> bool:
-    p = path.rstrip("/") or "/"
+    """``path`` is the request path; ``query`` is its query string.
+
+    The server routes on a path without its query, so the query has to arrive separately.
+    A query still attached to ``path`` is honoured for callers that pass the raw target.
+    """
+    parsed = urllib.parse.urlparse(path)
+    p = parsed.path.rstrip("/") or "/"
     if not p.startswith("/api/deploy"):
         return False
     if p == "/api/deploy/enabled":
@@ -49,8 +56,7 @@ def handle_deploy_get(
     if not experimental_deploy_orchestration_enabled():
         send_json(200, _disabled())
         return True
-    parsed = urllib.parse.urlparse(path)
-    qs = urllib.parse.parse_qs(parsed.query)
+    qs = urllib.parse.parse_qs(query or parsed.query)
     project = (qs.get("project") or [""])[0].strip()
     if p == "/api/deploy/pipeline":
         if not project:
