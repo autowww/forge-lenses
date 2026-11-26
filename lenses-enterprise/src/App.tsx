@@ -13,6 +13,7 @@ import { StudioCommandBarProvider } from './context/StudioCommandBarContext'
 import { StudioNavigationTrailProvider } from './context/StudioNavigationTrailContext'
 import { StudioBundleWatcher } from './components/StudioBundleWatcher'
 import { blueprintsWizardFeatureEnabled } from './util/experimentalFlags'
+import { lensesClearUiEnabled } from './util/lensesStudioFlags'
 import { ConditionalDocsHealthSummary } from './components/ConditionalStudioProviders'
 
 function LeaveToSetupWizards() {
@@ -42,6 +43,11 @@ const OverviewChartsPage = lazy(() =>
 const PlanPage = lazy(() => import('./pages/PlanPage').then((m) => ({ default: m.PlanPage })))
 const RequirementsPage = lazy(() =>
   import('./pages/RequirementsPage').then((m) => ({ default: m.RequirementsPage })),
+)
+const RequirementsFlowPage = lazy(() =>
+  import('./features/clear/requirements/RequirementsFlowPage').then((m) => ({
+    default: m.RequirementsFlowPage,
+  })),
 )
 const RequirementPage = lazy(() =>
   import('./pages/RequirementPage').then((m) => ({ default: m.RequirementPage })),
@@ -174,7 +180,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Layout />}>
               <Route index element={<Navigate to="/requirements" replace />} />
-              <Route path="requirements" element={<RequirementsPage />} />
+              <Route path="requirements" element={lensesClearUiEnabled() ? <RequirementsFlowPage /> : <RequirementsPage />} />
               <Route path="requirements/:id" element={<RequirementPage />} />
               <Route path="requirements/:id/:section" element={<RequirementPage />} />
               <Route path="agents" element={<AgentsPage />} />
