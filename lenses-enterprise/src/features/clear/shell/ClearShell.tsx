@@ -8,6 +8,7 @@ import { MobileNav } from './MobileNav'
 import { PrimaryNav } from './PrimaryNav'
 import { TopBar } from './TopBar'
 import { useClearTheme } from './useClearTheme'
+import { useHideLegacySetupBar } from './useHideLegacySetupBar'
 import '../styles/clear-ui.css'
 
 function focusMain(event: MouseEvent<HTMLAnchorElement>) {
@@ -17,6 +18,7 @@ function focusMain(event: MouseEvent<HTMLAnchorElement>) {
 
 export function ClearShell() {
   const { theme, toggleTheme } = useClearTheme()
+  useHideLegacySetupBar()
   const { pathname, search, hash } = useLocation()
   const target = clearRedirectTarget(pathname, search, hash)
   return (

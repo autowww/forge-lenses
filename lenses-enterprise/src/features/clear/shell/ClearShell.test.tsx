@@ -257,4 +257,34 @@ describe('ClearShell', () => {
     renderShell('/wiki', 'wiki-marker')
     expect(screen.getByText('wiki-marker')).toBeTruthy()
   })
+
+  it('the server-injected setup bar is hidden while the shell is mounted', () => {
+    const bar = document.createElement('div')
+    bar.id = 'lenses-setup-wizards'
+    bar.innerHTML = '<a href="/wizards">Setup wizards</a>'
+    document.body.prepend(bar)
+    try {
+      const { unmount } = renderShell('/wiki')
+      expect(bar.hidden).toBe(true)
+      expect(screen.queryByRole('link', { name: 'Setup wizards' })).toBeNull()
+      unmount()
+      expect(bar.hidden).toBe(false)
+    } finally {
+      bar.remove()
+    }
+  })
+
+  it('a setup bar that is already hidden is left as it was', () => {
+    const bar = document.createElement('div')
+    bar.id = 'lenses-setup-wizards'
+    bar.hidden = true
+    document.body.prepend(bar)
+    try {
+      const { unmount } = renderShell('/wiki')
+      unmount()
+      expect(bar.hidden).toBe(true)
+    } finally {
+      bar.remove()
+    }
+  })
 })
