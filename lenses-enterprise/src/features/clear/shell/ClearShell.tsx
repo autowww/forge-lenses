@@ -7,7 +7,9 @@ import { clearRedirectTarget } from './clearRoutes'
 import { MobileNav } from './MobileNav'
 import { PrimaryNav } from './PrimaryNav'
 import { TopBar } from './TopBar'
+import { FocusModeContext } from './focusModeContext'
 import { useClearTheme } from './useClearTheme'
+import { useFocusModeState } from './useFocusModeState'
 import { useHideLegacySetupBar } from './useHideLegacySetupBar'
 import '../styles/clear-ui.css'
 
@@ -21,22 +23,26 @@ export function ClearShell() {
   useHideLegacySetupBar()
   const { pathname, search, hash } = useLocation()
   const target = clearRedirectTarget(pathname, search, hash)
+  const focusMode = useFocusModeState(pathname)
+  const focusProps = focusMode.focused ? { 'data-lc-focus': 'true' } : {}
   return (
-    <div className="lc-root" data-lc-theme={theme} data-testid="clear-shell">
-      <a className="lc-skip-link" href="#lc-main" onClick={focusMain}>
-        Skip to content
-      </a>
-      <PrimaryNav />
-      <div className="lc-main-wrap">
-        <TopBar theme={theme} onToggleTheme={toggleTheme} />
-        <main id="lc-main" className="lc-main" tabIndex={-1}>
-          <div id={STUDIO_EXPORT_ROOT_ID}>
-            <StudioRouteListener />
-            {target !== null ? <Navigate to={target} replace /> : <SurfaceRouteGuard />}
-          </div>
-        </main>
+    <FocusModeContext.Provider value={focusMode}>
+      <div className="lc-root" data-lc-theme={theme} data-testid="clear-shell" {...focusProps}>
+        <a className="lc-skip-link" href="#lc-main" onClick={focusMain}>
+          Skip to content
+        </a>
+        <PrimaryNav />
+        <div className="lc-main-wrap">
+          <TopBar theme={theme} onToggleTheme={toggleTheme} />
+          <main id="lc-main" className="lc-main" tabIndex={-1}>
+            <div id={STUDIO_EXPORT_ROOT_ID}>
+              <StudioRouteListener />
+              {target !== null ? <Navigate to={target} replace /> : <SurfaceRouteGuard />}
+            </div>
+          </main>
+        </div>
+        <MobileNav />
       </div>
-      <MobileNav />
-    </div>
+    </FocusModeContext.Provider>
   )
 }

@@ -621,3 +621,20 @@ a.lc-button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.lc-root[data-lc-focus='true'] .lc-sidebar,
+.lc-root[data-lc-focus='true'] .lc-topbar,
+.lc-root[data-lc-focus='true'] .lc-mobile-nav {
+  display: none;
+}
+
+.lc-root[data-lc-focus='true'] .lc-main-wrap {
+  margin-left: 0;
+}
+
+.lc-root[data-lc-focus='true'] .lc-main {
+  max-width: none;
+  min-height: 100vh;
+  padding-top: var(--lc-space-6);
+  padding-bottom: var(--lc-space-7);
+}
