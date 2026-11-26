@@ -121,6 +121,11 @@
   opacity: 0.5;
 }
 
+/* A link may look like a button when it navigates to where the action is taken. */
+a.lc-button {
+  text-decoration: none;
+}
+
 .lc-button--primary {
   background: var(--lc-accent);
   border-color: var(--lc-accent);
