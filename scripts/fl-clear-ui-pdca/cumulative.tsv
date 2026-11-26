@@ -51,3 +51,10 @@ B05	lenses-enterprise/src/features/clear/ui/Dialog.tsx	showModal\(\)
 B05	lenses-enterprise/src/features/clear/shell/useClearTheme.ts	^export function useClearTheme
 B05	lenses-enterprise/src/features/clear/ui/Dialog.test.tsx	
 B05	lenses-enterprise/src/features/clear/shell/useClearTheme.test.tsx	
+B06	lenses-enterprise/src/features/clear/shell/clearRoutes.ts	^export function clearRedirectTarget
+B06	lenses-enterprise/src/features/clear/shell/clearRoutes.test.ts	a target never redirects again
+B06	lenses-enterprise/src/features/clear/shell/ClearShell.test.tsx	the routed page is not rendered while a redirect is pending
+B06	lenses-enterprise/src/App.tsx	path="ship/:panel"
+B06	lenses-enterprise/src/App.tsx	path="requirements/:id/:section"
+B06	lenses-enterprise/src/features/clear/settings/SetupPage.tsx	target="_top"
+B06	lenses-enterprise/src/pages/ShipPage.path.test.tsx	without a path parameter the query form still works
