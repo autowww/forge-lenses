@@ -20,3 +20,5 @@ S04	tests/test_clear_ui_fixture_workspace.py
 S05	lenses-enterprise/e2e/clear-ui/canary.spec.ts	
 A01	lenses/requirements/phase.py	^def map_column
 A01	tests/test_requirements_phase.py	^def test_unknown_column_raises
+A02	lenses/requirements/phase.py	^def resolve_next_action
+A02	tests/test_requirements_next_action.py	^def test_rule_precedence
