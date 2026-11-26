@@ -98,3 +98,7 @@ C08	lenses-enterprise/src/features/clear/requirements/RequirementsFlowPage.tsx	^
 C08	lenses-enterprise/src/features/clear/requirements/RequirementsFlowPage.test.tsx	stale data shows the refresh notice and disables every action
 C08	lenses-enterprise/src/features/clear/requirements/RequirementsFlowPage.test.tsx	never the server's error text
 C08	lenses-enterprise/src/App.tsx	lensesClearUiEnabled\(\) \? <RequirementsFlowPage /> : <RequirementsPage />
+C09	lenses-enterprise/src/features/clear/requirement/legacyRecordScope.ts	^export function legacyScopeFromRecord
+C09	lenses-enterprise/src/features/clear/requirement/useLegacyKeyScope.ts	^export function useLegacyKeyScope
+C09	lenses-enterprise/src/pages/RequirementPage.tsx	useLegacyKeyScope\(keyForm \? routeId : null\)
+C09	lenses-enterprise/src/pages/RequirementPage.key.test.tsx	an old-form address works as before and asks for no record

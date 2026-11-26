@@ -55,18 +55,12 @@ function decodedLocation(page: Page): { pathname: string; search: string } {
   return { pathname: decodeURIComponent(url.pathname), search: url.search }
 }
 
-const REQUIREMENTS_PATH = '/studio/requirements'
-
 /**
  * Wait until a client redirect has settled, then compare path and query separately.
- * A landing on the requirements list compares the path only: until P3 replaces it, the old
- * requirements page adds its own scope query (`wbs_p`, `repo`) after it loads.
+ * A landing on the requirements list is compared in full too: the clear requirements page
+ * (P3) adds nothing to the address on its own.
  */
 async function expectStudioLocation(page: Page, pathname: string, search = ''): Promise<void> {
-  if (pathname === REQUIREMENTS_PATH && search === '') {
-    await expect.poll(() => decodedLocation(page).pathname).toBe(pathname)
-    return
-  }
   await expect.poll(() => decodedLocation(page)).toEqual({ pathname, search })
 }
 

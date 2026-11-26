@@ -42,13 +42,13 @@ Shell (`shell.spec.ts`; run on `desktop-light`, `desktop-dark`, `tablet-light`, 
 - **B-S14** — Setup stays inside Studio until asked: an in-app move to `/wizards` (from `/requirements`, `history.pushState` to `/studio/wizards` followed by a `popstate` event, which is how an in-app link reaches the router) ends at `/studio/settings/setup` (the browser did not leave `/studio`), with an `h1` `Setup` and a link `Open setup wizards` whose `href` ends with `/wizards` and whose `target` is `_top`. Do not click it. A full page load of `/studio/wizards` is answered by the server and is covered by B-S20.
 - **B-S15** — A record section URL is served: `/requirements/alpha%3AM1E3/plan` keeps its URL and Requirements is the current destination; `/requirements/alpha%3AM1E3/nonsense` ends at `/studio/requirements/alpha%3AM1E3`.
 - **B-S16** — (negative) An unknown path ends at `/studio/requirements` inside the clear shell.
-- In B-S02, B-S13 and B-S16 a landing on `/studio/requirements` compares the path only, for the reason given under B-S20.
+- In B-S02, B-S13 and B-S16 a landing on `/studio/requirements` compared the path only during P2 (the old requirements page added its own scope query). Since P3 the clear requirements page answers that route and the comparison is path and query again.
 - **B-S17** — No page inside the shell scrolls sideways at this width: `/requirements`, `/agents`, `/repos`, `/ship/environments`, `/settings/models`, `/settings/setup` each pass `expectNoHorizontalOverflow` (import it from the helpers).
 
 Legacy routes (`legacy-routes.spec.ts`; run on `desktop-light` only, in four batches):
 
 - **B-S20** — For each of the 64 entries of `LEGACY_ROUTES` (import the constant from `../../src/features/clear/shell/legacyRouteOutcomes`; assert its length is 64), one generated test: open the entry's `sample`, wait for the URL to settle, and check the outcome:
-  - `redirect`: the final path and query equal `/studio` + `to`. Two exceptions: a landing on `/requirements` compares the path only (until P3 replaces it, the old requirements page adds its own scope query after it loads); and `wizards`, where a full page load is answered by the server before the application starts, so the test expects the server page (path `/studio/wizards`, an `h1` `Setup wizards`, no clear shell).
+  - `redirect`: the final path and query equal `/studio` + `to`. One exception: `wizards`, where a full page load is answered by the server before the application starts, so the test expects the server page (path `/studio/wizards`, an `h1` `Setup wizards`, no clear shell).
   - `same`, `fold`, `optional`, `leave`: the final path equals `/studio` + the sample's path.
   - In every case except `wizards` the clear shell is visible and `main#lc-main` has non-empty text.
   - `docs-health-session` additionally shows the text `Session not available` inside `main#lc-main`: its made-up session once unmounted the whole application (F-B-007).

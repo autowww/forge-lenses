@@ -48,10 +48,7 @@ const REQUIRED_TEXT: Readonly<Record<string, string>> = {
 function expectedUrl(entry: LegacyRoute): ExpectedUrl {
   if (entry.outcome.kind === 'redirect') {
     const target = new URL(entry.outcome.to, 'http://127.0.0.1')
-    const pathname = studioPath(target.pathname)
-    // Until P3 replaces it, the old requirements page adds its own scope query after landing.
-    const search = pathname === '/studio/requirements' && target.search === '' ? null : target.search
-    return { pathname, search }
+    return { pathname: studioPath(target.pathname), search: target.search }
   }
   const sample = new URL(entry.sample, 'http://127.0.0.1')
   return { pathname: studioPath(sample.pathname), search: null }
