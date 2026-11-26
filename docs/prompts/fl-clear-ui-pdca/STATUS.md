@@ -39,7 +39,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 |---|---|---|---|---|
 | B01 | green | 1 | d6cce29 | `lensesClearUiEnabled`, off by default, no Electron auto-on. 8 tests passed (re-run by Fable); lint clean; gate ok; diff read, no deviation. |
 | B02 | green | 1 | b63c988 | Scoped light and dark tokens, `Button`, `Badge`, `StatePanel`. 20 tests passed (re-run by Fable); lint clean; gate ok; files read. One deviation accepted: an `eslint-disable-next-line react-refresh/only-export-components` on `stateTone` in `Badge.tsx`. |
-| B03 | ready | 0 | | ClearShell, PrimaryNav, TopBar, Layout precedence |
+| B03 | green | 1 | 3c14bb3 | `ClearShell`, `PrimaryNav`, `TopBar`, `pickStudioShell`; `Layout.tsx` picks the clear shell first. 22 tests passed (re-run by Fable); gate ok. Reported red on an existing eslint error at `Layout.tsx:139` outside the diff; closed by Fable (leaf Adjust log). Fable rewrote the executor's one-line shell choice as a constant and a formatted conditional. |
 | B04 | ready | 0 | | MobileNav, breakpoints, skip link |
 | B05 | ready | 0 | | Dialog primitive and theme toggle |
 | B06 | ready | 0 | | new routes and panel redirects |

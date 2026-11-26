@@ -407,3 +407,122 @@
   margin: auto;
   padding: 44px 42px 70px;
 }
+
+.lc-skip-link {
+  position: fixed;
+  z-index: 100;
+  top: -100px;
+  left: 15px;
+  padding: 12px;
+  background: var(--lc-surface);
+  color: var(--lc-text);
+}
+
+.lc-skip-link:focus {
+  top: 12px;
+}
+
+.lc-mobile-nav {
+  display: none;
+}
+
+.lc-mobile-nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 5px;
+  color: var(--lc-muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.lc-mobile-nav__link svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lc-mobile-nav__link--current {
+  color: var(--lc-accent);
+  background: var(--lc-accent-soft);
+  border-radius: 7px;
+}
+
+.lc-topbar__mobile-settings {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--lc-muted);
+  text-decoration: none;
+}
+
+.lc-topbar__mobile-settings svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 1200px) {
+  .lc-main {
+    padding: 34px 28px 60px;
+  }
+
+  .lc-topbar {
+    padding: 0 28px;
+  }
+}
+
+@media (max-width: 900px) {
+  .lc-main {
+    padding: 30px 23px 55px;
+  }
+
+  .lc-topbar {
+    padding: 0 23px;
+  }
+}
+
+@media (max-width: 700px) {
+  .lc-sidebar {
+    display: none;
+  }
+
+  .lc-main-wrap {
+    margin-left: 0;
+  }
+
+  .lc-mobile-nav {
+    display: grid;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 7px 7px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--lc-border);
+    background: var(--lc-surface);
+  }
+
+  .lc-topbar__mobile-settings {
+    display: inline-grid;
+  }
+
+  .lc-main {
+    padding: 28px 20px 100px;
+  }
+}

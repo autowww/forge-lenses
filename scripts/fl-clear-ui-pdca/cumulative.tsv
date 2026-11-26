@@ -39,3 +39,7 @@ B02	lenses-enterprise/src/features/clear/styles/clear-ui.css	--lc-sidebar-width:
 B02	lenses-enterprise/src/features/clear/styles/clear-ui.test.ts	every selector is scoped to an lc class
 B02	lenses-enterprise/src/features/clear/ui/Button.tsx	disabledReason
 B02	lenses-enterprise/src/features/clear/ui/primitives.test.tsx	Button with a disabled reason is disabled and described by the visible reason
+B03	lenses-enterprise/src/features/clear/shell/ClearShell.tsx	data-testid="clear-shell"
+B03	lenses-enterprise/src/features/clear/shell/pickStudioShell.ts	^export function pickStudioShell
+B03	lenses-enterprise/src/components/Layout.tsx	studioShell === 'clear'
+B03	lenses-enterprise/src/features/clear/shell/ClearShell.test.tsx	renders one primary navigation with the four destinations in order

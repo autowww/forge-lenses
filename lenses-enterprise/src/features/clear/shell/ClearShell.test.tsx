@@ -1,8 +1,25 @@
-import { render, screen, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { ClearShell } from './ClearShell'
 import { currentDestination } from './clearNav'
+
+// Vitest leaves imported stylesheets empty, so the shell's display rules never
+// reach jsdom. Install the real file: media features do not match here, and the
+// default display:none rules keep the bottom nav out of the accessibility tree.
+const clearUiCss = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../styles/clear-ui.css'),
+  'utf8',
+)
+if (!document.head.querySelector('style[data-lc-test-css]')) {
+  const style = document.createElement('style')
+  style.setAttribute('data-lc-test-css', '')
+  style.textContent = clearUiCss
+  document.head.appendChild(style)
+}
 
 vi.mock('../../../components/StudioRouteListener', () => ({
   StudioRouteListener: () => null,
@@ -134,5 +151,37 @@ describe('ClearShell', () => {
   it('the brand link goes to requirements', () => {
     renderShell('/wiki')
     expect(screen.getByRole('link', { name: 'Forge Studio' })).toHaveAttribute('href', '/requirements')
+  })
+
+  it('the skip link is the first focusable element', () => {
+    renderShell('/wiki')
+    const root = document.querySelector('.lc-root')
+    expect(root).toBeInstanceOf(HTMLElement)
+    const first = (root as HTMLElement).querySelector('a, button, input, select, textarea, [tabindex]')
+    expect(first).toHaveTextContent(/^Skip to content$/)
+    expect(first?.getAttribute('href') ?? '').toMatch(/#lc-main$/)
+    expect(first).toHaveClass('lc-skip-link')
+  })
+
+  it('activating the skip link focuses main', () => {
+    renderShell('/wiki')
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }))
+    expect(document.activeElement).toBe(document.querySelector('main#lc-main'))
+  })
+
+  it('both navigations are present and only CSS chooses', () => {
+    renderShell('/wiki')
+    expect(document.querySelectorAll('.lc-sidebar')).toHaveLength(1)
+    expect(document.querySelectorAll('.lc-mobile-nav')).toHaveLength(1)
+  })
+
+  it('the top bar offers settings for small screens', () => {
+    renderShell('/wiki')
+    const header = document.querySelector('header')
+    expect(header).toBeInstanceOf(HTMLElement)
+    const settings = (header as HTMLElement).querySelector('a.lc-topbar__mobile-settings')
+    expect(settings).not.toBeNull()
+    expect(settings).toHaveAttribute('aria-label', 'Settings')
+    expect(settings).toHaveAttribute('href', '/settings/models')
   })
 })
