@@ -66,3 +66,11 @@ C01	lenses-enterprise/src/features/clear/requirements/useRequirements.ts	^export
 C01	lenses-enterprise/src/features/clear/requirements/useRequirements.test.tsx	a failed refresh keeps the data and marks it stale
 C01	lenses-enterprise/src/features/clear/requirements/useRequirements.test.tsx	loads under StrictMode
 C01	lenses-enterprise/src/features/clear/requirements/testing/sampleList.ts	^export function sampleList
+C02	lenses-enterprise/src/features/clear/requirements/flowModel.ts	^export function columnsFor
+C02	lenses-enterprise/src/features/clear/requirements/flowModel.ts	^export function cardTone
+C02	lenses-enterprise/src/features/clear/requirements/RequirementAction.tsx	^export function RequirementAction
+C02	lenses-enterprise/src/features/clear/requirements/RequirementCard.tsx	^export function RequirementCard
+C02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.tsx	aria-label="Requirements flow"
+C02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.test.tsx	nothing on the card is draggable
+C02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.test.tsx	places every requirement in the cell of its phase, once
+C02	lenses-enterprise/src/features/clear/styles/featureStyles.test.ts	takes its colours from the tokens

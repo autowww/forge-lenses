@@ -55,8 +55,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
 | C01 | green | 1 | 69ea176 | API adapter and useRequirements. Fable fix at verification: the hook stayed on "loading" under StrictMode (the in-flight marker survived the first effect's teardown); the marker is now the request's controller, cleared on unmount, with a test. |
-| C02 | ready | 0 | | RequirementCard, PhaseHeader, five-column flow |
-| C03 | planned | 0 | | swimlanes with collapse |
+| C02 | green | 1 | ad39fdf | RequirementCard, PhaseHeader, five-column flow. One deviation accepted (a space before the hidden count word so the header reads "5 requirements"). Fable polish: status-line spacing; card actions wrap and carry no underline. |
+| C03 | ready | 0 | | swimlanes with collapse |
 | C04 | planned | 0 | | List view and filter model |
 | C05 | planned | 0 | | quick-inspect and phase-queue dialogs |
 | C06 | planned | 0 | | Focus mode |
