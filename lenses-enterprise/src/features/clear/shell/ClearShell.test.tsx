@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ClearShell } from './ClearShell'
 import { currentDestination } from './clearNav'
@@ -35,6 +35,20 @@ const PRIMARY = [
   ['Repos', '/repos'],
   ['Ship', '/ship/environments'],
 ] as const
+
+function PathnameMarker() {
+  const { pathname } = useLocation()
+  return <p>{pathname}</p>
+}
+
+// The real route element leaves the application while it renders, so the spy is
+// called in the render body: a render that never commits must count too.
+const wizardRendered = vi.fn()
+
+function CountingWizard() {
+  wizardRendered()
+  return <p>wizard-rendered</p>
+}
 
 function renderShell(path: string, marker = 'page-marker') {
   return render(
@@ -208,5 +222,39 @@ describe('ClearShell', () => {
     renderShell('/wiki')
     expect(screen.getByTestId('clear-shell')).toHaveAttribute('data-lc-theme', 'dark')
     expect(screen.getByRole('button', { name: 'Dark theme' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('an old ship link lands on the path form', () => {
+    render(
+      <MemoryRouter initialEntries={['/ship?panel=pipeline']}>
+        <Routes>
+          <Route element={<ClearShell />}>
+            <Route path="*" element={<PathnameMarker />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('/ship/pipeline')).toBeTruthy()
+  })
+
+  it('the routed page is not rendered while a redirect is pending', () => {
+    wizardRendered.mockClear()
+    render(
+      <MemoryRouter initialEntries={['/wizards']}>
+        <Routes>
+          <Route element={<ClearShell />}>
+            <Route path="wizards" element={<CountingWizard />} />
+            <Route path="*" element={<PathnameMarker />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(wizardRendered).not.toHaveBeenCalled()
+    expect(screen.getByText('/settings/setup')).toBeTruthy()
+  })
+
+  it('a path without a redirect renders its page', () => {
+    renderShell('/wiki', 'wiki-marker')
+    expect(screen.getByText('wiki-marker')).toBeTruthy()
   })
 })

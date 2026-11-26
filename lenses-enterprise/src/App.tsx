@@ -114,6 +114,9 @@ const ProjectDocsHealthSessionPage = lazy(() => import('./pages/ProjectDocsHealt
 const SearchPage = lazy(() => import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })))
 const ChatPage = lazy(() => import('./pages/ChatPage').then((m) => ({ default: m.ChatPage })))
 const LlmSettingsPage = lazy(() => import('./pages/LlmSettingsPage').then((m) => ({ default: m.LlmSettingsPage })))
+const SetupPage = lazy(() =>
+  import('./features/clear/settings/SetupPage').then((m) => ({ default: m.SetupPage })),
+)
 const FleetSettingsPage = lazy(() => import('./pages/FleetSettingsPage').then((m) => ({ default: m.FleetSettingsPage })))
 const UxInsightsPage = lazy(() => import('./pages/UxInsightsPage').then((m) => ({ default: m.UxInsightsPage })))
 const AutonomyMaturityPage = lazy(() => import('./pages/AutonomyMaturityPage').then((m) => ({ default: m.AutonomyMaturityPage })))
@@ -173,10 +176,12 @@ export default function App() {
               <Route index element={<Navigate to="/requirements" replace />} />
               <Route path="requirements" element={<RequirementsPage />} />
               <Route path="requirements/:id" element={<RequirementPage />} />
+              <Route path="requirements/:id/:section" element={<RequirementPage />} />
               <Route path="agents" element={<AgentsPage />} />
               <Route path="repos" element={<ProjectsPage />} />
               <Route path="repos/:name" element={<ProjectDetailPage />} />
               <Route path="ship" element={<ShipPage />} />
+              <Route path="ship/:panel" element={<ShipPage />} />
               <Route path="today" element={<TodaySquarePage />} />
               <Route path="overview/charts" element={<OverviewChartsPage />} />
               <Route path="projects" element={<Navigate to="/repos" replace />} />
@@ -191,8 +196,10 @@ export default function App() {
               <Route path="search" element={<SearchPage />} />
               <Route path="chat" element={<ChatPage />} />
               <Route path="settings/llm" element={<LlmSettingsPage />} />
+              <Route path="settings/models" element={<LlmSettingsPage />} />
               <Route path="settings/fleet" element={<FleetSettingsPage />} />
               <Route path="settings/features" element={<SurfaceFeaturesSettingsPage />} />
+              <Route path="settings/setup" element={<SetupPage />} />
               <Route path="settings/ux-insights" element={<UxInsightsPage />} />
               <Route path="settings/agent-runtime" element={<Navigate to="/agents" replace />} />
               <Route path="governance/connectors" element={<GovernanceConnectorsPage />} />

@@ -47,3 +47,7 @@ B04	lenses-enterprise/src/features/clear/shell/MobileNav.tsx	data-testid="clear-
 B04	lenses-enterprise/src/features/clear/shell/ClearShell.tsx	lc-skip-link
 B04	lenses-enterprise/src/features/clear/styles/clear-ui.css	max-width: 700px
 B04	lenses-enterprise/src/features/clear/shell/ClearShell.test.tsx	the skip link is the first focusable element
+B05	lenses-enterprise/src/features/clear/ui/Dialog.tsx	showModal\(\)
+B05	lenses-enterprise/src/features/clear/shell/useClearTheme.ts	^export function useClearTheme
+B05	lenses-enterprise/src/features/clear/ui/Dialog.test.tsx	
+B05	lenses-enterprise/src/features/clear/shell/useClearTheme.test.tsx	

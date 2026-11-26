@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../components/page'
 import { DeliveryPipelinePage } from './DeliveryPipelinePage'
 import { EnvironmentsPage } from './EnvironmentsPage'
@@ -13,14 +13,25 @@ const PANELS = [
 type ShipPanel = (typeof PANELS)[number]['id']
 
 export function ShipPage() {
+  const { panel: panelParam } = useParams()
   const [sp, setSp] = useSearchParams()
-  const requested = sp.get('panel')
-  const panel: ShipPanel = PANELS.some((item) => item.id === requested) ? (requested as ShipPanel) : 'environments'
+  const navigate = useNavigate()
+  const requested = panelParam === undefined ? sp.get('panel') : panelParam
+  const panel: ShipPanel = PANELS.some((item) => item.id === requested)
+    ? (requested as ShipPanel)
+    : 'environments'
 
   const select = (next: ShipPanel) => {
+    if (panelParam === undefined) {
+      const params = new URLSearchParams(sp)
+      params.set('panel', next)
+      setSp(params, { replace: true })
+      return
+    }
     const params = new URLSearchParams(sp)
-    params.set('panel', next)
-    setSp(params, { replace: true })
+    params.delete('panel')
+    const query = params.toString()
+    navigate(query.length > 0 ? `/ship/${next}?${query}` : `/ship/${next}`, { replace: true })
   }
 
   return (

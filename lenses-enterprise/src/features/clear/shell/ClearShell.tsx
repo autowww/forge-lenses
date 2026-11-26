@@ -1,7 +1,9 @@
 import type { MouseEvent } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
 import { STUDIO_EXPORT_ROOT_ID } from '../../../lib/studioPageExport'
 import { StudioRouteListener } from '../../../components/StudioRouteListener'
 import { SurfaceRouteGuard } from '../../../components/SurfaceRouteGuard'
+import { clearRedirectTarget } from './clearRoutes'
 import { MobileNav } from './MobileNav'
 import { PrimaryNav } from './PrimaryNav'
 import { TopBar } from './TopBar'
@@ -15,6 +17,8 @@ function focusMain(event: MouseEvent<HTMLAnchorElement>) {
 
 export function ClearShell() {
   const { theme, toggleTheme } = useClearTheme()
+  const { pathname, search, hash } = useLocation()
+  const target = clearRedirectTarget(pathname, search, hash)
   return (
     <div className="lc-root" data-lc-theme={theme} data-testid="clear-shell">
       <a className="lc-skip-link" href="#lc-main" onClick={focusMain}>
@@ -26,7 +30,7 @@ export function ClearShell() {
         <main id="lc-main" className="lc-main" tabIndex={-1}>
           <div id={STUDIO_EXPORT_ROOT_ID}>
             <StudioRouteListener />
-            <SurfaceRouteGuard />
+            {target !== null ? <Navigate to={target} replace /> : <SurfaceRouteGuard />}
           </div>
         </main>
       </div>
