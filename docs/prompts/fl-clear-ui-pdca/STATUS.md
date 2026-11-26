@@ -54,13 +54,15 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| C01 | planned | 0 | | API adapter and useRequirements |
+| C01 | ready | 0 | | API adapter and useRequirements |
 | C02 | planned | 0 | | RequirementCard, PhaseHeader, five-column flow |
 | C03 | planned | 0 | | swimlanes with collapse |
-| C04 | planned | 0 | | List view, view switch, filters |
+| C04 | planned | 0 | | List view and filter model |
 | C05 | planned | 0 | | quick-inspect and phase-queue dialogs |
-| C06 | planned | 0 | | Focus mode and data states |
-| C07 | planned | 0 | | page assembly behind the flag |
+| C06 | planned | 0 | | Focus mode |
+| C07 | planned | 0 | | toolbar and view state in the URL |
+| C08 | planned | 0 | | page assembly with data states behind the flag |
+| C09 | planned | 0 | | old record page opens key and section URLs (added at G2: until P6 the record page is the old one, which could not open a key URL) |
 | C-T1 | planned | 0 | | specs (Grok) |
 | C-T2 | planned | 0 | | run and findings (Grok) |
 | C-T3 | planned | 0 | | remediation (Fable) |

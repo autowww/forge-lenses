@@ -42,10 +42,12 @@ G2
 C01 API adapter and useRequirements
 C02 RequirementCard, PhaseHeader, five-column flow
 C03 swimlanes with collapse
-C04 List view, view switch, filters
+C04 List view and filter model
 C05 quick-inspect and phase-queue dialogs
-C06 Focus mode and data states
-C07 page assembly behind the flag
+C06 Focus mode
+C07 toolbar and view state in the URL
+C08 page assembly with data states behind the flag
+C09 old record page opens key and section URLs
 C-T1
 C-T2
 C-T3
