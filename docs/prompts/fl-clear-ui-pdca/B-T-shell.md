@@ -51,6 +51,7 @@ Legacy routes (`legacy-routes.spec.ts`; run on `desktop-light` only, in four bat
   - `redirect`: the final path and query equal `/studio` + `to`. Two exceptions: a landing on `/requirements` compares the path only (until P3 replaces it, the old requirements page adds its own scope query after it loads); and `wizards`, where a full page load is answered by the server before the application starts, so the test expects the server page (path `/studio/wizards`, an `h1` `Setup wizards`, no clear shell).
   - `same`, `fold`, `optional`, `leave`: the final path equals `/studio` + the sample's path.
   - In every case except `wizards` the clear shell is visible and `main#lc-main` has non-empty text.
+  - `docs-health-session` additionally shows the text `Session not available` inside `main#lc-main`: its made-up session once unmounted the whole application (F-B-007).
   - `project-autonomy` may also call `allowConsoleError(page, /Failed to load resource.*\b404\b/)`: the autonomy-maturity server feature is off in the fixture and its API answers 404 by design.
   - Title format: `B-S20 [batchN] <legacy_id> -> <kind>`, where N is 1 to 4 and entry i (0-based) is in batch `Math.floor(i / 16) + 1`.
   - Samples that carry a made-up identifier (`s1`, `job-1`, `run-1`, `e1`, `hello`, `flow-1`, `site`, board `1`, `index.html`) may call `allowConsoleError(page, /Failed to load resource.*\b404\b/)`: the page asking for a thing that does not exist is expected. No other console error is allowed, and a 5xx is never allowed.

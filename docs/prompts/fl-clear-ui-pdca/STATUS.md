@@ -44,11 +44,11 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | B05 | green | 1 | b3785f1 | Native `Dialog` (focus returns to the opener, backdrop and Escape close through the `close` event) and `useClearTheme` with the top-bar toggle. 64 tests passed across `src/features/clear` (re-run by Fable); lint clean; gate ok; files read. Deviation accepted: the dialog test defines `showModal` and `close` stand-ins because jsdom has none; a real browser checks the dialog from P3. |
 | B06 | green | 1 | 125d937 | `clearRedirectTarget`, four new routes, `SetupPage`, `ShipPage` path form; the shell redirects before the routed page renders. 81 tests passed (re-run by Fable); lint clean; gate ok; diff read. Fable tightened one test: the executor counted wizard renders in an effect, which a render that never commits would escape; it is now a spy called in the render body, and lint still passes. |
 | B07 | green | 1 | c265c79 | `LEGACY_ROUTES`: 13 redirect, 2 same, 14 fold (9 in P6, 4 in P8, 1 in P9), 30 optional, 5 leave. 10 tests passed against the JSON contract, `clearRedirectTarget` and the `App.tsx` route table; lint clean; gate ok; table read by Fable against the contract. |
-| B-T1 | ready | 0 | | specs (Grok) |
-| B-T2 | ready | 0 | | run and findings (Grok) |
-| B-T3 | ready | 0 | | remediation (Fable) |
-| B-T4 | ready | 0 | | re-test (Grok) |
-| G2 | planned | 0 | | gate |
+| B-T1 | green | 1 | | `shell.spec.ts` (17 tests) and `legacy-routes.spec.ts` (64 tests) written by Grok; every scenario B-S01 to B-S20 has a test. Fable corrected two scenarios before the run (B-S01 and B-S09 asserted on a wrapper the clear shell also has). |
+| B-T2 | green | 1 | | Nine commands, 149 tests: 95 passed, 54 failed, 8 findings (1 blocker, 6 major, 1 minor). Commands ran 48 s to 2.2 min, over the stage's limit; no stop signal. |
+| B-T3 | green | 1 | 4e32a4a, 473a96f, 85345a7, 1992477 | Four product fixes with unit tests (deploy query, injected setup bar, nested page heading, hook after early return), three scenario corrections, one accepted deviation (server-served `/studio/wizards`). Bundle rebuilt, fixture restarted. |
+| B-T4 | green | 1 | | The same nine commands: 149 passed, 0 failed; shell commands 1.1 to 1.2 min each. Fable then added the panel-text assertion for the missing docs-health session and ran that one test: passed. |
+| G2 | green | 1 | | `gates/G2.md`. Full vitest and Python suites not run by the agent; operator commands are in the gate file. |
 
 ## P3 Requirements flow (frontend)
 

@@ -37,6 +37,14 @@ const FEATURE_OFF_IDS = new Set(['project-autonomy'])
  */
 const SERVER_PAGE_ID = 'wizards'
 
+/**
+ * Text an entry must show once settled. The made-up session of docs-health-session once
+ * unmounted the whole application (F-B-007); it has to end on its own error panel.
+ */
+const REQUIRED_TEXT: Readonly<Record<string, string>> = {
+  'docs-health-session': 'Session not available',
+}
+
 function expectedUrl(entry: LegacyRoute): ExpectedUrl {
   if (entry.outcome.kind === 'redirect') {
     const target = new URL(entry.outcome.to, 'http://127.0.0.1')
@@ -112,5 +120,9 @@ for (const [index, entry] of LEGACY_ROUTES.entries()) {
       shellVisible: true,
       hasText: true,
     })
+    const requiredText = REQUIRED_TEXT[entry.id]
+    if (requiredText !== undefined) {
+      await expect(page.locator('main#lc-main').getByText(requiredText, { exact: true })).toBeVisible()
+    }
   })
 }
