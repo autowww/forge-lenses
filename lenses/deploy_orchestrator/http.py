@@ -10,7 +10,13 @@ from lenses.deploy_orchestrator import fleet_deploy_client
 from lenses.deploy_orchestrator.audit import append_audit
 from lenses.deploy_orchestrator.feature_flag import experimental_deploy_orchestration_enabled
 from lenses.deploy_orchestrator.gates import attest_manual_gate, run_gates_for_release
-from lenses.deploy_orchestrator.locks import acquire_lock, release_lock
+from lenses.deploy_orchestrator.locks import release_lock, set_lock_job_id
+from lenses.deploy_orchestrator.rollout_guard import (
+    abort_lock_on_fleet_error,
+    preflight_rollout,
+    prepare_environment_lock,
+    service_id_for_pipeline_env,
+)
 from lenses.deploy_orchestrator.pipeline_spec import (
     discover_pipeline_paths,
     discover_pipelines,
@@ -84,6 +90,41 @@ def handle_deploy_get(
         payload["reconcile"] = reconcile_project(workspace_root, project=project)
         send_json(200, payload)
         return True
+    if p == "/api/deploy/flows":
+        send_json(200, fleet_deploy_client.list_infra_flows(workspace_root))
+        return True
+    if p == "/api/deploy/flow_script":
+        flow_id = (qs.get("flow_id") or [""])[0].strip()
+        if not flow_id:
+            send_json(400, {"ok": False, "error": "flow_id_required"})
+            return True
+        send_json(200, fleet_deploy_client.get_infra_flow(workspace_root, flow_id))
+        return True
+    if p == "/api/deploy/job_status":
+        job_id = (qs.get("job_id") or [""])[0].strip()
+        if not job_id:
+            send_json(400, {"ok": False, "error": "job_id_required"})
+            return True
+        send_json(200, fleet_deploy_client.get_job_status(workspace_root, job_id))
+        return True
+    if p == "/api/deploy/rollout-status":
+        project = (qs.get("project") or [""])[0].strip()
+        environment = (qs.get("environment") or [""])[0].strip()
+        if not project or not environment:
+            send_json(400, {"ok": False, "error": "project_and_environment_required"})
+            return True
+        pl = load_pipeline_for_project(workspace_root, project)
+        if not pl.get("ok"):
+            send_json(400, pl)
+            return True
+        pipeline = pl.get("pipeline") if isinstance(pl.get("pipeline"), dict) else {}
+        service_id = service_id_for_pipeline_env(pipeline, environment)
+        if not service_id:
+            send_json(404, {"ok": False, "error": "environment_not_found"})
+            return True
+        status = fleet_deploy_client.read_rollout_status(workspace_root, service_id)
+        send_json(200, {"ok": True, "environment": environment, "service_id": service_id, "fleet": status})
+        return True
     send_json(404, {"ok": False, "error": "not_found"})
     return True
 
@@ -115,43 +156,99 @@ def handle_deploy_post(
         if not project or not environment:
             send_json(400, {"ok": False, "error": "project_and_environment_required"})
             return True
-        pl = load_pipeline_for_project(workspace_root, project)
+        pipeline_id = str(body.get("pipeline_id") or "default").strip() or "default"
+        pl = load_pipeline_for_project(workspace_root, project, pipeline_id=pipeline_id)
         if not pl.get("ok"):
             send_json(400, pl)
             return True
+        pipeline_doc = pl.get("pipeline") if isinstance(pl.get("pipeline"), dict) else {}
+        service_id = service_id_for_pipeline_env(pipeline_doc, environment)
         release = create_release(workspace_root, project=project, environment=environment, digest=digest, ref=ref)
-        ok_lock, holder = acquire_lock(workspace_root, environment=environment, release_id=release["id"])
+        ok_lock, holder = prepare_environment_lock(
+            workspace_root,
+            environment=environment,
+            release_id=release["id"],
+            service_id=service_id or None,
+        )
         if not ok_lock:
-            send_json(409, {"ok": False, "error": "deploy_lock_held", "holder": holder})
+            active_job = str((holder or {}).get("job_id") or "")
+            send_json(
+                409,
+                {
+                    "ok": False,
+                    "error": "deploy_lock_held",
+                    "holder": holder,
+                    "active_job_id": active_job or None,
+                },
+            )
             return True
+        if service_id:
+            blocked = preflight_rollout(workspace_root, service_id)
+            if not blocked.get("ok") and blocked.get("error") == "rollout_in_progress":
+                release_lock(workspace_root, environment=environment, release_id=release["id"])
+                send_json(409, blocked)
+                return True
+        flow_id = str(body.get("flow_id") or pipeline_doc.get("flow_id") or "market-studio-rollout").strip()
+        flow_inputs = dict(pipeline_doc.get("inputs") or {})
+        flow_inputs["environment"] = environment
+        if ref:
+            flow_inputs["git_ref"] = ref
+        if body.get("inputs") and isinstance(body.get("inputs"), dict):
+            flow_inputs.update(body["inputs"])
         env_row = next(
             (
                 e
-                for e in (pl["pipeline"].get("environments") or [])
+                for e in (pipeline_doc.get("environments") or [])
                 if isinstance(e, dict) and str(e.get("id") or "") == environment
             ),
             None,
         )
-        overrides: dict[str, Any] = {"forge_market_env": environment}
-        if ref:
-            overrides["forge_market_git_ref"] = ref
-        if digest:
-            repo = str((pl["pipeline"].get("artifact") or {}).get("repository") or "forge-market-app")
-            overrides["forge_market_app_image"] = f"{repo}:{digest[:12]}"
-        if env_row:
-            overrides["forge_market_studio_host_port"] = str(env_row.get("host_port") or "")
-            overrides["forge_market_studio_root"] = str(env_row.get("compose_root") or "")
-        rollout = fleet_deploy_client.post_market_studio_rollout(workspace_root, overrides=overrides, sync=False)
+        if env_row and env_row.get("host_port"):
+            flow_inputs.setdefault("base_url", f"http://127.0.0.1:{env_row.get('host_port')}")
+        notify_room = str(pipeline_doc.get("notify_matrix_room") or body.get("notify_matrix_room") or "")
+        rollout = fleet_deploy_client.submit_infra_flow(
+            workspace_root,
+            flow_id=flow_id,
+            inputs=flow_inputs,
+            notify_room=notify_room or None,
+        )
+        conflict = abort_lock_on_fleet_error(
+            workspace_root,
+            environment=environment,
+            release_id=release["id"],
+            rollout=rollout,
+        )
+        if conflict is not None:
+            send_json(409, conflict)
+            return True
+        job_id = str(rollout.get("job_id") or rollout.get("id") or "")
+        if job_id:
+            set_lock_job_id(
+                workspace_root,
+                environment=environment,
+                release_id=release["id"],
+                job_id=job_id,
+            )
         update_release(
             workspace_root,
             release["id"],
             status="deploying" if rollout.get("ok") else "deploy_failed",
             fleet_rollout=rollout,
+            job_id=job_id,
         )
         gate_result = run_gates_for_release(workspace_root, project=project, release_id=release["id"])
-        release_lock(workspace_root, environment=environment, release_id=release["id"])
-        append_audit(workspace_root, "deploy", payload={"release_id": release["id"], "rollout": rollout})
-        send_json(200, {"ok": rollout.get("ok", False), "release": release, "rollout": rollout, "gates": gate_result})
+        append_audit(workspace_root, "deploy", payload={"release_id": release["id"], "rollout": rollout, "job_id": job_id})
+        code = 200 if rollout.get("ok") else 400
+        send_json(
+            code,
+            {
+                "ok": rollout.get("ok", False),
+                "release": release,
+                "rollout": rollout,
+                "job_id": job_id,
+                "gates": gate_result,
+            },
+        )
         return True
 
     if p == "/api/deploy/gates/run":
@@ -198,7 +295,14 @@ def handle_deploy_post(
             to_env=str(body.get("to") or "").strip(),
             confirm_human_approval=bool(body.get("confirm_human_approval")),
         )
-        code = 400 if out.get("error") == "confirm_human_approval_required" else (200 if out.get("ok") else 400)
+        if out.get("error") == "confirm_human_approval_required":
+            code = 400
+        elif out.get("error") == "rollout_in_progress":
+            code = 409
+        elif out.get("error") == "deploy_lock_held":
+            code = 409
+        else:
+            code = 200 if out.get("ok") else 400
         send_json(code, out)
         return True
 
@@ -208,7 +312,13 @@ def handle_deploy_post(
             release_id=str(body.get("release_id") or "").strip(),
             tier_ack=str(body.get("tier_ack") or "") or None,
         )
-        send_json(200 if out.get("ok") else 400, out)
+        if out.get("error") == "rollout_in_progress":
+            code = 409
+        elif out.get("error") == "deploy_lock_held":
+            code = 409
+        else:
+            code = 200 if out.get("ok") else 400
+        send_json(code, out)
         return True
 
     send_json(404, {"ok": False, "error": "not_found"})

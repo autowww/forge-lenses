@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { STUDIO_VOCAB } from '../../nav/studioVisibleCopy'
+import { lensesRibbonNavEnabled } from '../../util/lensesStudioFlags'
 
 type Props = {
   projectName: string
@@ -9,7 +10,10 @@ type Props = {
  * In-page subnavigation for a single repository: dashboard, charts, strategy, and notes/evidence.
  */
 export function ProjectLocalNav({ projectName }: Props) {
+  if (lensesRibbonNavEnabled()) return null
+
   const enc = encodeURIComponent(projectName)
+  const dashboard = `/repos/${enc}`
   const base = `/projects/${enc}`
   const evidenceTo = `/workspace-md?contextProject=${enc}`
 
@@ -20,7 +24,7 @@ export function ProjectLocalNav({ projectName }: Props) {
     <nav className="le-project-local-nav" aria-label={`${projectName} sections`}>
       <ul className="le-project-local-nav__list">
         <li>
-          <NavLink to={base} end className={({ isActive }) => linkClass(isActive)}>
+          <NavLink to={dashboard} end className={({ isActive }) => linkClass(isActive)}>
             {STUDIO_VOCAB.projectDashboard}
           </NavLink>
         </li>

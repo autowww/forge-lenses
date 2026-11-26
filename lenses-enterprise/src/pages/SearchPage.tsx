@@ -6,9 +6,11 @@ import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
 import { PageAiInsightCard, PageHeader, StatePanel, TechnicalDetails } from '../components/page'
 import { useStudioCommandBar } from '../context/StudioCommandBarContext'
 import { recordPageToolingChoice } from '../telemetry/studioTelemetry'
+import { pushRecentSearch, readRecentSearches, UNIFIED_SEARCH_SUGGESTIONS } from '../lib/unifiedSearchPrefs'
 import { resolveUxFailure, type UxResolvedFailure } from '../lib/uxPageState'
 import { embedUrlForStaticPath } from '../util/staticPreviewUrl'
 import { ROUTE_SUBTITLE, STUDIO_UTILITIES, STUDIO_VOCAB } from '../nav/studioVisibleCopy'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 
 type Hit = {
   title?: string
@@ -108,8 +110,10 @@ export function SearchPage() {
   function runSearch(e: React.FormEvent) {
     e.preventDefault()
     recordPageToolingChoice('search_form', 'submit')
+    const trimmed = input.trim()
+    if (trimmed) pushRecentSearch(trimmed)
     const next = new URLSearchParams()
-    if (input.trim()) next.set('q', input.trim())
+    if (trimmed) next.set('q', trimmed)
     if (repo) next.set('repo', repo)
     next.set('offset', '0')
     setSp(next)
@@ -131,6 +135,18 @@ export function SearchPage() {
     if (q) n.set('q', q)
     if (repo) n.set('repo', repo)
     setSp(n)
+  }
+
+  const recentSearches = useMemo(() => readRecentSearches(), [q])
+  const unifiedSearch = lensesRibbonNavEnabled()
+
+  function applyQuery(term: string) {
+    const next = new URLSearchParams()
+    next.set('q', term.trim())
+    if (repo) next.set('repo', repo)
+    next.set('offset', '0')
+    setInput(term.trim())
+    setSp(next)
   }
 
   return (
@@ -224,24 +240,57 @@ export function SearchPage() {
         />
       ) : null}
       {!loading && !q.trim() ? (
-        <StatePanel
-          variant="empty"
-          title={STUDIO_UTILITIES.searchEmptyTitle}
-          description={
+        <div className="le-search-empty" data-testid="search-empty-state">
+          {unifiedSearch ? (
             <>
-              {STUDIO_UTILITIES.searchEmptyBody}
-              <br />
-              <br />
-              {STUDIO_UTILITIES.searchShortcutHint}
+              <p className="forge-support">
+                One query field shared with the app bar command palette. Use <kbd>Ctrl</kbd>+<kbd>K</kbd> for quick
+                find, or enter keywords below.
+              </p>
+              {recentSearches.length > 0 ? (
+                <section aria-label="Recent searches">
+                  <h2 className="le-cc-section__title">Recent searches</h2>
+                  <div className="le-home-pack__quick">
+                    {recentSearches.map((term) => (
+                      <button key={term} type="button" className="le-btn le-btn--secondary" onClick={() => applyQuery(term)}>
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+              <section aria-label="Suggested searches">
+                <h2 className="le-cc-section__title">Suggested</h2>
+                <div className="le-home-pack__quick">
+                  {UNIFIED_SEARCH_SUGGESTIONS.map((term) => (
+                    <button key={term} type="button" className="le-btn le-btn--secondary" onClick={() => applyQuery(term)}>
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </section>
             </>
-          }
-          actions={
-            <Link className="le-btn le-btn--primary" to="/tutorials">
-              Tutorials (Knowledge)
-            </Link>
-          }
-          telemetryTag="search_no_query"
-        />
+          ) : (
+            <StatePanel
+              variant="empty"
+              title={STUDIO_UTILITIES.searchEmptyTitle}
+              description={
+                <>
+                  {STUDIO_UTILITIES.searchEmptyBody}
+                  <br />
+                  <br />
+                  {STUDIO_UTILITIES.searchShortcutHint}
+                </>
+              }
+              actions={
+                <Link className="le-btn le-btn--primary" to="/tutorials">
+                  Tutorials (Knowledge)
+                </Link>
+              }
+              telemetryTag="search_no_query"
+            />
+          )}
+        </div>
       ) : null}
       {!loading && q.trim() && searchFailure ? (
         <StatePanel

@@ -26,6 +26,10 @@ def workspace_md_path_pattern_category(rel_norm: str) -> str | None:
         return "ember"
     if "forge-logs" in parts:
         return "forge_logs"
+    if len(parts) >= 2 and parts[0] == "wiki" and parts[-1].endswith(".md"):
+        return "wiki"
+    if len(parts) >= 2 and parts[0] == "raw" and parts[-1].endswith(".md"):
+        return "raw"
     return None
 
 
@@ -39,6 +43,7 @@ def safe_forge_workspace_file(workspace_root: Path, rel: str) -> Path | None:
     - ``…/forge/journal/*.md``
     - ``…/ember-logs/*.md``
     - ``…/forge-logs/**/*.md`` (any depth under ``forge-logs``)
+    - ``wiki/**/*.md`` and ``raw/**/*.md`` under workspace child repos (llm-wiki vault)
     """
     if not rel or ".." in rel.split("/") or rel.startswith(("/", "\\")):
         return None
@@ -114,6 +119,20 @@ def iter_workspace_md_index(
         froot = base / "forge-logs"
         if froot.is_dir():
             for p in sorted(froot.rglob("*.md")):
+                if len(found) >= max_files:
+                    break
+                add_rel(p.relative_to(wr).as_posix())
+
+        wiki = base / "wiki"
+        if wiki.is_dir():
+            for p in sorted(wiki.rglob("*.md")):
+                if len(found) >= max_files:
+                    break
+                add_rel(p.relative_to(wr).as_posix())
+
+        raw = base / "raw"
+        if raw.is_dir():
+            for p in sorted(raw.rglob("*.md")):
                 if len(found) >= max_files:
                     break
                 add_rel(p.relative_to(wr).as_posix())

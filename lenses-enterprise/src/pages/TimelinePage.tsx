@@ -25,6 +25,7 @@ import {
   readPersistedScope,
   rememberScope,
 } from '../lib/timelineScopeMemory'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 
 type TimelineMetricsPayload = {
   horizon_counts?: Record<string, number>
@@ -130,10 +131,12 @@ export function TimelinePage() {
   const roadmapRel = data?.selected?.roadmap_p ?? roadmapP
 
   return (
+    <div className={lensesRibbonNavEnabled() ? 'le-work-pack-surface' : undefined}>
     <>
       <PlanningClusterLocalNav />
       <PlanningClusterPageHeader
         identity={pageIdentity}
+        executiveStrip={!lensesRibbonNavEnabled()}
         freshness={scanFreshness}
         purpose="Gantt, metrics, and roadmap editor for the scope you pick below — same backlog context as Plan summary."
       >
@@ -240,5 +243,6 @@ export function TimelinePage() {
         <pre className="le-preview le-json">{JSON.stringify(data, null, 2)}</pre>
       </TechnicalDetails>
     </>
+    </div>
   )
 }

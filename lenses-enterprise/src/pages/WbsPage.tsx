@@ -8,6 +8,7 @@ import { resolveUxFailure, type UxResolvedFailure } from '../lib/uxPageState'
 import { useNavigationMode } from '../nav/useNavigationMode'
 import { getPlanningClusterPageIdentity } from '../nav/planningClusterPageIdentity'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 
 export function WbsPage() {
   useLensesCopilotPage({ route: 'wbs' })
@@ -60,7 +61,7 @@ export function WbsPage() {
   return (
     <>
       <PlanningClusterLocalNav />
-      <PlanningClusterPageHeader identity={pageIdentity}>
+      <PlanningClusterPageHeader identity={pageIdentity} executiveStrip={!lensesRibbonNavEnabled()}>
         <p className="forge-support">
           Scoped work breakdown paths from your workspace scan. Pick a row to open Plan with that WBS file.
         </p>

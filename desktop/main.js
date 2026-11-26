@@ -208,7 +208,33 @@ function splashMinVisibleMs() {
   return virtualCameraStudioFromEnv() ? 400 : SPLASH_MIN_VISIBLE_MS;
 }
 
-const SPLASH_MIN_VISIBLE_MS = 2000;
+const SPLASH_MIN_VISIBLE_MS = 1000;
+
+/** @param {number} port */
+function serverReadyUrl(port) {
+  return `http://127.0.0.1:${port}/api/ready`;
+}
+
+/**
+ * @param {number} elapsedSec
+ * @param {number} timeoutSec
+ * @returns {string}
+ */
+function formatSplashTiming(elapsedSec, timeoutSec) {
+  const elapsed = `${elapsedSec}s elapsed`;
+  if (elapsedSec < 8) {
+    return `${elapsed} · usually under 30s`;
+  }
+  const remaining = Math.max(0, timeoutSec - elapsedSec);
+  if (remaining <= 0) {
+    return `${elapsed} · taking longer than usual — large workspace scan may still run in Studio`;
+  }
+  if (remaining >= 60) {
+    const min = Math.ceil(remaining / 60);
+    return `${elapsed} · up to ~${min} min left if workspace scan is still warming`;
+  }
+  return `${elapsed} · up to ~${remaining}s left`;
+}
 
 let intentionalShutdown = false;
 
@@ -233,6 +259,24 @@ function ensureWindowIpcHandlers() {
   ipcMain.handle("win-is-maximized", () =>
     mainWindow && !mainWindow.isDestroyed() ? mainWindow.isMaximized() : false
   );
+  ipcMain.handle("win-reload-hard", () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.reloadIgnoringCache();
+    }
+  });
+}
+
+function attachStudioHardReloadShortcut(win) {
+  if (!win || win.isDestroyed()) return;
+  win.webContents.on("before-input-event", (event, input) => {
+    if (input.type !== "keyDown") return;
+    const key = String(input.key || "").toLowerCase();
+    if (key !== "r") return;
+    if (!input.shift) return;
+    if (!(input.control || input.meta)) return;
+    event.preventDefault();
+    win.webContents.reloadIgnoringCache();
+  });
 }
 
 function clearSplashWaitInterval() {
@@ -273,17 +317,23 @@ function whenSplashDomReady() {
 /**
  * @param {string} main
  * @param {string} [detail]
+ * @param {number} [progress]
+ * @param {string} [timing]
  * @returns {Promise<void>}
  */
-function setSplashPhase(main, detail) {
+function setSplashPhase(main, detail, progress, timing) {
   const w = splashWindow;
   if (!w || w.isDestroyed()) {
     return Promise.resolve();
   }
   const m = JSON.stringify(main ?? "");
   const d = JSON.stringify(detail ?? "");
+  const p = typeof progress === "number" ? progress : "null";
+  const t = JSON.stringify(timing ?? "");
   return w.webContents
-    .executeJavaScript(`window.__splashSet && window.__splashSet(${m}, ${d})`)
+    .executeJavaScript(
+      `window.__splashSet && window.__splashSet(${m}, ${d}, ${p}, ${t})`
+    )
     .catch(() => {});
 }
 
@@ -293,8 +343,8 @@ function setSplashPhase(main, detail) {
 function openSplashWindow() {
   closeSplashWindow();
   const win = new BrowserWindow({
-    width: 420,
-    height: 276,
+    width: 380,
+    height: 248,
     frame: false,
     resizable: false,
     minimizable: false,
@@ -600,9 +650,12 @@ async function waitForTcpPortFree(port, timeoutMs = 10_000) {
 }
 
 function probeExistingLensesServer(port, expectedWorkspaceRoot) {
-  const url = `http://127.0.0.1:${port}/api/workspace-state`;
+  // /api/ready is cheap (no workspace scan). Probing /api/workspace-state used to
+  // time out during a long first scan, then killListenersOnPort tore down a healthy server
+  // and Studio's in-flight fetch failed with "Failed to fetch".
+  const url = `http://127.0.0.1:${port}/api/ready`;
   return new Promise((resolve) => {
-    const req = http.get(url, { timeout: 8000 }, (res) => {
+    const req = http.get(url, { timeout: 3000 }, (res) => {
       const chunks = [];
       res.on("data", (c) => chunks.push(c));
       res.on("end", () => {
@@ -614,7 +667,8 @@ function probeExistingLensesServer(port, expectedWorkspaceRoot) {
           const data = JSON.parse(Buffer.concat(chunks).toString("utf8"));
           const wr =
             data && typeof data.workspace_root === "string" ? data.workspace_root.trim() : "";
-          if (!wr) {
+          const serviceOk = data && data.service === "forge-lenses";
+          if (!serviceOk || !wr) {
             resolve(false);
             return;
           }
@@ -658,26 +712,39 @@ async function resolvePortAndAttachMode(workspaceRoot) {
  * @param {number} port
  * @param {number} timeoutMs
  */
-function waitForHttpRoot(port, timeoutMs = 90_000) {
-  const url = `http://127.0.0.1:${port}/`;
+function waitForApiReady(port, timeoutMs = 120_000) {
+  const url = serverReadyUrl(port);
   const start = Date.now();
   return new Promise((resolve, reject) => {
     function attempt() {
-      const req = http.get(url, (res) => {
-        res.resume();
-        if (res.statusCode && res.statusCode >= 200 && res.statusCode < 500) {
-          resolve();
-        } else if (Date.now() - start > timeoutMs) {
-          reject(new Error(`GET / returned ${res.statusCode}; giving up`));
+      const req = http.get(url, { timeout: 5000 }, (res) => {
+        const chunks = [];
+        res.on("data", (c) => chunks.push(c));
+        res.on("end", () => {
+          if (res.statusCode === 200) {
+            resolve();
+            return;
+          }
+          if (Date.now() - start > timeoutMs) {
+            reject(new Error(`GET /api/ready returned ${res.statusCode}; giving up`));
+          } else {
+            setTimeout(attempt, 200);
+          }
+        });
+      });
+      req.on("timeout", () => {
+        req.destroy();
+        if (Date.now() - start > timeoutMs) {
+          reject(new Error("Lenses server did not respond on GET /api/ready in time"));
         } else {
-          setTimeout(attempt, 150);
+          setTimeout(attempt, 200);
         }
       });
       req.on("error", () => {
         if (Date.now() - start > timeoutMs) {
-          reject(new Error("Lenses server did not respond on GET / in time"));
+          reject(new Error("Lenses server did not respond on GET /api/ready in time"));
         } else {
-          setTimeout(attempt, 150);
+          setTimeout(attempt, 200);
         }
       });
     }
@@ -728,6 +795,8 @@ async function startLensesAndShowWindow() {
     virtualCameraStudioFromEnv()
       ? `Virtual Camera Studio uses 127.0.0.1:${studioLensesPort()} only (not Forge Studio on :8080).`
       : `Studio uses 127.0.0.1:${studioLensesPort()} only. Reuse Lenses when the workspace matches; otherwise the process on that port is stopped and Python is started. Search FTS indexing runs in the background after a new server starts.`,
+    12,
+    ""
   );
 
   const { attach, port } = await resolvePortAndAttachMode(workspaceRoot);
@@ -738,12 +807,16 @@ async function startLensesAndShowWindow() {
   if (attach) {
     await setSplashPhase(
       "Using an existing Lenses server…",
-      `http://127.0.0.1:${port}/ — workspace matches; Electron will not start a second Python process.`
+      `http://127.0.0.1:${port}/ — workspace matches; Electron will not start a second Python process.`,
+      40,
+      ""
     );
   } else {
     await setSplashPhase(
       "Starting the Lenses server (Python)…",
-      `${exe} -m lenses — 127.0.0.1:${port} · LENSES_SEARCH_REINDEX_ON_START=1 (HTML/Markdown search index in background)`
+      `${exe} -m lenses — 127.0.0.1:${port} · LENSES_SEARCH_REINDEX_ON_START=1 (HTML/Markdown search index in background)`,
+      28,
+      "Usually 10–30s for Python to bind"
     );
 
     const stickerboardPublicBase = resolveStickerboardPublicBase(workspaceRoot);
@@ -835,29 +908,38 @@ async function startLensesAndShowWindow() {
   }
 
   const httpWaitStart = Date.now();
+  const serverWaitTimeoutSec = Math.max(
+    90,
+    parseInt(process.env.LENSES_WORKSPACE_SCAN_TIMEOUT_SEC || "180", 10) || 180
+  );
   if (!attach) {
     await setSplashPhase(
-      "Waiting until the server responds…",
-      "First launch can include workspace scan plus search indexing. Polling GET http://127.0.0.1:" +
-        port +
-        "/"
+      "Waiting for the Lenses server…",
+      "Polling GET /api/ready (no workspace scan yet)",
+      55,
+      formatSplashTiming(0, serverWaitTimeoutSec)
     );
     splashWaitInterval = setInterval(() => {
       const sec = Math.floor((Date.now() - httpWaitStart) / 1000);
+      const progress = Math.min(88, 55 + Math.floor(sec / 2));
       void setSplashPhase(
-        "Waiting until the server responds…",
-        `${sec}s elapsed — workspace scan, imports, or search FTS · http://127.0.0.1:${port}/`
+        "Waiting for the Lenses server…",
+        `Python binding · port ${port} · workspace scan runs after Studio opens`,
+        progress,
+        formatSplashTiming(sec, serverWaitTimeoutSec)
       );
-    }, 2000);
+    }, 1000);
   } else {
     await setSplashPhase(
       "Checking the dashboard…",
-      `GET http://127.0.0.1:${port}/`
+      `GET ${serverReadyUrl(port)}`,
+      70,
+      ""
     );
   }
 
   try {
-    await waitForHttpRoot(port);
+    await waitForApiReady(port, serverWaitTimeoutSec * 1000);
   } catch (err) {
     intentionalShutdown = true;
     closeSplashWindow();
@@ -872,7 +954,12 @@ async function startLensesAndShowWindow() {
     clearSplashWaitInterval();
   }
 
-  await setSplashPhase("Server is up — loading the app…", `Opening the dashboard in the main window.`);
+  await setSplashPhase(
+    "Server is up — opening Studio…",
+    "Workspace scan continues inside Studio with progress and ETA.",
+    95,
+    ""
+  );
 
   const useStudio = studioUiFromEnv();
   const vcOnly = virtualCameraStudioFromEnv();
@@ -899,6 +986,7 @@ async function startLensesAndShowWindow() {
   mainWindow = new BrowserWindow(winOpts);
 
   if (useStudio) {
+    attachStudioHardReloadShortcut(mainWindow);
     const broadcastMax = () => {
       if (!mainWindow || mainWindow.isDestroyed()) return;
       mainWindow.webContents.send(

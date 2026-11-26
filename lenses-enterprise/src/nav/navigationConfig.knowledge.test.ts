@@ -1,7 +1,26 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { SURFACE_STORAGE_KEY } from '../features/surfaceCatalog'
 import { getSideNavEntries } from './navigationConfig'
 
+const KNOWLEDGE_ON = {
+  knowledge_rail: true,
+  search: true,
+  chat: true,
+  tutorials: true,
+  workspace_md: true,
+  methodology_bridge: true,
+  agentic_bridge: true,
+  foundry: true,
+  blueprints_wizard: true,
+  websites: true,
+  doc_management: true,
+}
+
 describe('getSideNavEntries (Sprint UX6 — Knowledge & Publish grouping)', () => {
+  beforeEach(() => {
+    localStorage.setItem(SURFACE_STORAGE_KEY, JSON.stringify(KNOWLEDGE_ON))
+  })
+
   it('groups Knowledge sidebar entries by learn / evidence / govern / build', () => {
     const k = getSideNavEntries('knowledge', 'flow')
     const groups = k.map((e) => e.sidebarGroup)

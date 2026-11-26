@@ -1,6 +1,14 @@
 /** Top bar + sidebar placement (shared by navigationConfig and studioRouteRegistry). */
 
-export type TopSectionId = 'home' | 'work' | 'projects' | 'knowledge' | 'publish'
+export type TopSectionId =
+  | 'home'
+  | 'today'
+  | 'work'
+  | 'projects'
+  | 'knowledge'
+  | 'deploy'
+  | 'sites'
+  | 'publish'
 
 export type SideNavEntry = {
   label: string

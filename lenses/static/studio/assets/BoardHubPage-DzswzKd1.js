@@ -1,0 +1,1 @@
+import{gt as e}from"./pages-CoFekkaV.js";export{e as BoardHubPage};

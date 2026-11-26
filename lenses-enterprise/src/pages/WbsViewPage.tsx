@@ -9,6 +9,7 @@ import { useNavigationMode } from '../nav/useNavigationMode'
 import { getPlanningClusterPageIdentity } from '../nav/planningClusterPageIdentity'
 import { STUDIO_VOCAB } from '../nav/studioVisibleCopy'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 
 export function WbsViewPage() {
   useLensesCopilotPage({ route: 'wbs-view' })
@@ -59,6 +60,7 @@ export function WbsViewPage() {
       <PlanningClusterLocalNav />
       <PlanningClusterPageHeader
         identity={pageIdentity}
+        executiveStrip={!lensesRibbonNavEnabled()}
         preface={
           <Link to={wbsIndexTo} className="forge-support">
             ← {STUDIO_VOCAB.workBreakdown} index

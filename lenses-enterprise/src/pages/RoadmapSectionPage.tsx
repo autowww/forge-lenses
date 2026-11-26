@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { apiGetJson } from '../api/http'
-import { NestedRoadmapWorkspaceFrame, PlanningClusterLocalNav, RoadmapSectionPreview } from '../components/plan'
+import { NestedRoadmapWorkspaceFrame, PlanningClusterLocalNav, PlanningClusterPageHeader, RoadmapSectionPreview } from '../components/plan'
+import { useNavigationMode } from '../nav/useNavigationMode'
+import { getPlanningClusterPageIdentity } from '../nav/planningClusterPageIdentity'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
 
 type RoadmapSectionPayload = {
@@ -13,6 +15,12 @@ type RoadmapSectionPayload = {
 
 export function RoadmapSectionPage() {
   useLensesCopilotPage({ route: 'roadmap-section' })
+  const location = useLocation()
+  const { mode } = useNavigationMode()
+  const pageIdentity = useMemo(
+    () => getPlanningClusterPageIdentity(location.pathname, location.search, mode),
+    [location.pathname, location.search, mode],
+  )
   const [sp] = useSearchParams()
   const p = sp.get('p') || ''
   const section = sp.get('section') || ''
@@ -33,10 +41,10 @@ export function RoadmapSectionPage() {
   return (
     <>
       <PlanningClusterLocalNav />
-      <h1 className="le-h1">Roadmap section preview</h1>
-      <p className="forge-support">
-        Structured section body from <code>/api/roadmap-section</code>. Query: <code>p</code>, <code>section</code>.
-      </p>
+      <PlanningClusterPageHeader
+        identity={pageIdentity}
+        purpose="Structured section body from the roadmap file for the scope in the URL."
+      />
       <section className="le-roadmap-section-horizon" aria-label="Roadmap horizon">
         <h2 className="le-plan-section__title">Roadmap horizon</h2>
         <p className="forge-support le-plan-section__lead">

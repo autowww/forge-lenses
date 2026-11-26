@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from lenses.agent_runtime.dispatch import plan_dispatch, provider_ready
+from lenses.agent_runtime.capabilities import default_model_slots
+from lenses.agent_runtime.dispatch import attach_mlx_binding, plan_dispatch, provider_ready
 from lenses.agent_runtime.endpoint_registry import (
     CAPABILITY_WRITER_MEDIUM,
     build_endpoint_registry_payload,
@@ -126,6 +127,24 @@ def test_session_resume(tmp_path: Path) -> None:
     assert s2 and len(s2.get("events") or []) >= 2
     evs = ars.list_events_since(tmp_path, sid, since_seq=-1)
     assert any(e.get("type") == "ping" for e in evs)
+
+
+def test_default_slots_do_not_call_forge_mlx(tmp_path: Path) -> None:
+    ids = [slot["id"] for slot in default_model_slots()]
+    assert "triage.small" in ids
+    assert "writer.medium" in ids
+    calls: list[str] = []
+
+    def resolver(subject: str) -> dict[str, str]:
+        calls.append(subject)
+        return {"uri": "models:/bars.nvda.5m.next-move@champion"}
+
+    plan_dispatch(tmp_path, "writer.medium", mlx_resolver=resolver)
+    assert calls == []
+    assert attach_mlx_binding({}, resolver) is None
+    attached = attach_mlx_binding({"mlx_binding": "agent:forge-2b"}, resolver)
+    assert attached is not None
+    assert calls == ["agent:forge-2b"]
 
 
 def test_provider_ready_unknown(tmp_path: Path) -> None:

@@ -482,6 +482,7 @@ def build_epic_hub_payload(
                 "reasons": [],
                 "refresh_allowed": True,
             },
+            "dialog_modes": ["classify", "ask", "plan", "apply", "debug", "verify"],
         }
 
     meta = changes.get(slug, {})
@@ -541,6 +542,7 @@ def build_epic_hub_payload(
         },
         "dual_wiki": dual_wiki,
         "apply_run": apply_run,
+        "dialog_modes": ["classify", "ask", "plan", "apply", "debug", "verify"],
         "repo_hint": repo_hint,
         "wbs_rel": wbs_rel,
         "roadmap_rel": roadmap_rel or "",

@@ -18,6 +18,9 @@ ember-logs/
 # Legacy runs may still exist here until moved:
 agents/workspaces/studio-explore/
 
+# Ribbon-prep capture output (zip + screenshot sets, ~25 MB). Local-only; regenerate with scripts/fl-studio-ribbon-prep/.
+workbench/studio-ribbon-prep/
+
 # Local OpenAI-compat env (copy from scripts/lenses-openai-compat.env.example); never commit secrets
 lenses-openai-compat.local.env
 

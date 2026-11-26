@@ -1,0 +1,44 @@
+schema_version: 1
+app: forge-market-studio
+artifact:
+  kind: docker_image
+  repository: forge-market-app
+  tag_strategy: git_sha
+environments:
+  - id: dev
+    rank: 10
+    gateway_slug: market-studio-dev
+    container_service_id: market-studio-dev
+    compose_root: deploy/forge-market-studio-dev
+    host_port: 19793
+    auto_deploy: true
+    promotes_to: prod
+  - id: prod
+    rank: 20
+    gateway_slug: market-studio
+    container_service_id: market-studio
+    compose_root: deploy/forge-market-studio
+    host_port: 19792
+    requires_approval: true
+    freeze_windows:
+      - days: [mon, tue, wed, thu, fri]
+        from: "09:25"
+        to: "16:05"
+        tz: UTC
+gates:
+  - id: dev_health
+    kind: http_probe
+    environment: dev
+    path: /health
+    expect:
+      service: forge-market-studio
+    required: true
+  - id: digest_bound
+    kind: digest_match
+    environment: dev
+    required: true
+  - id: operator_review
+    kind: manual
+    environment: dev
+    required: true
+    prompt: "DEV exercised"

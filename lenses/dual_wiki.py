@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import urllib.parse
 from pathlib import Path
 from typing import Any
 
@@ -241,6 +242,49 @@ def freshness(
         stale = False
 
     return {"stale": stale, "sides": sides_out, "reasons": reasons}
+
+
+def local_site_href(workspace_root: Path, html_path: str) -> str | None:
+    """Map absolute handbook HTML path to ``/local-site/<site>/…`` URL."""
+    if not html_path:
+        return None
+    p = Path(html_path).resolve()
+    wr = workspace_root.resolve()
+    site_names = ("blueprints-website", "forge-lenses-website", "forgesdlc")
+    for site in site_names:
+        website = wr / site / "website"
+        if not website.is_dir():
+            alt = Path.home() / "Code" / site / "website"
+            website = alt if alt.is_dir() else website
+        if not website.is_dir():
+            continue
+        try:
+            rel = p.relative_to(website)
+        except ValueError:
+            continue
+        return f"/local-site/{site}/{rel.as_posix()}"
+    return None
+
+
+def enrich_dual_wiki_links(workspace_root: Path, dual_wiki: dict[str, Any]) -> dict[str, Any]:
+    """Add ``local_site_href`` and ``markdown_href`` to each side when resolvable."""
+    sides = dual_wiki.get("sides") or []
+    out_sides: list[dict[str, Any]] = []
+    for side in sides:
+        if not isinstance(side, dict):
+            continue
+        row = dict(side)
+        html = str(row.get("html_path") or "")
+        href = local_site_href(workspace_root, html) if html else None
+        if href:
+            row["local_site_href"] = href
+        in_repo = str(row.get("in_repo") or "").strip()
+        if in_repo:
+            row["markdown_href"] = f"/workspace-md/view?path={urllib.parse.quote(in_repo)}"
+        out_sides.append(row)
+    enriched = dict(dual_wiki)
+    enriched["sides"] = out_sides
+    return enriched
 
 
 def dual_wiki_hub_payload(

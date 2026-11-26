@@ -22,6 +22,7 @@ import { STUDIO_GLOSSARY, STUDIO_VOCAB } from '../nav/studioVisibleCopy'
 import { StatePanel } from '../components/page'
 import { useShellChrome } from '../context/ShellChromeContext'
 import { tierToClass } from '../lib/kpiTrendUi'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 import { resolveUxFailure, type UxResolvedFailure } from '../lib/uxPageState'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
 
@@ -207,9 +208,13 @@ export function PlanMatrixPage() {
   }
 
   return (
-    <div className="le-roadmap-matrix-page">
+    <div className={`le-roadmap-matrix-page${lensesRibbonNavEnabled() ? ' le-work-pack-surface' : ''}`}>
       <PlanningClusterLocalNav />
-      <PlanningClusterPageHeader identity={pageIdentity} headerClassName="le-plan-page-header">
+      <PlanningClusterPageHeader
+        identity={pageIdentity}
+        headerClassName="le-plan-page-header"
+        executiveStrip={!lensesRibbonNavEnabled()}
+      >
         <p className="forge-support le-roadmap-matrix__intro">
           {STUDIO_GLOSSARY.roadmapMatrix.long} Milestones roll up from plan spines across each roadmap and every WBS
           in the same repository. Open a story in the {STUDIO_VOCAB.story} tab using the links below. Same backlog

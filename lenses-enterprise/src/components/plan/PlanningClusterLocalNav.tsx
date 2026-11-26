@@ -3,6 +3,7 @@ import {
   mergePlanningScopeIntoTo,
   parsePlanningScopeFromSearch,
 } from '../../lib/planningClusterScope'
+import { lensesRibbonNavEnabled } from '../../util/lensesStudioFlags'
 import { FULL_WORKSPACE_UI, PLANNING_CLUSTER_NAV_HINT, WORK_JOURNEY } from '../../nav/studioVisibleCopy'
 
 type NavItem = {
@@ -125,6 +126,8 @@ function NavRow({
  * Preserves `repo`, `wbs_p`, `roadmap_p`, and `id` from the current URL where merge rules allow.
  */
 export function PlanningClusterLocalNav() {
+  if (lensesRibbonNavEnabled()) return null
+
   const { pathname, search } = useLocation()
   const scope = parsePlanningScopeFromSearch(search)
   const hasWbs = Boolean(scope.wbs_p)

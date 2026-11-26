@@ -1,25 +1,29 @@
 /* Lenses Enterprise shell — Forge / Kitchen Sink aligned tokens */
 :root,
 html[data-bs-theme="light"] {
-  --le-bg: #f4f7fb;
+  --le-bg: #f8fafc;
   --le-bg-elevated: #ffffff;
-  --le-text: #0f172a;
-  --le-muted: #64748b;
-  --le-amber: #d97706;
-  --le-cyan: #0891b2;
-  --le-border: rgba(15, 23, 42, 0.12);
-  --le-glow-amber: rgba(245, 158, 11, 0.16);
+  --le-text: #0b1220;
+  --le-muted: #334155;
+  --le-amber: #b45309;
+  --le-cyan: #0e7490;
+  --le-border: rgba(15, 23, 42, 0.16);
+  --le-glow-amber: rgba(180, 83, 9, 0.12);
+  --le-code-bg: #ffffff;
+  --le-code-text: #0b1220;
 }
 
 html[data-bs-theme="dark"] {
-  --le-bg: #0a0e17;
+  --le-bg: #070b12;
   --le-bg-elevated: #111827;
-  --le-text: #e5e7eb;
-  --le-muted: #94a3b8;
-  --le-amber: #f59e0b;
-  --le-cyan: #06b6d4;
-  --le-border: rgba(148, 163, 184, 0.14);
-  --le-glow-amber: rgba(245, 158, 11, 0.12);
+  --le-text: #f8fafc;
+  --le-muted: #cbd5e1;
+  --le-amber: #fbbf24;
+  --le-cyan: #22d3ee;
+  --le-border: rgba(226, 232, 240, 0.18);
+  --le-glow-amber: rgba(251, 191, 36, 0.14);
+  --le-code-bg: #0c1018;
+  --le-code-text: #f8fafc;
 }
 
 :root {
@@ -147,6 +151,26 @@ html[data-bs-theme="dark"] {
   font-size: 0.75rem;
   line-height: 1.45;
   color: rgba(148, 163, 184, 0.85);
+}
+
+.le-splash--electron .le-splash__panel {
+  max-width: 22rem;
+  padding: 1.35rem 1.25rem 1.1rem;
+}
+
+.le-splash--electron .le-splash__logo {
+  margin-bottom: 0.85rem;
+  font-size: 1.45rem;
+}
+
+.le-splash--electron .le-splash__spinner {
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.85rem;
+}
+
+.le-splash--electron .le-splash__build-inspect {
+  margin-top: 0.55rem;
 }
 
 .le-splash__progress {
@@ -549,10 +573,10 @@ html[data-bs-theme="dark"] {
   max-height: min(50vh, 24rem);
   font-size: 0.72rem;
   line-height: 1.4;
-  background: #0c1018;
+  background: var(--le-code-bg);
   border: 1px solid var(--le-border);
   border-radius: 0.35rem;
-  color: var(--le-text);
+  color: var(--le-code-text);
 }
 
 /* --- Enterprise shell (context, KPIs, attention, evidence rail) ---------- */
@@ -6264,3 +6288,345 @@ html[data-bs-theme="light"] .le-splash__panel {
 html[data-bs-theme="light"] .le-brand-icon {
   color: #ffffff;
 }
+
+/* Office-style ribbon (feature-flagged via VITE_LENSES_RIBBON_NAV=1) */
+.le-ribbon {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  border-bottom: 1px solid var(--le-border);
+  background: var(--le-surface-elevated, var(--le-bg));
+}
+
+.le-ribbon[data-testid="studio-ribbon"] {
+  /* shown only when component renders (ribbonNavEnabled) */
+  display: flex;
+}
+
+.le-ribbon__tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem 0;
+  border-bottom: 1px solid var(--le-border);
+}
+
+.le-ribbon__tab {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.35rem 0.35rem 0 0;
+  color: var(--le-text-muted);
+}
+
+.le-ribbon__tab--active {
+  color: var(--le-text);
+  background: var(--le-bg);
+  box-shadow: inset 0 -2px 0 var(--le-accent, #06b6d4);
+}
+
+.le-ribbon__panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.65rem;
+  min-height: 4.5rem;
+}
+
+.le-ribbon__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0 0.75rem 0 0;
+  border-right: 1px solid var(--le-border);
+  min-width: 5rem;
+}
+
+.le-ribbon__group:last-child {
+  border-right: none;
+}
+
+.le-ribbon__group-label {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--le-text-muted);
+}
+
+.le-ribbon__group-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.le-ribbon__command {
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.35rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--le-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.le-ribbon__command:hover {
+  background: rgba(6, 182, 212, 0.12);
+  border-color: rgba(6, 182, 212, 0.25);
+}
+
+/* Fleet environment topology map */
+.le-page--env-topology .le-env-topology-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 1rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+
+.le-env-topology__view-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-right: 0.5rem;
+}
+
+.le-env-topology {
+  position: relative;
+  border: 1px solid var(--le-border, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--le-panel, #1a1a1f) 92%, transparent);
+  min-height: 440px;
+  overflow: hidden;
+}
+
+.le-env-topology--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: var(--le-text-muted);
+}
+
+.le-env-topology__hint {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--le-text-muted);
+  border-bottom: 1px solid var(--le-border, rgba(255, 255, 255, 0.08));
+}
+
+.le-env-topology__stage {
+  position: relative;
+  min-height: 420px;
+  overflow: auto;
+}
+
+.le-env-topology__edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.le-env-topology__edge {
+  stroke: rgba(6, 182, 212, 0.28);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.le-env-topology__card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--le-border, rgba(255, 255, 255, 0.14));
+  background: var(--le-panel-elevated, #222228);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  z-index: 1;
+}
+
+.le-env-topology__card--selected {
+  border-color: rgba(6, 182, 212, 0.55);
+  box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35);
+}
+
+.le-env-topology__card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: flex-start;
+  cursor: grab;
+  user-select: none;
+}
+
+.le-env-topology__card-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.le-env-topology__subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--le-text-muted);
+}
+
+.le-env-topology__badge {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  text-transform: lowercase;
+  border: 1px solid transparent;
+}
+
+.le-env-topology__rollup {
+  margin: 0.55rem 0 0.65rem;
+  font-size: 0.8rem;
+  color: var(--le-text-muted);
+}
+
+.le-env-topology__services {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.le-env-topology__service {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.le-env-topology__service:hover,
+.le-env-topology__service--selected {
+  border-color: rgba(6, 182, 212, 0.35);
+  background: rgba(6, 182, 212, 0.08);
+}
+
+.le-env-topology__service-label {
+  flex: 1;
+  font-family: var(--le-font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+}
+
+.le-env-topology__health {
+  font-size: 0.72rem;
+  color: var(--le-text-muted);
+}
+
+.le-env-topology__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.le-env-topology__state--ok {
+  background: #22c55e;
+}
+
+.le-env-topology__state--warn {
+  background: #f59e0b;
+}
+
+.le-env-topology__state--stopped {
+  background: #6b7280;
+}
+
+.le-env-topology__state--unknown {
+  background: #94a3b8;
+}
+
+.le-env-detail {
+  border: 1px solid var(--le-border, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--le-panel-elevated, #222228);
+  position: sticky;
+  top: 0.5rem;
+}
+
+.le-env-detail--empty {
+  color: var(--le-text-muted);
+}
+
+.le-env-detail h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.le-env-detail__meta {
+  margin: 0.35rem 0;
+  font-size: 0.85rem;
+  color: var(--le-text-muted);
+}
+
+.le-env-detail__state {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.le-env-detail__desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.le-env-detail__section {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--le-border, rgba(255, 255, 255, 0.08));
+}
+
+.le-env-detail__section h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--le-text-muted);
+}
+
+.le-env-detail__service-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.le-env-detail__service-list li {
+  margin-bottom: 0.65rem;
+  font-size: 0.85rem;
+}
+
+.le-env-detail__svc-desc {
+  margin: 0.2rem 0 0 1.1rem;
+  font-size: 0.78rem;
+  color: var(--le-text-muted);
+}
+
+.le-env-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 960px) {
+  .le-page--env-topology .le-env-topology-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .le-env-detail {
+    position: static;
+  }
+}
+

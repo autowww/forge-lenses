@@ -195,7 +195,7 @@ export function ProjectDetailPage() {
         nextAction: {
           title: PROJECT_OBJECT_HOME.evidenceLinkLabel,
           description: 'Pick a repository from the projects list.',
-          to: '/projects',
+          to: '/repos',
         },
       }
     }
@@ -264,7 +264,7 @@ export function ProjectDetailPage() {
         variant="invalid"
         title="Missing project name"
         description="Use a URL like /studio/projects/my-repo, or pick a repository from the projects list."
-        actions={<Link to="/projects">All projects</Link>}
+        actions={<Link to="/repos">All repos</Link>}
       />
     )
   }
@@ -278,8 +278,8 @@ export function ProjectDetailPage() {
         title={decoded}
         purpose={ROUTE_SUBTITLE.projectDashboard}
         preface={
-          <Link to="/projects" className="forge-support">
-            ← {STUDIO_VOCAB.projects}
+          <Link to="/repos" className="forge-support">
+            ← Repos
           </Link>
         }
         primaryAction={
@@ -294,6 +294,27 @@ export function ProjectDetailPage() {
           { key: 'evidence', label: STUDIO_VOCAB.projectEvidenceBrowse, to: evidenceHref },
         ]}
       />
+
+      <section className="le-panel" aria-label="Repo lead">
+        <h2 className="le-panel__title">This repo</h2>
+        <ul className="le-list">
+          <li>
+            Open requirements:{' '}
+            <Link to={`/requirements?repo=${enc}`}>Requirements for {decoded}</Link>
+          </li>
+          <li>
+            Branch:{' '}
+            <strong>{rw.data?.repo?.workflow?.repository?.default_branch || '—'}</strong>
+            {' · '}
+            <Link to={`/projects/${enc}/branching`}>Branching</Link>
+          </li>
+          <li>
+            Last run: <Link to={`/agents`}>Agents</Link>
+            {' · '}
+            <Link to={`/projects/${enc}/forge-run`}>Forge runs</Link>
+          </li>
+        </ul>
+      </section>
 
       <ProjectLocalNav projectName={decoded} />
 
@@ -326,8 +347,8 @@ export function ProjectDetailPage() {
           snapshotAgeLabel={null}
           onRetry={retryBoth}
           extraActions={
-            <Link className="le-btn le-btn--small" to="/projects">
-              All projects
+            <Link className="le-btn le-btn--small" to="/repos">
+              All repos
             </Link>
           }
         />
@@ -379,8 +400,8 @@ export function ProjectDetailPage() {
           snapshotAgeLabel={null}
           onRetry={ctx.retry}
           extraActions={
-            <Link className="le-btn le-btn--small" to="/projects">
-              All projects
+            <Link className="le-btn le-btn--small" to="/repos">
+              All repos
             </Link>
           }
         />
@@ -431,8 +452,8 @@ export function ProjectDetailPage() {
             snapshotAgeLabel={null}
             onRetry={stats.retry}
             extraActions={
-              <Link className="le-btn le-btn--small" to="/projects">
-                All projects
+              <Link className="le-btn le-btn--small" to="/repos">
+                All repos
               </Link>
             }
           />

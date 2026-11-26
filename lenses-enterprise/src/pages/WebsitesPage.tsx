@@ -13,15 +13,21 @@ import {
 } from '../nav/studioVisibleCopy'
 
 import { siteHealthSummary } from '../lib/siteHealthSummary'
+import { SitesPackTable } from '../components/publish/SitesPackTable'
+import { lensesCollectionTablesEnabled, lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
+import { squareUiEnabled } from '../util/experimentalFlags'
+import { SitesSquareLanding } from '../components/square/SitesSquareLanding'
 
 function WebsitesFlowView() {
   useLensesCopilotPage({ route: 'publish', defaultQuery: KNOWLEDGE_PUBLISH_COPILOT.publishWebsites })
   const { state } = useWorkspace()
   if (!state) return <WorkspaceStateFallback />
   const sites = state.websites ?? []
+  const tableFirst = lensesCollectionTablesEnabled() || lensesRibbonNavEnabled()
 
   return (
     <>
+      {squareUiEnabled() ? <SitesSquareLanding /> : null}
       <PageHeader
         title={STUDIO_VOCAB.websites}
         purpose={STUDIO_VIEWER.websitesIndexPurpose}
@@ -35,6 +41,9 @@ function WebsitesFlowView() {
         ]}
       />
       <StudioInlineAssist />
+      {tableFirst ? (
+        <SitesPackTable state={state} />
+      ) : (
       <div className="le-card-grid">
         {sites.map((w) => {
           const { healthSummary, readinessScore } = siteHealthSummary(w.html_total)
@@ -57,6 +66,7 @@ function WebsitesFlowView() {
           )
         })}
       </div>
+      )}
       {sites.length === 0 ? (
         <StatePanel
           variant="empty"

@@ -44,6 +44,24 @@ The **canonical path checklist** (every `projects/...` token, Settings, Governan
 
 Open **`/studio/`** and switch **two** top-level areas; the URL should change under **`/studio/...`** and the sidebar should list the same families described in the atlas table.
 
+## Hybrid ribbon shell (experimental)
+
+A **feature-flagged** shell refactor (`StudioShellV2`) replaces the legacy tablist ribbon with a **hybrid section ribbon**: compact app bar, section **links** (not tabs), contextual command panel, and optional overlay drawers for Copilot. **Default: off** — legacy chrome remains until an operator enables flags.
+
+| Flag | Vite env | localStorage override | Effect |
+|------|----------|----------------------|--------|
+| Ribbon shell | `VITE_LENSES_RIBBON_NAV=1` | `lenses_ribbon_nav=1` | App bar + section strip + command ribbon; hides duplicate Work/Project local nav strips |
+| Aux drawers | `VITE_LENSES_AUX_DRAWERS=1` | `lenses_aux_drawers=1` | Copilot/details as overlay drawers instead of a permanent rail |
+| Home dashboard | `VITE_LENSES_HOME_DECISION_DASHBOARD=1` | `lenses_home_decision_dashboard=1` | Compact decision dashboard band on Home |
+| Collection tables | `VITE_LENSES_COLLECTION_TABLES=1` | `lenses_collection_tables=1` | Table-first Projects/Sites collection views |
+| Settings workspaces | `VITE_LENSES_SETTINGS_WORKSPACES=1` | `lenses_settings_workspaces=1` | Staged AI Setup / Fleet settings layout |
+
+**Forge Studio from the dock (Electron):** when `window.lensesElectron.studioMode === 'studio'`, all ribbon flags above default **on** unless you set the matching `localStorage` key to `0`. Browser `/studio/` stays legacy until you opt in. Virtual Camera Electron mode keeps the minimal shell.
+
+**Exceptions:** Virtual Camera (`/labs/virtual-camera`) keeps the **minimal** shell — no hybrid ribbon. All route contracts and planning-scope query params (`repo`, `wbs_p`, `roadmap_p`, `id`) are preserved on Work navigation.
+
+Implementation: `lenses-enterprise/src/shell/` (`StudioShellV2`, `resolveStudioRibbon`, `AuxiliarySurfaceHost`). Locked design: `workbench/studio-deep-ux-refactor/_locked-design.md`.
+
 ## What to do next
 
 - [Studio route atlas](14-studio-route-map.md)

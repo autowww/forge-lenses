@@ -1,0 +1,200 @@
+# Forge Lenses Studio deep UX refactor — phase order
+
+phases:
+  W00:
+    title: PDCA scaffold, ingest, locked design
+    depends_on: []
+  A00:
+    title: Mechanical footprint splits
+    depends_on: [W00]
+  A01:
+    title: Route identity audit + environments SR row
+    backlog: [FLUX-SHELL-001, FLUX-LENS-001]
+    depends_on: [A00]
+  A02:
+    title: Typed ribbon model (NavMode required)
+    backlog: [FLUX-SHELL-002]
+    depends_on: [A01]
+  A03:
+    title: Command registry + duplicate-ID detector
+    backlog: [FLUX-SHELL-002]
+    depends_on: [A02]
+  A04:
+    title: Work scope merge on ribbon hrefs
+    depends_on: [A03]
+  A05:
+    title: Playwright baseline harness
+    backlog: [FLUX-TEST-001]
+    depends_on: [A04]
+  B01:
+    title: Compact app bar
+    backlog: [FLUX-SHELL-003]
+    depends_on: [A05]
+  B02:
+    title: Section strip (links not tabs)
+    backlog: [FLUX-SHELL-004]
+    depends_on: [B01]
+  B03:
+    title: Command panel groups + overflow
+    depends_on: [B02]
+  B04:
+    title: Ribbon collapse persist
+    backlog: [FLUX-VIEW-001]
+    depends_on: [B03]
+  B05:
+    title: Context line
+    depends_on: [B04]
+  B06:
+    title: Sidebar policy under flag
+    backlog: [FLUX-SHELL-005]
+    depends_on: [B05]
+  B07:
+    title: Hide PlanningClusterLocalNav
+    backlog: [FLUX-WORK-001]
+    depends_on: [B06]
+  B08:
+    title: AuxiliarySurfaceHost + Copilot drawer
+    backlog: [FLUX-COPILOT-001]
+    depends_on: [B07]
+  B09:
+    title: Evidence rail into aux host
+    backlog: [FLUX-SHELL-006]
+    depends_on: [B08]
+  B10:
+    title: Suppress global Copilot on /chat
+    depends_on: [B09]
+  B11:
+    title: Dedupe ribbon vs header commands
+    backlog: [FLUX-SHELL-007]
+    depends_on: [B10]
+  B12:
+    title: Shell geometry tests
+    backlog: [FLUX-RESP-001]
+    depends_on: [B11]
+  B13:
+    title: Virtual Camera minimalStudio exception
+    depends_on: [B12]
+  C01:
+    title: Plan summary refactor
+    backlog: [FLUX-WORK-001]
+    depends_on: [B13]
+  C02:
+    title: Boards collection
+    backlog: [FLUX-WORK-002]
+    depends_on: [C01]
+  C03:
+    title: Timeline first-viewport
+    backlog: [FLUX-WORK-003]
+    depends_on: [C02]
+  C04:
+    title: Matrix first-viewport
+    backlog: [FLUX-WORK-004]
+    depends_on: [C03]
+  C05:
+    title: Work scope e2e
+    depends_on: [C04]
+  C06:
+    title: Work remainder (Spec Flow, WBS, board editor)
+    depends_on: [C05]
+  D01:
+    title: Home decision dashboard
+    backlog: [FLUX-HOME-001]
+    depends_on: [C06]
+  D02:
+    title: Chat three-region layout
+    backlog: [FLUX-COPILOT-001]
+    depends_on: [D01]
+  D03:
+    title: Unified search
+    backlog: [FLUX-SEARCH-001]
+    depends_on: [D02]
+  E01:
+    title: Projects table-first
+    backlog: [FLUX-PROJECTS-001]
+    depends_on: [D03]
+  E02:
+    title: Project preview drawer
+    depends_on: [E01]
+  E03:
+    title: Project remainder + hide ProjectLocalNav
+    depends_on: [E02]
+  E04:
+    title: Docs Health child routes
+    depends_on: [E03]
+  E05:
+    title: Project overflow routes
+    depends_on: [E04]
+  F01:
+    title: Evidence registry
+    backlog: [FLUX-KNOW-001]
+    depends_on: [E05]
+  F02:
+    title: Tutorials landing
+    depends_on: [F01]
+  F03:
+    title: Sites table-first
+    backlog: [FLUX-PUBLISH-001]
+    depends_on: [F02]
+  F04:
+    title: Doc management hub
+    backlog: [FLUX-PUBLISH-002]
+    depends_on: [F03]
+  F05:
+    title: Knowledge remainder
+    backlog: [FLUX-KNOW-002]
+    depends_on: [F04]
+  F06:
+    title: Foundry + wizard sessions
+    depends_on: [F05]
+  F07:
+    title: Publish remainder
+    depends_on: [F06]
+  F08:
+    title: Autonomy maturity page
+    depends_on: [F07]
+  G01:
+    title: AI Setup staged tabs
+    backlog: [FLUX-SETUP-001]
+    depends_on: [F08]
+  G02:
+    title: Fleet settings table
+    backlog: [FLUX-SETUP-002]
+    depends_on: [G01]
+  G03:
+    title: UX insights diagnostics
+    backlog: [FLUX-DIAG-001]
+    depends_on: [G02]
+  G04:
+    title: Help/Labs remainder
+    depends_on: [G03]
+  H01:
+    title: Responsive breakpoints
+    backlog: [FLUX-RESP-001]
+    depends_on: [G04]
+  H02:
+    title: Accessibility pass
+    backlog: [FLUX-A11Y-001]
+    depends_on: [H01]
+  H03:
+    title: Shared state primitives
+    backlog: [FLUX-STATE-001]
+    depends_on: [H02]
+  H04:
+    title: studio_* telemetry
+    backlog: [FLUX-TELEM-001]
+    depends_on: [H03]
+  I01:
+    title: Handbook + ADR
+    depends_on: [H04]
+  I02:
+    title: P2 keytips
+    backlog: [FLUX-KEYTIP-001]
+    depends_on: [I01]
+  I03:
+    title: P2 wide panes
+    backlog: [FLUX-WIDE-001]
+    depends_on: [I02]
+  I04:
+    title: Cutover/cleanup
+    backlog: [FLUX-CLEANUP-001]
+    depends_on: [I03]

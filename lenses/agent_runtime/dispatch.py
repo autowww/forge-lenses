@@ -63,7 +63,16 @@ def _default_cloud_provider(raw: dict[str, Any]) -> str:
     return str(raw.get("provider") or "openai").strip().lower() or "openai"
 
 
-def plan_dispatch(workspace_root: Path, slot: str) -> tuple[list[str], DispatchTrace]:
+def attach_mlx_binding(meta: dict[str, Any] | None, resolver: Any) -> dict[str, Any] | None:
+    """Call forge-mlx only when the slot names an mlx_binding subject."""
+    subject = str((meta or {}).get("mlx_binding") or "").strip()
+    if not subject:
+        return None
+    resolved = resolver(subject)
+    return resolved if isinstance(resolved, dict) else None
+
+
+def plan_dispatch(workspace_root: Path, slot: str, mlx_resolver: Any = None) -> tuple[list[str], DispatchTrace]:
     """Return ordered provider ids to try, plus an inspectable trace."""
     raw = load_raw(workspace_root)
     policy = default_dispatch_policy(raw)
@@ -157,4 +166,8 @@ def plan_dispatch(workspace_root: Path, slot: str) -> tuple[list[str], DispatchT
         "chosen_index": 0 if out_chain else None,
         "fallback_used": len(out_chain) > 1 or (len(out_chain) == 1 and out_chain[0] != "ollama"),
     }
+    if mlx_resolver is not None:
+        attached = attach_mlx_binding(meta, mlx_resolver)
+        if attached is not None:
+            trace["mlx_model_ref"] = attached
     return out_chain, trace

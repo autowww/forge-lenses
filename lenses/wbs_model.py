@@ -195,9 +195,16 @@ def _parse_task_table(
         return
     idx_id = _find_col(hdr, "task id", "task")
     idx_story = _find_col(hdr, "story")
-    idx_title = _find_col(hdr, "task", "title")
     if idx_id is None:
         idx_id = 0
+    idx_title = None
+    for i, cell in enumerate(hdr):
+        if i == idx_id:
+            continue
+        norm = _norm_header(cell)
+        if norm == "title" or norm == "task" or (norm.startswith("task") and "id" not in norm):
+            idx_title = i
+            break
     blk_idx = _find_col(hdr, "blockers", "blocker")
     for row in table[2:]:
         if len(row) < len(hdr):

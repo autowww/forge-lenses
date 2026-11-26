@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Forge Lenses Studio — UX refactor prototype</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="studio-shell" id="studioShell">
+    <header class="app-bar" role="banner">
+      <div class="brand-cluster">
+        <button class="app-button file-button" type="button" data-action="file-menu" aria-haspopup="menu" aria-expanded="false">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="file-label">File</span>
+        </button>
+        <div class="product-name" aria-label="Forge Lenses Studio">
+          <strong>Forge</strong><span>Lenses</span>
+        </div>
+      </div>
+
+      <div class="history-controls" aria-label="Navigation history">
+        <button class="icon-button" type="button" aria-label="Back" title="Back" data-action="back">←</button>
+        <button class="icon-button" type="button" aria-label="Forward" title="Forward" data-action="forward">→</button>
+      </div>
+
+      <button class="workspace-switcher" type="button" data-action="workspace-menu" aria-haspopup="menu">
+        <span class="workspace-dot" aria-hidden="true"></span>
+        <span class="workspace-copy"><small>Workspace</small><strong>Forge SDLC</strong></span>
+        <span aria-hidden="true">⌄</span>
+      </button>
+
+      <button class="command-entry" type="button" data-action="open-palette" aria-label="Open search and command palette">
+        <span class="command-entry-icon" aria-hidden="true">⌕</span>
+        <span class="command-entry-placeholder">Find files, pages, commands, or ask…</span>
+        <kbd>⌘ K</kbd>
+      </button>
+
+      <div class="app-status-actions">
+        <button class="health-trigger" type="button" data-action="health" aria-label="Workspace health: 3 items need attention">
+          <span class="status-dot status-warning" aria-hidden="true"></span>
+          <span>3 need attention</span>
+        </button>
+        <button class="icon-button" type="button" aria-label="Notifications" title="Notifications" data-action="notifications">
+          <span aria-hidden="true">◌</span><span class="notification-dot" aria-hidden="true"></span>
+        </button>
+        <button class="copilot-trigger" id="copilotTrigger" type="button" data-action="toggle-copilot" aria-controls="auxDrawer" aria-expanded="false">
+          <span class="sparkle" aria-hidden="true">✦</span><span>Copilot</span>
+        </button>
+        <button class="avatar-button" type="button" aria-label="Account and settings" data-action="account-menu">LZ</button>
+      </div>
+    </header>
+
+    <section class="ribbon" id="ribbon" aria-label="Studio navigation and commands">
+      <div class="section-strip">
+        <button class="mobile-section-trigger" id="mobileSectionTrigger" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span id="mobileSectionLabel">Home</span><span aria-hidden="true">⌄</span>
+        </button>
+        <nav class="section-nav" id="sectionNav" aria-label="Studio sections"></nav>
+        <div class="section-nav-spacer"></div>
+        <nav class="utility-nav" id="utilityNav" aria-label="View and help"></nav>
+        <button class="ribbon-collapse" id="ribbonCollapse" type="button" aria-controls="ribbonPanel" aria-expanded="true" title="Collapse ribbon">
+          <span aria-hidden="true">⌃</span><span class="sr-only">Collapse ribbon</span>
+        </button>
+      </div>
+      <div class="ribbon-panel" id="ribbonPanel" aria-live="polite">
+        <div class="ribbon-groups" id="ribbonGroups"></div>
+        <button class="ribbon-more" id="ribbonMore" type="button" data-action="ribbon-more" aria-haspopup="menu">
+          <span aria-hidden="true">•••</span><span>More</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="context-line" id="contextLine">
+      <nav class="breadcrumb" aria-label="Breadcrumb" id="breadcrumb"></nav>
+      <div class="context-meta" id="contextMeta"></div>
+    </div>
+
+    <div class="workspace-frame" id="workspaceFrame">
+      <aside class="nav-pane" id="navPane" aria-label="Navigation pane" hidden></aside>
+      <main class="main-content" id="main-content" tabindex="-1"></main>
+    </div>
+
+    <div class="drawer-scrim" id="drawerScrim" hidden></div>
+    <aside class="aux-drawer" id="auxDrawer" aria-labelledby="drawerTitle" aria-hidden="true">
+      <header class="drawer-header">
+        <div>
+          <span class="eyebrow" id="drawerEyebrow">Context</span>
+          <h2 id="drawerTitle">Details</h2>
+        </div>
+        <button class="icon-button" type="button" data-action="close-drawer" aria-label="Close drawer">×</button>
+      </header>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+
+    <div class="menu-popover file-menu" id="fileMenu" role="menu" hidden>
+      <div class="menu-heading">Workspace</div>
+      <button role="menuitem" data-route="home">Overview</button>
+      <button role="menuitem" data-action="workspace-menu">Switch workspace…</button>
+      <button role="menuitem" data-action="open-folder">Open workspace folder</button>
+      <div class="menu-separator"></div>
+      <div class="menu-heading">Export</div>
+      <button role="menuitem" data-action="export-snapshot">Export workspace snapshot</button>
+      <button role="menuitem" data-action="copy-support">Copy support bundle</button>
+      <div class="menu-separator"></div>
+      <div class="menu-heading">Setup</div>
+      <button role="menuitem" data-route="ai-setup">AI Setup</button>
+      <button role="menuitem" data-route="fleet">Forge Fleet</button>
+      <button role="menuitem" data-route="ux-insights">UX diagnostics</button>
+    </div>
+
+    <div class="menu-popover section-menu" id="sectionMenu" role="menu" hidden></div>
+    <div class="menu-popover overflow-menu" id="overflowMenu" role="menu" hidden></div>
+
+    <dialog class="command-palette" id="commandPalette" aria-labelledby="paletteTitle">
+      <div class="palette-shell">
+        <div class="palette-search-row">
+          <span aria-hidden="true">⌕</span>
+          <input id="paletteInput" type="search" autocomplete="off" aria-labelledby="paletteTitle" placeholder="Find files, pages, commands, or ask…">
+          <kbd>Esc</kbd>
+        </div>
+        <div class="palette-mode-row" role="tablist" aria-label="Command palette mode">
+          <button role="tab" aria-selected="true" data-palette-mode="find">Find</button>
+          <button role="tab" aria-selected="false" data-palette-mode="ask">Ask</button>
+          <button role="tab" aria-selected="false" data-palette-mode="do">Do</button>
+        </div>
+        <div class="palette-results" id="paletteResults" aria-live="polite"></div>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

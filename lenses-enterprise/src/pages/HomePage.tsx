@@ -22,6 +22,9 @@ import {
   HomeLlmUsageBand,
   MondayChecklist,
 } from '../components/home'
+import { HomePackOverview } from '../components/home/HomePackOverview'
+import { HomeSquareGrid } from '../components/home/HomeSquareGrid'
+import { squareUiEnabled } from '../util/experimentalFlags'
 import { PortfolioAttentionStrip as PortfolioAttention } from '../components/home/PortfolioAttentionStrip'
 import { StudioInAppTour } from '../components/onboarding/StudioInAppTour'
 import { WorkspaceStateFallback } from '../components/WorkspaceStateFallback'
@@ -42,6 +45,9 @@ import { DocsHealthActiveRunsBand } from '../components/docs-health/DocsHealthAc
 import { StudioInlineAssist } from '../components/StudioInlineAssist'
 import { chargeMdCandidates } from '../lib/copilotPageEvidence'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
+import { lensesHomeDecisionDashboardEnabled } from '../util/lensesStudioFlags'
+import { effectiveSurfaceEnabled, readSurfaceFlags } from '../features/surfaceFlagsStorage'
+import { HomeEssentialLauncher } from '../components/home/HomeEssentialLauncher'
 
 function formatResolved(iso: string | undefined) {
   if (!iso) return '—'
@@ -56,12 +62,15 @@ function formatResolved(iso: string | undefined) {
 }
 
 export function HomePage() {
+  const packHome = lensesHomeDecisionDashboardEnabled()
   const copilotOverview = useMemo(
     () => ({
-      pageContextSummary: 'Forge Studio · Home overview · workspace snapshot',
+      pageContextSummary: packHome
+        ? 'Forge Studio · Workspace overview · decision dashboard'
+        : 'Forge Studio · Home overview · workspace snapshot',
       relatedMdRelPaths: chargeMdCandidates(undefined),
     }),
-    [],
+    [packHome],
   )
   useLensesCopilotPage({
     route: 'overview',
@@ -82,11 +91,54 @@ export function HomePage() {
   )
 
   const wins = useMemo(() => pickRecentWins(portfolioRows, 5), [portfolioRows])
+  const extendedHome = effectiveSurfaceEnabled('home_dashboard', readSurfaceFlags())
 
   if (!state) return <WorkspaceStateFallback />
 
+  if (!extendedHome) {
+    return (
+      <>
+        <HomeEssentialLauncher />
+        <StudioFirstRunWizard />
+      </>
+    )
+  }
+
   const websites = state.websites ?? []
   const hasCharge = anyChargeArtifact(state)
+  const scanLabel = formatResolved(state.resolved_at)
+
+  if (squareUiEnabled()) {
+    return (
+      <>
+        <HomeSquareGrid />
+        <StudioFirstRunWizard />
+        <WorkspaceSparseGuide telemetryTag="home" />
+        <StudioInAppTour />
+        <FlowArtifactsOnboardingCallout />
+      </>
+    )
+  }
+
+  if (packHome) {
+    return (
+      <>
+        <HomePackOverview
+          state={state}
+          rows={portfolioRows}
+          chart={chart}
+          chartError={Boolean(chartError)}
+          chartLoading={overviewDataLoading || overviewLoading}
+          hasCharge={hasCharge}
+          scanLabel={scanLabel}
+        />
+        <StudioFirstRunWizard />
+        <WorkspaceSparseGuide telemetryTag="home" />
+        <StudioInAppTour />
+        <FlowArtifactsOnboardingCallout />
+      </>
+    )
+  }
 
   const statusChips: PageHeaderStatusChip[] = []
   if (chartError) statusChips.push({ label: 'Charts unavailable', tone: 'warn' })
@@ -101,7 +153,7 @@ export function HomePage() {
         freshness={
           state.resolved_at ? (
             <>
-              Last scan: <time dateTime={state.resolved_at}>{formatResolved(state.resolved_at)}</time>
+              Last scan: <time dateTime={state.resolved_at}>{scanLabel}</time>
             </>
           ) : (
             'Last scan: not recorded'
@@ -114,6 +166,7 @@ export function HomePage() {
           </Link>
         }
         secondaryMenuItems={[
+          { key: 'wizards', label: 'Setup wizards', to: '/wizards' },
           { key: 'today', label: `Open ${STUDIO_VOCAB.today}`, to: '/plan?tab=today' },
           { key: 'boards', label: STUDIO_VOCAB.boards, to: '/board' },
           { key: 'projects', label: STUDIO_VOCAB.projects, to: '/projects' },
@@ -133,7 +186,7 @@ export function HomePage() {
           rows={portfolioRows}
           sitesCount={websites.length}
           hasChargeArtifact={hasCharge}
-          scanLabel={formatResolved(state.resolved_at)}
+          scanLabel={scanLabel}
         />
         <QuickDrilldowns />
       </PageSummaryBand>

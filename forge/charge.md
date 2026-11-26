@@ -13,6 +13,7 @@ hat: engineering
 | # | id | OpenSpec change | status | actor |
 |---|-----|-----------------|--------|-------|
 | 1 | [M1E3](../docs/requirements/WBS.md) | [adopt-epic-execution-profile](../openspec/changes/adopt-epic-execution-profile/) | in progress | engineering |
+| 2 | [M1E14](../docs/requirements/WBS.md) | [operator-dialog-workcells](../openspec/changes/operator-dialog-workcells/) | in progress | engineering |
 
 ## Blockers
 

@@ -56,6 +56,7 @@ class ModelSlot(TypedDict, total=False):
     primary_endpoint_kind: str  # "local" | "external_url" | "cloud"
     fallback_order: list[str]  # endpoint adapter ids or keywords
     capability_id: str
+    mlx_binding: str
 
 
 class DispatchPolicy(TypedDict, total=False):
@@ -87,6 +88,7 @@ class DispatchTrace(TypedDict, total=False):
     steps_evaluated: list[DispatchStep]
     chosen_index: int | None
     fallback_used: bool
+    mlx_model_ref: dict[str, Any]
 
 
 class ModelCallRecord(TypedDict, total=False):

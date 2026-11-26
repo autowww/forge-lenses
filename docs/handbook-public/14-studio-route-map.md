@@ -117,7 +117,8 @@ Paths below are **relative to `/ studio /`** (spaces added to avoid accidental l
 | Productivity | `toolset`, `toolset/:name` | tool runner | `:name` selects packaged automation. |
 | Sites | `websites`, `websites/browse/:site` | blog + workspace markdown indexes | Includes Forge SDLC blog surfaces. |
 | Structure | `wbs`, `wbs/view` | WBS readers | |
-| Planning | `plan`, `plan/matrix`, `timeline`, `board`, `board/:id` | plan spine, matrix, boards | `plan/matrix` is the matrix lens. |
+| Planning | `plan`, `plan/matrix`, `timeline`, `board`, `board/:id` | plan spine, epic-spec-board, epic-hub, epic-classifier | Epic profile: `?id=M#E#` opens operator cockpit on Plan; `tab=spec-board` for Kanban. |
+| Knowledge vault | `wiki` | `/api/wikijs/health`, proxied Wiki.js | `LENSES_EXPERIMENTAL_WIKIJS=1`; sidecar on loopback `:9788`; disk `wiki/` is SoT. |
 | Learning | `tutorials` | guided content | |
 | Embedded | `view/docs/*`, `view/local-site/*`, `workspace-md`, `workspace-md/view` | static file proxies | `local-site` serves selected static previews. |
 | Content | `blog`, `blog/post/:slug`, `doc-management`, `doc-management/session/:sessionId` | `/api/forgesdlc-blog/*`, `/api/doc-management/*` | Doc Management: Hydration v2 sessions (intake → run → approve → promote). See [Studio — Doc Management](studio-doc-management.md). |

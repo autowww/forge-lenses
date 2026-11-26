@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { apiGetJson } from '../api/http'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
@@ -10,7 +10,9 @@ import { fetchDiscoveredReleases, type DiscoveredRelease } from '../lib/discover
 import { KNOWLEDGE_PUBLISH_COPILOT, METHODOLOGY_UX, METHODOLOGY_UX_RECORD } from '../nav/studioVisibleCopy'
 import { KnowledgeEmptyGuidance } from '../components/knowledge/KnowledgeEmptyGuidance'
 import { KnowledgeSectionChrome } from '../components/knowledge/KnowledgeSectionChrome'
+import { EvidencePackRegistry, type EvidencePackRow } from '../components/knowledge/EvidencePackRegistry'
 import { readFeatureDisabled } from '../lib/apiInternalFields'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 
 function OutcomeLearningHint() {
   const [on, setOn] = useState<boolean | null>(null)
@@ -105,6 +107,25 @@ export function MethodologyEvidenceRegistryPage() {
 
   const totalRows = hits.length + artifacts.length + packs.length + packets.length
   const blocked = Boolean(featureErr || fetchFailure)
+  const packEvidence = lensesRibbonNavEnabled()
+
+  const evidencePackRows = useMemo((): EvidencePackRow[] => {
+    const out: EvidencePackRow[] = []
+    const enc = (id: string) => `/knowledge/methodology/record/${encodeURIComponent(id)}`
+    for (const h of hits) {
+      out.push({ id: h.id, title: h.display_name, kind: 'evidence', summary: h.summary, href: enc(h.id) })
+    }
+    for (const a of artifacts) {
+      out.push({ id: a.id, title: a.display_name, kind: 'artifact', summary: a.summary, href: enc(a.id) })
+    }
+    for (const p of packs) {
+      out.push({ id: p.id, title: p.display_name, kind: 'pack', href: enc(p.id) })
+    }
+    for (const p of packets) {
+      out.push({ id: p.id, title: p.display_name, kind: 'packet', href: enc(p.id) })
+    }
+    return out
+  }, [hits, artifacts, packs, packets])
 
   return (
     <>
@@ -117,7 +138,7 @@ export function MethodologyEvidenceRegistryPage() {
           { key: 'decisions', label: 'Decision registry', to: '/knowledge/methodology/decisions' },
         ]}
       />
-      <KnowledgeSectionChrome />
+      {packEvidence ? null : <KnowledgeSectionChrome />}
       <p className="forge-support">{METHODOLOGY_UX.evidenceLead}</p>
       <TechnicalDetails summary="Technical — how this page loads">
         <p className="forge-support" style={{ margin: 0 }}>
@@ -204,9 +225,18 @@ export function MethodologyEvidenceRegistryPage() {
         </>
       ) : null}
 
-      {!loading && !blocked ? <OutcomeLearningHint /> : null}
+      {!loading && !blocked && packEvidence && totalRows > 0 ? (
+        <EvidencePackRegistry
+          rows={evidencePackRows}
+          packCount={packs.length}
+          artifactCount={artifacts.length}
+          hitCount={hits.length}
+        />
+      ) : null}
 
-      {!loading && !blocked && hits.length > 0 ? (
+      {!packEvidence && !loading && !blocked ? <OutcomeLearningHint /> : null}
+
+      {!packEvidence && !loading && !blocked && hits.length > 0 ? (
         <>
           <h2 style={{ fontSize: '1.1rem', marginTop: '1.25rem' }}>Recent methodology-linked rows</h2>
           <ul className="le-list" style={{ listStyle: 'none', paddingLeft: 0 }}>
@@ -223,7 +253,7 @@ export function MethodologyEvidenceRegistryPage() {
         </>
       ) : null}
 
-      {!loading && !blocked && artifacts.length > 0 ? (
+      {!packEvidence && !loading && !blocked && artifacts.length > 0 ? (
         <>
           <h2 style={{ fontSize: '1.1rem', marginTop: '1.25rem' }}>Methodology artifacts</h2>
           <ul className="le-list" style={{ listStyle: 'none', paddingLeft: 0 }}>
@@ -239,7 +269,7 @@ export function MethodologyEvidenceRegistryPage() {
         </>
       ) : null}
 
-      {!loading && !blocked && packs.length > 0 ? (
+      {!packEvidence && !loading && !blocked && packs.length > 0 ? (
         <>
           <h2 style={{ fontSize: '1.1rem', marginTop: '1.25rem' }}>Review packs</h2>
           <ul className="le-list" style={{ listStyle: 'none', paddingLeft: 0 }}>
@@ -250,7 +280,7 @@ export function MethodologyEvidenceRegistryPage() {
         </>
       ) : null}
 
-      {!loading && !blocked && packets.length > 0 ? (
+      {!packEvidence && !loading && !blocked && packets.length > 0 ? (
         <>
           <h2 style={{ fontSize: '1.1rem', marginTop: '1.25rem' }}>Assay packets</h2>
           <ul className="le-list" style={{ listStyle: 'none', paddingLeft: 0 }}>

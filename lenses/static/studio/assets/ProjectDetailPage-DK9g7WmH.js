@@ -1,1 +1,0 @@
-import{n as e}from"./projects-U66UrbB1.js";export{e as ProjectDetailPage};

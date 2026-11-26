@@ -8,7 +8,9 @@ import {
   type DocManagementSurface,
 } from '../api/docManagement'
 import { PageHeader, StatePanel } from '../components/page'
+import { DocManagementPackSummary } from '../components/publish/DocManagementPackSummary'
 import { docManagementFeatureEnabled } from '../util/experimentalFlags'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 
 export function DocManagementHubPage() {
   const navigate = useNavigate()
@@ -75,6 +77,9 @@ export function DocManagementHubPage() {
         }
       />
       {error ? <StatePanel variant="error" title="Error" description={error} /> : null}
+      {!loading && sessions.length > 0 && lensesRibbonNavEnabled() ? (
+        <DocManagementPackSummary sessions={sessions} />
+      ) : null}
       {loading ? <p>Loading sessions…</p> : null}
       {!loading && sessions.length === 0 ? (
         <StatePanel

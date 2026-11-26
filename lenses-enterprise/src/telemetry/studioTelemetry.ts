@@ -173,6 +173,16 @@ export function recordFirstRunWizardStep(step: number, action: string) {
   recordStudioEvent('first_run_wizard_step', { step, action })
 }
 
+/** Ribbon / route shell — opened route identity for deep UX telemetry. */
+export function recordStudioRouteOpened(routeId: string, surface: string) {
+  recordStudioEvent('studio_route_opened', { routeId, surface })
+}
+
+/** Ribbon command panel — user invoked a section command. */
+export function recordStudioCommandInvoked(commandId: string, surface: string) {
+  recordStudioEvent('studio_command_invoked', { commandId, surface })
+}
+
 export type StudioTelemetrySnapshot = {
   generatedAt: number
   events: StudioTelemetryEvent[]

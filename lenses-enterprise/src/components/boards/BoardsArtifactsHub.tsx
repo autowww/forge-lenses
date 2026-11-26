@@ -16,6 +16,7 @@ import {
 import { classifyBoardRegistryData, formatRegistrySnapshotLabel } from '../../lib/boardRegistrySurface'
 import { mergePlanningScopeIntoTo } from '../../lib/planningClusterScope'
 import { DELIVERY_LENS, STUDIO_VOCAB } from '../../nav/studioVisibleCopy'
+import { lensesRibbonNavEnabled } from '../../util/lensesStudioFlags'
 import { useWorkspace } from '../../context/WorkspaceContext'
 import { PageHeader, ResourceFetchStatus, StatePanel } from '../page'
 import { BoardPlanningShortcutStrip } from './BoardPlanningShortcutStrip'
@@ -343,12 +344,14 @@ export function BoardsArtifactsHub({ variant = 'artifacts' }: BoardsArtifactsHub
   }, [])
 
   const issues = data?.validation_issues ?? []
+  const ribbonPack = lensesRibbonNavEnabled()
+  const packEmptyBoards = ribbonPack && dataKind === 'empty' && hasDisplayPayload
 
   return (
     <>
       <BoardsHubHeader variant={variant} />
 
-      <BoardPlanningShortcutStrip />
+      {ribbonPack ? null : <BoardPlanningShortcutStrip />}
 
       <ResourceFetchStatus
         resourceLabel="board registry"
@@ -362,6 +365,7 @@ export function BoardsArtifactsHub({ variant = 'artifacts' }: BoardsArtifactsHub
         recoveryActions={recoveryActions}
       />
 
+      {packEmptyBoards ? null : (
       <section className="le-boards-section" aria-labelledby="le-boards-summary-h">
         <h2 id="le-boards-summary-h" className="le-boards-section__title">
           Operational snapshot
@@ -434,21 +438,36 @@ export function BoardsArtifactsHub({ variant = 'artifacts' }: BoardsArtifactsHub
           </>
         ) : null}
       </section>
+      )}
 
       {dataKind === 'empty' && hasDisplayPayload ? (
         <StatePanel
           variant="empty"
-          title="No boards in this workspace yet"
-          description="Create a board below, or open Plan / Today to line up work before you capture it on a board."
+          title={ribbonPack ? 'No boards in this scope' : 'No boards in this workspace yet'}
+          description={
+            ribbonPack
+              ? 'Create a board from a template or import an existing board definition.'
+              : 'Create a board below, or open Plan / Today to line up work before you capture it on a board.'
+          }
           actions={
             <>
               <button type="button" className="le-btn le-btn--primary" onClick={scrollToCreate}>
-                Create board
+                {ribbonPack ? 'New board' : 'Create board'}
               </button>
-              <Link className="le-btn" to={mergePlanningScopeIntoTo('/plan?tab=today&from=boards', search)}>
-                {STUDIO_VOCAB.today}
-                <span className="le-shortcut-pill">Shortcut</span>
-              </Link>
+              {ribbonPack ? (
+                <button
+                  type="button"
+                  className="le-btn"
+                  onClick={() => document.getElementById('le-boards-templates-h')?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  Choose template
+                </button>
+              ) : (
+                <Link className="le-btn" to={mergePlanningScopeIntoTo('/plan?tab=today&from=boards', search)}>
+                  {STUDIO_VOCAB.today}
+                  <span className="le-shortcut-pill">Shortcut</span>
+                </Link>
+              )}
             </>
           }
           telemetryTag="boards-registry-empty"

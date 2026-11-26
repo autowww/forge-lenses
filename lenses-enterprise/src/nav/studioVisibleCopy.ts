@@ -103,6 +103,8 @@ export const STUDIO_VOCAB = {
   /** Dark Factory Studio — bounded L1 draft runs with human promote. */
   foundry: 'Foundry',
   foundryRun: 'Foundry run',
+  deliveryPipeline: 'Delivery pipeline',
+  environments: 'Environments',
   /** Autonomy maturity — observed level/grade + 0-100 score per project (experimental). */
   autonomyMaturity: 'Autonomy maturity',
   projectAutonomyMaturity: 'Project autonomy maturity',
@@ -219,6 +221,8 @@ export const REGISTRY = {
   methodologyReadinessSidebar: 'Release readiness (gaps)',
   agenticBridgeSidebar: 'AI agents',
   foundrySidebar: 'Foundry (Dark Factory)',
+  deliveryPipelineSidebar: 'Delivery pipeline',
+  environmentsSidebar: 'Environments',
   autonomyMaturitySidebar: 'Autonomy maturity (experimental)',
 } as const
 
@@ -599,6 +603,10 @@ export const ROUTE_SUBTITLE = {
     'Bounded Dark Factory L1 in Work: propose a plan, run a draft, review diffs and assay in Studio, then promote with human approval.',
   foundryRun:
     'Live agent activity, workflow stages, proof summary, and per-file diffs—approve promote when satisfied.',
+  deliveryPipeline:
+    'Pipeline-as-code DEV → PROD promotion with gates, Fleet rollouts, and human approval for production.',
+  environments:
+    'Provision DEV/PROD compose stacks on the Fleet host from templates.',
   autonomyMaturity:
     'Observed autonomy maturity per project — level and grade claim, 0-100 score, weakest first. Read-only signals; Wizard intent is never counted.',
   projectAutonomyMaturity:
@@ -639,9 +647,12 @@ export const STUDIO_ONBOARDING = {
  */
 export const SHELL_RAIL_HINT: Record<TopSectionId, string> = {
   home: 'Workspace overview and shortcuts. Find, Ask, and Do live in the header.',
+  today: 'Daily focus — queue, gates, due items, and what changed since yesterday.',
   work: 'Plan and run delivery for the scope in your URL—deeper tools are in the list below.',
   projects: 'Repositories in this scan—open one for health, charts, and evidence.',
   knowledge: 'Learn, evidence, governance, and optional Blueprints Wizard—links stay in this area.',
+  deploy: 'Fleet environments, delivery pipeline, and infra flow scripts.',
+  sites: 'Forge site health from your workspace scan.',
   publish: 'Sites and blog from your workspace—preview what ships, then share links.',
 }
 
@@ -833,9 +844,12 @@ export const PLAN_TAB_LABEL: Record<'plan' | 'today' | 'source' | 'story' | 'spe
 
 export const PRIMARY_SECTION_LABEL: Record<TopSectionId, string> = {
   home: STUDIO_VOCAB.home,
+  today: STUDIO_VOCAB.today,
   work: STUDIO_VOCAB.work,
   projects: STUDIO_VOCAB.projects,
   knowledge: STUDIO_VOCAB.knowledge,
+  deploy: 'Deploy',
+  sites: 'Sites',
   publish: STUDIO_VOCAB.publish,
 }
 

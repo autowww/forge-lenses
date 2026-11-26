@@ -1,0 +1,126 @@
+# Forge Lenses Studio — Studio UX PDCA page manifest (v1)
+#
+# Prerequisite: Lenses on :8080 (python3 -m lenses) serving /studio/
+# Run:
+#   ./scripts/fl-studio-ux-pdca/run-fl-studio-ux-analysis.sh --dry-run
+#   ./scripts/fl-studio-ux-pdca/run-fl-studio-ux-analysis.sh --max-pages 2 --mock-gpt
+
+version: 1
+consumer_id: forge-lenses
+studio_base_url: http://127.0.0.1:8080/studio
+
+default_min_scores:
+  overall: 75
+  enterprise_ux: 75
+  human_friendliness: 70
+  wiki_functionality: 75
+
+pages:
+  - slug: home-overview
+    path: /
+    title: Home — workspace overview
+    purpose: Portfolio confidence, attention queue, and shortcuts — one primary job above the fold
+    feature_ids: [FL-STUDIO-HOME]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: work-plan-summary
+    path: /plan
+    title: Work — plan summary
+    purpose: Roadmap and scope for the active backlog — same Work journey as Today and Boards
+    feature_ids: [FL-STUDIO-WORK]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: work-boards
+    path: /board
+    title: Work — boards
+    purpose: Sticker boards for active execution with freshness and ownership visible
+    feature_ids: [FL-STUDIO-BOARDS]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: work-timeline
+    path: /timeline
+    title: Work — timeline
+    purpose: Delivery timeline for the selected scope — continuity with plan and boards
+    feature_ids: [FL-STUDIO-TIMELINE]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: work-matrix
+    path: /plan/matrix
+    title: Work — roadmap matrix
+    purpose: Matrix view of roadmap horizons — rich content, not sparse placeholder
+    feature_ids: [FL-STUDIO-MATRIX]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+    actions:
+      - type: wait
+        ms: 1200
+
+  - slug: projects
+    path: /projects
+    title: Projects
+    purpose: Project portfolio — pick a repo scope for Work and Knowledge surfaces
+    feature_ids: [FL-STUDIO-PROJECTS]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: search
+    path: /search
+    title: Search
+    purpose: Workspace search — quick lookup and navigation from results
+    feature_ids: [FL-STUDIO-SEARCH]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: copilot
+    path: /chat
+    title: Lenses Copilot
+    purpose: Grounded long-form Copilot threads with history and provider context
+    feature_ids: [FL-STUDIO-COPILOT]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: ai-setup
+    path: /settings/llm
+    title: AI Setup
+    purpose: Wire model sources on this machine and sanity-check Chat
+    feature_ids: [FL-STUDIO-LLM]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: fleet-settings
+    path: /settings/fleet
+    title: Forge Fleet
+    purpose: Fleet runner URLs, bearer auth, and discovery for governed jobs
+    feature_ids: [FL-STUDIO-FLEET]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: knowledge-evidence
+    path: /knowledge/methodology/evidence
+    title: Evidence registry
+    purpose: Evidence graph and methodology-linked proof in the Knowledge area
+    feature_ids: [FL-STUDIO-EVIDENCE]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+    requires_dual_wiki_gate: true
+
+  - slug: knowledge-tutorials
+    path: /tutorials
+    title: Tutorials
+    purpose: Onboarding and product reference — curated learn path in Knowledge
+    feature_ids: [FL-STUDIO-TUTORIALS]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: publish-websites
+    path: /websites
+    title: Publish — sites
+    purpose: Built HTML previews before sharing links
+    feature_ids: [FL-STUDIO-PUBLISH]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: publish-doc-management
+    path: /doc-management
+    title: Doc management
+    purpose: Governed hydration sessions — intake, agents, approve, promote
+    feature_ids: [FL-STUDIO-DOC-MGMT]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts
+
+  - slug: ux-insights
+    path: /settings/ux-insights
+    title: UX diagnostics
+    purpose: Operator UX diagnostics and telemetry for Studio surfaces
+    feature_ids: [FL-STUDIO-UX-INSIGHTS]
+    playwright_test_glob: lenses-enterprise/e2e/studio-human-copy-oracle.spec.ts

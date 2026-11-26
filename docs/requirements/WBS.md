@@ -128,6 +128,40 @@ Before **baselining** or **re-scoping** epics under M2–M5, run a **Product fam
 | **M1E9S1** | Managed evidence (slice) | Workspace markdown / evidence: spike or slice toward **managed** evidence (index, provenance, repo-relative safety)—not file-path loader only; design note under `docs/` | Medium | M | M1E6S1 optional |
 | **M1E9S2** | Auth, session, permissions | Read/write posture **documented** per tier; where sign-in is promised, flow is **functional**; “open / legacy” states are explicit in UI or docs | High | M | M1E2S1 |
 
+#### Epic: M1E10 — Spec Flow Epic cockpit and intake
+
+| Story ID | Story | Acceptance criteria (summary) | Priority | Estimate | Dependencies |
+|----------|-------|------------------------------|----------|----------|--------------|
+| **M1E10S1** | Epic operator cockpit | Plan `?id=M#E#` on Epic-profile repos shows Epic hub (OpenSpec, dual wiki, Charge) — not Spark story hub; classifier intake appends TRACEABILITY | High | M | M1E9 optional |
+
+#### Epic: M1E11 — Spec Flow Apply workcell
+
+| Story ID | Story | Acceptance criteria (summary) | Priority | Estimate | Dependencies |
+|----------|-------|------------------------------|----------|----------|--------------|
+| **M1E11S1** | Apply launches workcell request | Charged→Apply writes `forge.workcell_request.v1` under `.lenses-local/epic-runs/`; optional `forge-workcells run`; result on Epic hub | High | M | M1E10S1 |
+
+#### Epic: M1E12 — Verify proposes DEV
+
+| Story ID | Story | Acceptance criteria (summary) | Priority | Estimate | Dependencies |
+|----------|-------|------------------------------|----------|----------|--------------|
+| **M1E12S1** | Propose DEV from Verify | Epic hub **Propose DEV** calls `/api/deploy/promote` with human confirm; Archive does not promote; Foundry stays L1 | High | M | M1E11S1 |
+
+#### Epic: M1E13 — Wiki.js vault sidecar
+
+| Story ID | Story | Acceptance criteria (summary) | Priority | Estimate | Dependencies |
+|----------|-------|------------------------------|----------|----------|--------------|
+| **M1E13S1** | Wiki.js sidecar + Studio route | Loopback Wiki.js on `:9788`, `/studio/wiki`, `/api/wikijs/*` proxy; `LENSES_EXPERIMENTAL_WIKIJS=1`; disk `wiki/` remains SoT | Medium | M | M1E10S1 |
+
+#### Epic: M1E14 — Operator dialog workcells
+
+| Story ID | Story | Acceptance criteria (summary) | Priority | Estimate | Dependencies |
+|----------|-------|------------------------------|----------|----------|--------------|
+| **M1E14S1** | Ask, Plan, and Verify from the epic hub | Ask returns the workcell summary and does not write `openspec/`; Plan can allocate the next epic id; Accept inserts the WBS fragment and Charges; Verify does not run arbitrary spec shell; Apply stays on the spec board | High | M | M1E10S1 |
+
+| Task ID | Title | Story | Status |
+|---------|-------|-------|--------|
+| M1E14S1T1 | Hub dialog returns the workcell summary | M1E14S1 | open |
+
 ### Theme: T2 — M2 (Monitoring and portfolio signals)
 
 #### Epic: M2E1 — Delivery KPIs

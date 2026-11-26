@@ -23,6 +23,7 @@ import { buildStudioHistoryTitle } from '../nav/studioHistoryTitle'
 import { getNavMeta } from '../nav/routeMeta'
 import { useStudioThreadAnchor } from '../context/StudioThreadAnchorContext'
 import { buildChatSourceHint } from '../lib/chatSourceHint'
+import { splitThreadKey } from '../lib/threadKeyUtils'
 import {
   LINEAR_CHAT_THREAD_KEY,
   listThreadSummaries,
@@ -31,7 +32,9 @@ import {
   writeThreadMessages,
   type ChatThreadMessageV1,
 } from '../lib/chatThreadsStorage'
-import { splitThreadKey } from '../lib/threadKeyUtils'
+import { ChatPackContextPanel } from '../components/chat/ChatPackLayout'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
+import '../styles/studio-shell-v2.css'
 
 type ProvidersRes = {
   ok?: boolean
@@ -95,6 +98,7 @@ export function ChatPage() {
   const [sp, setSp] = useSearchParams()
   const { mode } = useNavigationMode()
   const anchor = useStudioThreadAnchor()
+  const ribbonPack = lensesRibbonNavEnabled()
   const chatMode: ChatModeKind = sp.get('chatMode') === 'threads' ? 'threads' : 'chat'
   const setChatMode = useCallback(
     (next: ChatModeKind) => {
@@ -680,27 +684,35 @@ export function ChatPage() {
         </>
       ) : null}
       <div
+        className={ribbonPack ? 'le-chat-pack' : undefined}
         style={
-          chatMode === 'threads'
-            ? { display: 'flex', gap: '1rem', alignItems: 'flex-start' }
-            : undefined
+          ribbonPack
+            ? undefined
+            : chatMode === 'threads'
+              ? { display: 'flex', gap: '1rem', alignItems: 'flex-start' }
+              : undefined
         }
       >
         {chatMode === 'threads' ? (
           <aside
+            className={ribbonPack ? 'le-chat-pack__threads' : undefined}
             aria-label="Threads by studio area"
-            style={{
-              flex: '0 0 13.5rem',
-              position: 'sticky',
-              top: '0.75rem',
-              alignSelf: 'flex-start',
-              maxHeight: 'min(70vh, 32rem)',
-              overflow: 'auto',
-              padding: '0.35rem 0.5rem',
-              borderRadius: '6px',
-              border: '1px solid var(--le-border, rgba(255,255,255,0.12))',
-              background: 'color-mix(in srgb, var(--le-panel, #1a1a1f) 92%, transparent)',
-            }}
+            style={
+              ribbonPack
+                ? undefined
+                : {
+                    flex: '0 0 13.5rem',
+                    position: 'sticky',
+                    top: '0.75rem',
+                    alignSelf: 'flex-start',
+                    maxHeight: 'min(70vh, 32rem)',
+                    overflow: 'auto',
+                    padding: '0.35rem 0.5rem',
+                    borderRadius: '6px',
+                    border: '1px solid var(--le-border, rgba(255,255,255, 0.12))',
+                    background: 'color-mix(in srgb, var(--le-panel, #1a1a1f) 92%, transparent)',
+                  }
+            }
           >
             {threadsBySection.map(([sectionId, rows]) => (
               <div key={sectionId} style={{ marginBottom: '0.65rem' }}>
@@ -753,7 +765,10 @@ export function ChatPage() {
             </button>
           </aside>
         ) : null}
-        <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+        <div
+          className={ribbonPack ? 'le-chat-pack__conversation' : undefined}
+          style={ribbonPack ? undefined : { flex: '1 1 auto', minWidth: 0 }}
+        >
           {chatMode === 'threads' ? (
             <p className="forge-support" style={{ marginBottom: '0.5rem' }}>
               Active thread:{' '}
@@ -880,6 +895,15 @@ export function ChatPage() {
         ) : null}
       </div>
         </div>
+        {ribbonPack ? (
+          <div className="le-chat-pack__context-wrap">
+            <ChatPackContextPanel
+              workspaceRoot={ws.state?.workspace_root}
+              provider={provider}
+              model={modelOverride || undefined}
+            />
+          </div>
+        ) : null}
       </div>
       </TechnicalDetails>
     </>

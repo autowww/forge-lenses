@@ -5,6 +5,9 @@ import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
 import { PageHeader, StatePanel, TechnicalDetails } from '../components/page'
 import { embedUrlForStaticPath } from '../util/staticPreviewUrl'
 import { KNOWLEDGE_PUBLISH_COPILOT, ROUTE_SUBTITLE, STUDIO_IA, STUDIO_VOCAB } from '../nav/studioVisibleCopy'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
+import { squareUiEnabled } from '../util/experimentalFlags'
+import { KnowledgeSquareLanding } from '../components/square/KnowledgeSquareLanding'
 
 type Row = {
   child_name: string
@@ -33,8 +36,12 @@ export function TutorialsPage() {
     })()
   }, [])
 
+  const packMode = lensesRibbonNavEnabled()
+  const squareMode = squareUiEnabled()
+
   return (
     <>
+      {squareMode ? <KnowledgeSquareLanding /> : null}
       <PageHeader
         title="Tutorials & handbooks"
         purpose={STUDIO_IA.tutorialsPagePurposeLearn}
@@ -46,6 +53,30 @@ export function TutorialsPage() {
           { key: 'search', label: STUDIO_VOCAB.search, to: '/search' },
         ]}
       />
+      {packMode ? (
+        <div className="le-home-pack__kpis le-pack-tutorials" data-testid="tutorials-pack-landing" aria-label="Learn summary">
+          <div className="le-home-pack__kpi">
+            <span className="le-home-pack__kpi-label">Handbooks</span>
+            <span className="le-home-pack__kpi-value">{loading ? '…' : rows.length}</span>
+            <span className="le-home-pack__kpi-hint">From workspace tutorials index</span>
+          </div>
+          <Link className="le-home-pack__kpi" to="/view/docs/">
+            <span className="le-home-pack__kpi-label">Reference</span>
+            <span className="le-home-pack__kpi-value">Docs</span>
+            <span className="le-home-pack__kpi-hint">Lenses handbook tree</span>
+          </Link>
+          <Link className="le-home-pack__kpi" to="/knowledge/methodology/evidence">
+            <span className="le-home-pack__kpi-label">Evidence</span>
+            <span className="le-home-pack__kpi-value">Registry</span>
+            <span className="le-home-pack__kpi-hint">Methodology-linked proof</span>
+          </Link>
+          <Link className="le-home-pack__kpi" to="/search">
+            <span className="le-home-pack__kpi-label">Search</span>
+            <span className="le-home-pack__kpi-value">Unified</span>
+            <span className="le-home-pack__kpi-hint">Workspace + methodology</span>
+          </Link>
+        </div>
+      ) : null}
       <TechnicalDetails summary="Technical — tutorials index endpoint" defaultOpen={false}>
         <p className="forge-support">
           <code className="le-mono">GET /api/tutorials-index</code> — same discovery as the full workspace{' '}

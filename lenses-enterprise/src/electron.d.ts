@@ -4,6 +4,7 @@ export type LensesElectronApi = {
   minimize: () => Promise<void>
   maximize: () => Promise<void>
   close: () => Promise<void>
+  reloadHard: () => Promise<void>
   isMaximized: () => Promise<boolean>
   platform: string
   onMaximizedChange: (callback: (maximized: boolean) => void) => () => void

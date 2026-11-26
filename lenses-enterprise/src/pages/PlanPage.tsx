@@ -3,6 +3,8 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { apiGetJson, qs } from '../api/http'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useNavigationMode } from '../nav/useNavigationMode'
+import { surf } from '../nav/navSurfaceFilter'
+import { planStorySourceEnabled, readSurfaceFlags } from '../features/surfaceFlagsStorage'
 import { getPlanningClusterPageIdentity } from '../nav/planningClusterPageIdentity'
 import {
   PlanningClusterLocalNav,
@@ -22,6 +24,7 @@ import {
   StoryDetailModal,
   StoryHubPanel,
   EpicHubPanel,
+  EpicClassifierPanel,
   SpecFlowBoard,
   CeremonyBridgePanel,
   HandoffLoopPanel,
@@ -58,6 +61,9 @@ import {
 } from '../constants/demoOrchestration'
 import { chargeMdCandidates } from '../lib/copilotPageEvidence'
 import { friendlyDocumentTitle } from '../util/planDisplayNames'
+import { lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
+import { squareUiEnabled } from '../util/experimentalFlags'
+import { WorkSquareStrip } from '../components/square/WorkSquareStrip'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
 import { StatePanel, TechnicalDetails } from '../components/page'
 import {
@@ -117,7 +123,7 @@ export function PlanPage() {
   const wbsP = sp.get('wbs_p') || ''
   const roadmapP = sp.get('roadmap_p') || ''
   const nodeId = sp.get('id') || ''
-  const tab = sp.get('tab') || 'plan'
+  const tab = sp.get('tab') || 'spec-board'
 
   /** When Work journey selects Sources, scroll the Sources block into view (Flow has it above the sub-tabs; Artifacts mounts it in the source tab). */
   useEffect(() => {
@@ -249,6 +255,8 @@ export function PlanPage() {
   }, [wbsP, repo, roadmapP, tab, mode])
 
   const epicProfile = specBoard?.profile === 'epic'
+  const isEpicNode = /^M\d+E\d+$/i.test(nodeId.trim())
+  const showEpicCockpit = epicProfile && isEpicNode && (tab === 'plan' || tab === 'spec-board')
 
   useEffect(() => {
     if (!wbsP.trim()) {
@@ -268,7 +276,7 @@ export function PlanPage() {
   }, [wbsP, repo, roadmapP])
 
   useEffect(() => {
-    if (!wbsP.trim() || !nodeId.trim() || tab !== 'spec-board') {
+    if (!wbsP.trim() || !nodeId.trim() || (tab !== 'spec-board' && tab !== 'plan')) {
       setEpicHub(null)
       return
     }
@@ -361,10 +369,19 @@ export function PlanPage() {
     setFields({ tab: 'story' })
   }, [setFields])
 
-  const tabs = epicProfile
-    ? (['plan', 'today', 'spec-board', 'source'] as const)
-    : (['plan', 'today', 'source'] as const)
-  const showStoryTab = Boolean(nodeId.trim())
+  const tabs = useMemo(() => {
+    const base = epicProfile
+      ? (['spec-board', 'plan', 'today', 'source'] as const)
+      : (['spec-board', 'plan', 'today', 'source'] as const)
+    return base.filter((t) => {
+      if (t === 'spec-board') return true
+      if (t === 'today') return surf('plan_today')
+      if (t === 'plan' || t === 'source') return surf('plan_extras')
+      return true
+    })
+  }, [epicProfile])
+  const showStoryTab =
+    Boolean(nodeId.trim()) && (surf('plan_story_source') || planStorySourceEnabled(readSurfaceFlags()))
 
   const roadmapSummaryHref = roadmapP.trim()
     ? `/roadmaps/summary?${new URLSearchParams({ p: roadmapP }).toString()}`
@@ -403,9 +420,11 @@ export function PlanPage() {
     if (isFlowDelivery) {
       return (
         <>
+          {squareUiEnabled() ? <WorkSquareStrip /> : null}
           {storyModalEl}
           <PlanningClusterPageHeader
             identity={pageIdentity}
+            executiveStrip={!lensesRibbonNavEnabled()}
             freshness={
               <>
                 {scanFreshness}
@@ -508,9 +527,11 @@ export function PlanPage() {
 
     return (
       <>
+        {squareUiEnabled() ? <WorkSquareStrip /> : null}
         {storyModalEl}
         <PlanningClusterPageHeader
           identity={pageIdentity}
+          executiveStrip={tab !== 'spec-board' && !lensesRibbonNavEnabled()}
           freshness={
             <>
               {scanFreshness}
@@ -545,6 +566,46 @@ export function PlanPage() {
         <PlanningClusterLocalNav />
         {err ? <PlanApiErrorPanel message={err} /> : null}
 
+        {tab === 'spec-board' ? (
+          <section aria-label="Spec flow board">
+            <SpecFlowBoard
+              columns={
+                (specBoard?.columns as { id: string; label: string }[] | undefined) ?? [
+                  { id: 'intent', label: 'Intent' },
+                  { id: 'specify', label: 'Specify' },
+                  { id: 'ready', label: 'Ready' },
+                  { id: 'charged', label: 'Charged' },
+                  { id: 'apply', label: 'Apply' },
+                  { id: 'verify', label: 'Verify' },
+                  { id: 'archived', label: 'Archived' },
+                ]
+              }
+              cards={(specBoard?.cards as import('../components/plan/SpecFlowBoard').SpecFlowCard[]) ?? []}
+              wbsP={wbsP}
+              repo={repo}
+              selectedId={nodeId.trim() || undefined}
+              onSelect={(id) => setFields({ id, tab: 'spec-board' })}
+              onTransitionComplete={refetchSpecBoard}
+            />
+            {specBoardLoading ? <p className="forge-support">Loading board…</p> : null}
+            {nodeId.trim() && epicHub?.ok ? (
+              <>
+                <EpicHubPanel
+                  hub={epicHub}
+                  epicId={nodeId.trim()}
+                  wbsP={wbsP}
+                  repo={repo}
+                  onRefreshComplete={() => {
+                    refetchEpicHub()
+                    refetchSpecBoard()
+                  }}
+                />
+                <EpicClassifierPanel epicId={nodeId.trim()} wbsP={wbsP} repo={repo} />
+              </>
+            ) : null}
+          </section>
+        ) : null}
+
         <PlanScopeBar
           repo={repo}
           wbsP={wbsP}
@@ -576,6 +637,8 @@ export function PlanPage() {
           />
         ) : null}
 
+        {tab === 'spec-board' ? null : (
+        <>
         <PortfolioPlanningPanel
           scenarioA={sp.get('scenario_a') || ''}
           scenarioB={sp.get('scenario_b') || ''}
@@ -622,6 +685,8 @@ export function PlanPage() {
           onOpenTodayTab={() => setFields({ tab: 'today' })}
         />
         <SourceContext />
+        </>
+        )}
 
         <TechnicalDetails summary="Plan tab tools (Today charge, sources, story hub)" defaultOpen={false}>
         <section className="le-plan-secondary" aria-label="Plan tools">
@@ -648,6 +713,22 @@ export function PlanPage() {
               </button>
             )}
           </div>
+
+          {tab === 'plan' && showEpicCockpit && epicHub?.ok ? (
+            <>
+              <EpicHubPanel
+                hub={epicHub}
+                epicId={nodeId.trim()}
+                wbsP={wbsP}
+                repo={repo}
+                onRefreshComplete={() => {
+                  refetchEpicHub()
+                  refetchSpecBoard()
+                }}
+              />
+              <EpicClassifierPanel epicId={nodeId.trim()} wbsP={wbsP} repo={repo} />
+            </>
+          ) : null}
 
           {tab === 'plan' && (
             <>
@@ -707,7 +788,13 @@ export function PlanPage() {
               assistShortcuts={{ context: 'Plan story tab' }}
             />
           )}
-          {tab === 'story' && nodeId && story && (
+          {tab === 'story' && nodeId && isEpicNode && epicProfile ? (
+            <p className="forge-support">
+              Epic <strong>{nodeId}</strong> uses the Plan or Spec flow tab as the operator cockpit — not the Spark
+              story hub.
+            </p>
+          ) : null}
+          {tab === 'story' && nodeId && story && !(isEpicNode && epicProfile) && (
             <>
               <StoryHubPanel story={story} nodeId={nodeId} />
               <TechnicalDetails summary="Raw story-hub JSON (debug)">
@@ -715,7 +802,9 @@ export function PlanPage() {
               </TechnicalDetails>
             </>
           )}
-          {tab === 'story' && nodeId && !story && <p className="forge-support">Loading story hub…</p>}
+          {tab === 'story' && nodeId && !story && !(isEpicNode && epicProfile) && (
+            <p className="forge-support">Loading story hub…</p>
+          )}
         </section>
         </TechnicalDetails>
       </>
@@ -725,9 +814,11 @@ export function PlanPage() {
   /* Artifacts lens: legacy form-first layout */
   return (
     <>
+      {squareUiEnabled() ? <WorkSquareStrip /> : null}
       {storyModalEl}
       <PlanningClusterPageHeader
         identity={pageIdentity}
+        executiveStrip={!lensesRibbonNavEnabled()}
         freshness={
           <>
             {scanFreshness}
@@ -816,6 +907,21 @@ export function PlanPage() {
 
       {tab === 'plan' && (
         <>
+          {showEpicCockpit && epicHub?.ok ? (
+            <>
+              <EpicHubPanel
+                hub={epicHub}
+                epicId={nodeId.trim()}
+                wbsP={wbsP}
+                repo={repo}
+                onRefreshComplete={() => {
+                  refetchEpicHub()
+                  refetchSpecBoard()
+                }}
+              />
+              <EpicClassifierPanel epicId={nodeId.trim()} wbsP={wbsP} repo={repo} />
+            </>
+          ) : null}
           <PortfolioPlanningPanel
             scenarioA={sp.get('scenario_a') || ''}
             scenarioB={sp.get('scenario_b') || ''}
@@ -928,16 +1034,19 @@ export function PlanPage() {
             onTransitionComplete={refetchSpecBoard}
           />
           {nodeId.trim() && epicHub?.ok ? (
-            <EpicHubPanel
-              hub={epicHub}
-              epicId={nodeId.trim()}
-              wbsP={wbsP}
-              repo={repo}
-              onRefreshComplete={() => {
-                refetchEpicHub()
-                refetchSpecBoard()
-              }}
-            />
+            <>
+              <EpicHubPanel
+                hub={epicHub}
+                epicId={nodeId.trim()}
+                wbsP={wbsP}
+                repo={repo}
+                onRefreshComplete={() => {
+                  refetchEpicHub()
+                  refetchSpecBoard()
+                }}
+              />
+              <EpicClassifierPanel epicId={nodeId.trim()} wbsP={wbsP} repo={repo} />
+            </>
           ) : null}
           {specBoardLoading ? <p className="forge-support">Refreshing board…</p> : null}
         </>
@@ -967,7 +1076,13 @@ export function PlanPage() {
       {tab === 'story' && !nodeId.trim() && (
         <p className="forge-support">Enter a work item id above, or select a story from the Plan tab.</p>
       )}
-      {tab === 'story' && nodeId && story && (
+      {tab === 'story' && nodeId && isEpicNode && epicProfile ? (
+        <p className="forge-support">
+          Epic <strong>{nodeId}</strong> uses the Plan or Spec flow tab as the operator cockpit — not the Spark story
+          hub.
+        </p>
+      ) : null}
+      {tab === 'story' && nodeId && story && !(isEpicNode && epicProfile) && (
         <>
           <StoryHubPanel story={story} nodeId={nodeId} />
           <details className="le-raw-wrap">
@@ -976,7 +1091,9 @@ export function PlanPage() {
           </details>
         </>
       )}
-      {tab === 'story' && nodeId && !story && <p className="forge-support">Loading story hub…</p>}
+      {tab === 'story' && nodeId && !story && !(isEpicNode && epicProfile) && (
+        <p className="forge-support">Loading story hub…</p>
+      )}
     </>
   )
 }

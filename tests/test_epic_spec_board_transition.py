@@ -142,6 +142,60 @@ class TransitionTests(unittest.TestCase):
         text = charge.read_text(encoding="utf-8")
         self.assertNotIn("| 1 | [M1E5]", text)
 
+    def test_verify_to_archived_does_not_call_promote(self) -> None:
+        root, repo_hint, wbs_rel = self._tree()
+        repo = root / repo_hint
+        charge = repo / "forge" / "charge.md"
+        charge.write_text(
+            CHARGE
+            + "| 1 | [M1E5](WBS.md) | [epic-m1e5](../openspec/changes/epic-m1e5/) | done | eng |\n",
+            encoding="utf-8",
+        )
+        change = repo / "openspec" / "changes" / "epic-m1e5"
+        change.mkdir(parents=True)
+        (change / "proposal.md").write_text("## WBS Epic ID\n\nM1E5\n", encoding="utf-8")
+
+        with patch("lenses.epic_propose_dev.propose_dev_for_epic") as mock_promote:
+            out = apply_epic_spec_transition(
+                root,
+                repo_hint=repo_hint,
+                wbs_rel=wbs_rel,
+                epic_id="M1E5",
+                to_column="archived",
+                change_slug="epic-m1e5",
+            )
+        self.assertTrue(out.get("ok"), out)
+        mock_promote.assert_not_called()
+
+    def test_charged_to_apply_writes_workcell_request(self) -> None:
+        root, repo_hint, wbs_rel = self._tree()
+        repo = root / repo_hint
+        charge = repo / "forge" / "charge.md"
+        charge.write_text(
+            CHARGE
+            + "| 1 | [M1E5](WBS.md) | [epic-m1e5](../openspec/changes/epic-m1e5/) | planned | eng |\n",
+            encoding="utf-8",
+        )
+        change = repo / "openspec" / "changes" / "epic-m1e5"
+        change.mkdir(parents=True)
+        (change / "proposal.md").write_text("## WBS Epic ID\n\nM1E5\n", encoding="utf-8")
+        (change / "specs" / "x").mkdir(parents=True)
+        (change / "specs" / "x" / "spec.md").write_text("# x\n", encoding="utf-8")
+
+        out = apply_epic_spec_transition(
+            root,
+            repo_hint=repo_hint,
+            wbs_rel=wbs_rel,
+            epic_id="M1E5",
+            to_column="apply",
+            change_slug="epic-m1e5",
+        )
+        self.assertTrue(out.get("ok"), out)
+        apply_run = out.get("apply_run") or {}
+        self.assertTrue(apply_run.get("ok") or apply_run.get("workcell_unavailable"))
+        req = root / ".lenses-local" / "epic-runs" / "epic-m1e5" / "workcell-request.json"
+        self.assertTrue(req.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

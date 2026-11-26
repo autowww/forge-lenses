@@ -5,7 +5,9 @@ import {
   getStudioTelemetrySnapshot,
   recordCommandBar,
   recordSidebarNavClick,
+  recordStudioCommandInvoked,
   recordStudioEvent,
+  recordStudioRouteOpened,
 } from './studioTelemetry'
 
 describe('studioTelemetry', () => {
@@ -52,5 +54,17 @@ describe('studioTelemetry', () => {
     const s = getStudioTelemetrySnapshot()
     expect(s.aggregates.commandBarContextualSuggestions['sug-health']).toBe(2)
     expect(s.aggregates.commandBarDeepLinks['page:search_insight:header_ask']).toBe(1)
+  })
+
+  it('records studio_route_opened and studio_command_invoked', () => {
+    recordStudioRouteOpened('sr.plan.default', 'studio_shell')
+    recordStudioCommandInvoked('work.openBoards', 'ribbon')
+    const s = getStudioTelemetrySnapshot()
+    expect(s.events.some((e) => e.name === 'studio_route_opened' && e.payload?.routeId === 'sr.plan.default')).toBe(
+      true,
+    )
+    expect(
+      s.events.some((e) => e.name === 'studio_command_invoked' && e.payload?.commandId === 'work.openBoards'),
+    ).toBe(true)
   })
 })

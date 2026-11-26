@@ -14,7 +14,9 @@ export function StudioShellChrome({ children }: { children: ReactNode }) {
   if (minimalStudio) {
     return (
       <div className="le-main-column le-main-column--minimal-studio">
-        <div className="le-page le-page--main">{children}</div>
+        <div className="le-page le-page--main" data-studio-scroll>
+          {children}
+        </div>
       </div>
     )
   }
@@ -28,7 +30,9 @@ export function StudioShellChrome({ children }: { children: ReactNode }) {
         </>
       ) : null}
       <div className="le-page-rail-wrap">
-        <div className="le-page le-page--main">{children}</div>
+        <div className="le-page le-page--main" data-studio-scroll>
+          {children}
+        </div>
         <EvidenceRail />
       </div>
     </div>

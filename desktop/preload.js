@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld("lensesElectron", {
   minimize: () => ipcRenderer.invoke("win-minimize"),
   maximize: () => ipcRenderer.invoke("win-maximize"),
   close: () => ipcRenderer.invoke("win-close"),
+  reloadHard: () => ipcRenderer.invoke("win-reload-hard"),
   isMaximized: () => ipcRenderer.invoke("win-is-maximized"),
   platform: process.platform,
   onMaximizedChange: (callback) => {

@@ -202,12 +202,8 @@ html[data-bs-theme="dark"] body::-webkit-scrollbar-thumb:hover {
   -webkit-app-region: drag;
   app-region: drag;
   cursor: grab;
-  background: linear-gradient(
-    180deg,
-    rgba(100, 116, 139, 0.88) 0%,
-    rgba(51, 65, 85, 0.78) 100%
-  );
-  border: 1px solid rgba(34, 211, 238, 0.38);
+  background: linear-gradient(90deg, rgba(246, 169, 0, 0.72), rgba(180, 130, 30, 0.55));
+  border: 1px solid rgba(246, 169, 0, 0.38);
   border-top: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
@@ -265,8 +261,8 @@ html[data-bs-theme="dark"] body::-webkit-scrollbar-thumb:hover {
 }
 
 .le-window-chrome__btn:hover {
-  background: rgba(6, 182, 212, 0.12);
-  color: var(--le-cyan);
+  background: rgba(246, 169, 0, 0.18);
+  color: #f6a900;
 }
 
 .le-window-chrome__btn--close:hover {
@@ -3049,7 +3045,8 @@ textarea.le-input:focus-visible {
 .md-prose pre {
   overflow: auto;
   padding: 0.75rem;
-  background: #0c1018;
+  background: var(--le-code-bg);
+  color: var(--le-code-text);
   border: 1px solid var(--le-border);
   border-radius: 0.35rem;
   font-size: 0.8rem;
@@ -3100,4 +3097,77 @@ textarea.le-input:focus-visible {
   .le-header-chrome-panel {
     max-width: 100%;
   }
+}
+
+/* Light or dark only. Beats the handbook sheet, which paints light gray type on every page. */
+html[data-bs-theme="light"] {
+  --fs-bg: #f8fafc;
+  --fs-text: #0b1220;
+  --fs-text-muted: #334155;
+  --forge-bg: #f8fafc;
+  --forge-surface: #ffffff;
+  --forge-text: #0b1220;
+  --forge-text-2: #334155;
+  color-scheme: light;
+}
+
+html[data-bs-theme="dark"] {
+  --fs-bg: #070b12;
+  --fs-text: #f8fafc;
+  --fs-text-muted: #cbd5e1;
+  --forge-bg: #070b12;
+  --forge-surface: #111827;
+  --forge-text: #f8fafc;
+  --forge-text-2: #cbd5e1;
+  color-scheme: dark;
+}
+
+html[data-bs-theme="light"] body,
+html[data-bs-theme="dark"] body,
+html[data-bs-theme="light"] #root,
+html[data-bs-theme="dark"] #root,
+html[data-bs-theme="light"] .le-root,
+html[data-bs-theme="dark"] .le-root {
+  background: var(--le-bg);
+  color: var(--le-text);
+}
+
+html[data-bs-theme="light"] .le-top-nav__link,
+html[data-bs-theme="light"] .le-nav a,
+html[data-bs-theme="light"] .le-table th,
+html[data-bs-theme="light"] .le-table td,
+html[data-bs-theme="light"] .forge-support,
+html[data-bs-theme="light"] .le-form-row label {
+  color: #0b1220;
+}
+
+html[data-bs-theme="light"] .le-top-nav__link:hover {
+  background: #e2e8f0;
+  color: #0b1220;
+}
+
+html[data-bs-theme="light"] .le-top-nav__link.le-top-nav__link--active {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+html[data-bs-theme="light"] .le-table th {
+  background: #e2e8f0;
+}
+
+html[data-bs-theme="dark"] .le-top-nav__link,
+html[data-bs-theme="dark"] .le-nav a,
+html[data-bs-theme="dark"] .le-table th,
+html[data-bs-theme="dark"] .le-table td,
+html[data-bs-theme="dark"] .forge-support,
+html[data-bs-theme="dark"] .le-form-row label {
+  color: #f8fafc;
+}
+
+html[data-bs-theme="dark"] .le-table th {
+  background: #111827;
+}
+
+html[data-bs-theme="dark"] .le-top-nav__link.le-top-nav__link--active {
+  color: #fbbf24;
 }

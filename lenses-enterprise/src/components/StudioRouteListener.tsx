@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useNavigationMode } from '../nav/useNavigationMode'
-import { installGlobalTelemetryApi, recordStudioEvent } from '../telemetry/studioTelemetry'
+import { matchStudioRoute } from '../nav/studioRouteRegistry'
+import { installGlobalTelemetryApi, recordStudioEvent, recordStudioRouteOpened } from '../telemetry/studioTelemetry'
 
 /**
  * Records route views (pathname + lens) for UX diagnostics. Mount once under the app shell.
@@ -24,6 +25,8 @@ export function StudioRouteListener() {
       search: search || '',
       lens: mode,
     })
+    const { definition } = matchStudioRoute(pathname, search)
+    recordStudioRouteOpened(definition.id, 'studio_shell')
   }, [pathname, search, mode])
 
   return null

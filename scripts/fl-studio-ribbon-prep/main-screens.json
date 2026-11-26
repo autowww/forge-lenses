@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "studio_base_url": "http://127.0.0.1:8080/studio",
+  "pages": [
+    {
+      "slug": "home-overview",
+      "path": "/",
+      "title": "Home — workspace overview",
+      "purpose": "Portfolio confidence, attention queue, and shortcuts — one primary job above the fold"
+    },
+    {
+      "slug": "work-plan-summary",
+      "path": "/plan",
+      "title": "Work — plan summary",
+      "purpose": "Roadmap and scope for the active backlog — same Work journey as Today and Boards"
+    },
+    {
+      "slug": "work-boards",
+      "path": "/board",
+      "title": "Work — boards",
+      "purpose": "Sticker boards for active execution with freshness and ownership visible"
+    },
+    {
+      "slug": "work-timeline",
+      "path": "/timeline",
+      "title": "Work — timeline",
+      "purpose": "Delivery timeline for the selected scope — continuity with plan and boards"
+    },
+    {
+      "slug": "work-matrix",
+      "path": "/plan/matrix",
+      "title": "Work — roadmap matrix",
+      "purpose": "Matrix view of roadmap horizons — rich content, not sparse placeholder",
+      "actions": [{ "type": "wait", "ms": 1200 }]
+    },
+    {
+      "slug": "projects",
+      "path": "/projects",
+      "title": "Projects",
+      "purpose": "Project portfolio — pick a repo scope for Work and Knowledge surfaces"
+    },
+    {
+      "slug": "search",
+      "path": "/search",
+      "title": "Search",
+      "purpose": "Workspace search — quick lookup and navigation from results"
+    },
+    {
+      "slug": "copilot",
+      "path": "/chat",
+      "title": "Lenses Copilot",
+      "purpose": "Grounded long-form Copilot threads with history and provider context"
+    },
+    {
+      "slug": "ai-setup",
+      "path": "/settings/llm",
+      "title": "AI Setup",
+      "purpose": "Wire model sources on this machine and sanity-check Chat"
+    },
+    {
+      "slug": "fleet-settings",
+      "path": "/settings/fleet",
+      "title": "Forge Fleet",
+      "purpose": "Fleet runner URLs, bearer auth, and discovery for governed jobs"
+    },
+    {
+      "slug": "knowledge-evidence",
+      "path": "/knowledge/methodology/evidence",
+      "title": "Evidence registry",
+      "purpose": "Evidence graph and methodology-linked proof in the Knowledge area"
+    },
+    {
+      "slug": "knowledge-tutorials",
+      "path": "/tutorials",
+      "title": "Tutorials",
+      "purpose": "Onboarding and product reference — curated learn path in Knowledge"
+    },
+    {
+      "slug": "publish-websites",
+      "path": "/websites",
+      "title": "Publish — sites",
+      "purpose": "Built HTML previews before sharing links"
+    },
+    {
+      "slug": "publish-doc-management",
+      "path": "/doc-management",
+      "title": "Doc management",
+      "purpose": "Governed hydration sessions — intake, agents, approve, promote"
+    },
+    {
+      "slug": "ux-insights",
+      "path": "/settings/ux-insights",
+      "title": "UX diagnostics",
+      "purpose": "Operator UX diagnostics and telemetry for Studio surfaces"
+    }
+  ]
+}

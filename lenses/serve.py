@@ -168,6 +168,10 @@ _DEFAULT_SCAN_CACHE_SEC = 20.0
 _scan_cache_lock = threading.Lock()
 # Key: git_extended only (workspace is fixed per process). Value: (state dict, monotonic time).
 _scan_cache_store: dict[tuple[bool], tuple[dict, float]] = {}
+# One workspace scan at a time. Per-request ThreadPoolExecutor() used to wrap ``fut.result(timeout=)``
+# in ``shutdown(wait=True)``, so the HTTP timeout never reached the client until the scan finished.
+_scan_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lenses-ws-scan")
+_scan_inflight: dict[tuple[bool], Any] = {}
 
 _search_reindex_lock = threading.Lock()
 _search_reindex_status: dict[str, Any] = {
@@ -255,6 +259,77 @@ def _scan_cache_ttl_sec() -> float | None:
     if v <= 0:
         return None
     return v
+
+
+def _standards_enrich_enabled() -> bool:
+    return os.environ.get("LENSES_STANDARDS_ENRICH", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+    )
+
+
+def _execute_workspace_scan(
+    workspace_root: Path, registry: dict[str, Any], git_extended: bool
+) -> dict:
+    state = scan_workspace(
+        workspace_root,
+        LENSES_REPO_ROOT,
+        registry,
+        git_extended=git_extended,
+    )
+    if _standards_enrich_enabled():
+        enrich_workspace_with_standards(state, registry)
+    return state
+
+
+def _remember_scan_cache(key: tuple[bool], state: dict) -> None:
+    ttl = _scan_cache_ttl_sec()
+    if ttl is None:
+        return
+    with _scan_cache_lock:
+        _scan_cache_store[key] = (state, time.monotonic())
+
+
+def _coalesced_scan_future(
+    *,
+    workspace_root: Path,
+    registry: dict[str, Any],
+    git_extended: bool,
+):
+    """Return a shared Future for this scan key so concurrent HTTP handlers do not stampede."""
+    key = (git_extended,)
+    created = False
+    with _scan_cache_lock:
+        fut = _scan_inflight.get(key)
+        if fut is None or fut.done():
+            fut = _scan_pool.submit(
+                _execute_workspace_scan, workspace_root, registry, git_extended
+            )
+            _scan_inflight[key] = fut
+            created = True
+
+    if created:
+
+        def _on_done(done) -> None:
+            with _scan_cache_lock:
+                if _scan_inflight.get(key) is done:
+                    _scan_inflight.pop(key, None)
+            if done.cancelled():
+                return
+            exc = done.exception()
+            if exc is not None:
+                return
+            try:
+                _remember_scan_cache(key, done.result())
+            except Exception:
+                pass
+
+        # Register after releasing the lock: a finished future runs the callback
+        # immediately on this thread, and the callback also needs the lock.
+        fut.add_done_callback(_on_done)
+    return fut
 
 
 def _refresh_query_truthy(qs: dict[str, list[str]]) -> bool:
@@ -457,6 +532,27 @@ def _safe_studio_static_file(lenses_repo_root: Path, url_path: str) -> Path | No
     return candidate
 
 
+def _studio_static_rel_path(lenses_repo_root: Path, url_path: str) -> str | None:
+    """Relative path under ``lenses/static/studio`` for cache policy (``index.html`` when SPA shell)."""
+    path_only = url_path.split("?", 1)[0]
+    if path_only == "/studio":
+        path_only = "/studio/"
+    if not path_only.startswith("/studio/"):
+        return None
+    rest = path_only[len("/studio/") :].lstrip("/").replace("\\", "/")
+    return rest or "index.html"
+
+
+def _studio_static_cache_control(rel: str) -> str:
+    """``index.html`` / build meta must not be cached; hashed assets are immutable."""
+    base = rel.rsplit("/", 1)[-1].lower()
+    if base in ("index.html", "studio-build-meta.json"):
+        return "no-store, must-revalidate"
+    if rel.startswith("assets/"):
+        return "public, max-age=31536000, immutable"
+    return "no-cache, must-revalidate"
+
+
 _STUDIO_STATIC_SUFFIXES = frozenset(
     {
         ".css",
@@ -476,6 +572,47 @@ _STUDIO_STATIC_SUFFIXES = frozenset(
         ".webmanifest",
     }
 )
+
+
+def _inject_setup_wizards_link(body: bytes) -> bytes:
+    """Put Setup wizards on the studio shell, including the home page."""
+    if b'id="lenses-setup-wizards"' in body:
+        return body
+    bar = (
+        b'<div id="lenses-setup-wizards" style="position:sticky;top:0;z-index:99998;'
+        b"background:#1c1915;color:#fff;padding:.4rem .9rem;font:15px/1.4 Georgia,serif\">"
+        b'<a href="/wizards" style="color:#fff;font-weight:600">Setup wizards</a>'
+        b'<span style="opacity:.8"> - GitHub, Open WebUI (Chrome and Edge), system agent</span>'
+        b"</div>"
+    )
+    lower = body.lower()
+    start = lower.find(b"<body")
+    if start < 0:
+        return bar + body
+    end = body.find(b">", start)
+    if end < 0:
+        return bar + body
+    return body[: end + 1] + bar + body[end + 1 :]
+
+
+def _load_operator_wizards():
+    import importlib.util
+
+    candidates = [
+        Path(__file__).resolve().parent / "operator_wizards.py",
+        Path(__file__).resolve().parents[1] / "deploy" / "user-gateway" / "operator_wizards.py",
+    ]
+    for path in candidates:
+        if not path.is_file():
+            continue
+        spec = importlib.util.spec_from_file_location("lenses_operator_wizards", path)
+        if spec is None or spec.loader is None:
+            continue
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        return module
+    raise ImportError("operator wizards module is not installed")
 
 
 def _studio_spa_index_fallback(lenses_repo_root: Path, url_path: str) -> Path | None:
@@ -837,6 +974,60 @@ class LensesHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _serve_wizards(self, url_path: str, query: str) -> None:
+        wiz = _load_operator_wizards()
+        path = url_path.split("?", 1)[0].rstrip("/") or "/"
+        if path == "/studio/wizards" or path.startswith("/studio/wizards/"):
+            path = path[len("/studio") :] or "/wizards"
+        login = ""
+        try:
+            login = self._session_login() or ""
+        except Exception:
+            login = ""
+        fields: dict[str, str] = {}
+        if self.command == "POST":
+            length = int(self.headers.get("Content-Length") or "0")
+            raw = self.rfile.read(length) if length else b""
+            parsed_fields = urllib.parse.parse_qs(raw.decode("utf-8", errors="replace"))
+            fields = {key: (vals[0] if vals else "") for key, vals in parsed_fields.items()}
+        try:
+            origin = self._absolute_origin().rstrip("/")
+        except Exception:
+            origin = ""
+        result = wiz.dispatch(
+            method=self.command,
+            path=path,
+            query=query,
+            actor_email=login or "workspace",
+            actor_github=login,
+            is_admin=True,
+            fields=fields,
+            state_dir=self.workspace_root / ".lenses-wizards",
+            app_origin=origin,
+            verify_login=wiz.verify_github_login,
+            fetch_events=wiz.fetch_public_events,
+        )
+        if result.location:
+            self.send_response(302)
+            self.send_header("Location", result.location)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self._send(result.status, wiz.page_document(result.title, result.body), "text/html; charset=utf-8")
+
+    def _send_studio_static(
+        self, code: int, body: bytes, content_type: str, rel_path: str
+    ) -> None:
+        """Studio shell assets — ``index.html`` is never cached so rebuilds load immediately."""
+        if rel_path == "index.html" and "html" in content_type.lower():
+            body = _inject_setup_wizards_link(body)
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", _studio_static_cache_control(rel_path))
+        self.end_headers()
+        self.wfile.write(body)
+
     def _studio_redirect(self, classic_path: str, query: str = "") -> None:
         """302 classic HTML routes to the Studio SPA shell."""
         loc = _studio_redirect_location(classic_path, query or "")
@@ -917,32 +1108,21 @@ class LensesHandler(BaseHTTPRequestHandler):
                         return st
 
         timeout_sec = _workspace_scan_timeout_sec()
-
-        def _run_scan() -> dict:
-            return scan_workspace(
-                self.workspace_root,
-                LENSES_REPO_ROOT,
-                self.registry,
-                git_extended=git_extended,
-            )
-
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            fut = pool.submit(_run_scan)
-            try:
-                state = fut.result(timeout=timeout_sec)
-            except FuturesTimeoutError as exc:
-                fut.cancel()
-                raise WorkspaceScanTimeoutError(
-                    f"Workspace scan exceeded {timeout_sec:.0f}s"
-                ) from exc
-        enrich_on = os.environ.get("LENSES_STANDARDS_ENRICH", "1").strip().lower()
-        if enrich_on not in ("0", "false", "no", "off"):
-            enrich_workspace_with_standards(state, self.registry)
-        attach_fleet_test_attention(self.workspace_root, state)
-        if ttl is not None:
-            with _scan_cache_lock:
-                _scan_cache_store[key] = (state, time.monotonic())
-        return copy.deepcopy(state)
+        fut = _coalesced_scan_future(
+            workspace_root=self.workspace_root,
+            registry=self.registry,
+            git_extended=git_extended,
+        )
+        try:
+            state = fut.result(timeout=timeout_sec)
+        except FuturesTimeoutError as exc:
+            raise WorkspaceScanTimeoutError(
+                f"Workspace scan exceeded {timeout_sec:.0f}s"
+            ) from exc
+        _remember_scan_cache(key, state)
+        st = copy.deepcopy(state)
+        attach_fleet_test_attention(self.workspace_root, st)
+        return st
 
     def _bump_scan_cache(self) -> None:
         with _scan_cache_lock:
@@ -1014,6 +1194,37 @@ class LensesHandler(BaseHTTPRequestHandler):
         path = parsed.path.rstrip("/") or "/"
         if path != "/" and parsed.path.endswith("/") and not parsed.path.startswith("/docs"):
             path = parsed.path.rstrip("/") or "/"
+
+        if path == "/wizards" or path.startswith("/wizards/") or path == "/studio/wizards" or path.startswith("/studio/wizards/"):
+            self._serve_wizards(parsed.path, parsed.query or "")
+            return
+
+        if path == "/api/lifecycle/stop-readiness":
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "service_id": "forge-lenses",
+                    "stop_allowed": True,
+                    "reason": "idle",
+                    "retry_after_sec": 0,
+                    "draining": False,
+                    "blockers": [],
+                },
+            )
+            return
+
+        if path == "/api/ready":
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "service": "forge-lenses",
+                    "workspace_root": str(self.workspace_root),
+                    "workspace_scan_timeout_sec": _workspace_scan_timeout_sec(),
+                },
+            )
+            return
 
         if self._route_access_blocked(path, "GET"):
             return
@@ -1590,6 +1801,50 @@ class LensesHandler(BaseHTTPRequestHandler):
             ):
                 return
 
+        if path == "/api/docklet":
+            from lenses.docklet_api import build_manifest
+
+            self._send_json(200, build_manifest())
+            return
+
+        if path == "/api/docklet/feeds/rollouts":
+            from lenses.docklet_api import feed_rollouts
+
+            self._send_json(200, feed_rollouts(self.workspace_root))
+            return
+
+        if path.startswith("/api/deploy"):
+            from lenses.deploy_orchestrator.http import handle_deploy_get
+
+            if handle_deploy_get(
+                workspace_root=self.workspace_root,
+                path=path,
+                send_json=self._send_json,
+            ):
+                return
+
+        if path.startswith("/api/environments"):
+            from lenses.environments.http import handle_environments_get
+
+            if handle_environments_get(
+                workspace_root=self.workspace_root,
+                path=path,
+                send_json=self._send_json,
+            ):
+                return
+
+        if path == "/api/wikijs/health":
+            from lenses.wikijs.sidecar import sidecar_health
+
+            health = sidecar_health()
+            code = 503 if health.get("enabled") and not health.get("sidecar_up") else 200
+            self._send_json(code, health)
+            return
+
+        if path.startswith("/api/wikijs/"):
+            self._proxy_api_wikijs("GET", path, parsed.query or "")
+            return
+
         if path.startswith("/api/ceremonies"):
             from lenses.bridge.ceremony_http import handle_ceremony_b4_get
 
@@ -1762,14 +2017,17 @@ class LensesHandler(BaseHTTPRequestHandler):
                 ctype = "text/html; charset=utf-8"
             elif suf == ".svg":
                 ctype = "image/svg+xml; charset=utf-8"
+            elif suf == ".json":
+                ctype = "application/json; charset=utf-8"
             data = studio_file.read_bytes()
-            self._send(200, data, ctype)
+            rel = _studio_static_rel_path(LENSES_REPO_ROOT, parsed.path) or "index.html"
+            self._send_studio_static(200, data, ctype, rel)
             return
 
         studio_fallback = _studio_spa_index_fallback(LENSES_REPO_ROOT, parsed.path)
         if studio_fallback is not None:
             data = studio_fallback.read_bytes()
-            self._send(200, data, "text/html; charset=utf-8")
+            self._send_studio_static(200, data, "text/html; charset=utf-8", "index.html")
             return
 
         if not self._stickerboard_port_only_active():
@@ -3634,6 +3892,32 @@ class LensesHandler(BaseHTTPRequestHandler):
             self.path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
         post_path = parsed.path.rstrip("/") or "/"
 
+        if (
+            post_path == "/wizards"
+            or post_path.startswith("/wizards/")
+            or post_path == "/studio/wizards"
+            or post_path.startswith("/studio/wizards/")
+        ):
+            self._serve_wizards(parsed.path, parsed.query or "")
+            return
+
+        if post_path == "/api/lifecycle/prepare-stop":
+            length = int(self.headers.get("Content-Length") or 0)
+            _ = self.rfile.read(length) if length > 0 else b""
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "accepted": True,
+                    "already_draining": False,
+                    "service_id": "forge-lenses",
+                },
+            )
+            return
+        if post_path == "/api/lifecycle/resume":
+            self._send_json(200, {"ok": True, "resumed": True})
+            return
+
         if self._route_access_blocked(post_path, "POST"):
             return
 
@@ -3749,6 +4033,34 @@ class LensesHandler(BaseHTTPRequestHandler):
 
             body = self._read_json_body(max_len=512_000)
             if handle_foundry_post(
+                workspace_root=self.workspace_root,
+                post_path=post_path,
+                body=body,
+                send_json=self._send_json,
+                may_run_actions=client_may_run_shell_actions,
+                client_ip=self.client_address[0],
+            ):
+                return
+
+        if post_path.startswith("/api/deploy"):
+            from lenses.deploy_orchestrator.http import handle_deploy_post
+
+            body = self._read_json_body(max_len=512_000)
+            if handle_deploy_post(
+                workspace_root=self.workspace_root,
+                post_path=post_path,
+                body=body,
+                send_json=self._send_json,
+                may_run_actions=client_may_run_shell_actions,
+                client_ip=self.client_address[0],
+            ):
+                return
+
+        if post_path.startswith("/api/environments"):
+            from lenses.environments.http import handle_environments_post
+
+            body = self._read_json_body(max_len=512_000)
+            if handle_environments_post(
                 workspace_root=self.workspace_root,
                 post_path=post_path,
                 body=body,
@@ -4792,11 +5104,26 @@ class LensesHandler(BaseHTTPRequestHandler):
         if post_path == "/api/actions/run":
             self._post_api_actions_run()
             return
+        if post_path == "/api/epic-hub/dialog":
+            self._post_api_epic_hub_dialog()
+            return
         if post_path == "/api/epic-spec-board/transition":
             self._post_api_epic_spec_board_transition()
             return
         if post_path == "/api/epic-spec-board/dual-wiki-refresh":
             self._post_api_epic_spec_board_dual_wiki_refresh()
+            return
+        if post_path == "/api/epic-spec-board/apply-run":
+            self._post_api_epic_spec_board_apply_run()
+            return
+        if post_path == "/api/epic-spec-board/propose-dev":
+            self._post_api_epic_spec_board_propose_dev()
+            return
+        if post_path == "/api/epic-classifier/intake":
+            self._post_api_epic_classifier_intake()
+            return
+        if post_path.startswith("/api/wikijs/"):
+            self._proxy_api_wikijs("POST", post_path, parsed.query or "")
             return
         if post_path == "/api/sticker-board-share/join":
             self._post_api_sticker_board_share_join()
@@ -5033,6 +5360,22 @@ class LensesHandler(BaseHTTPRequestHandler):
                 self._send_json(400, out)
             return
         self._send_json(200, out)
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path.rstrip("/") or "/"
+        if path.startswith("/api/environments"):
+            from lenses.environments.http import handle_environments_delete
+
+            if handle_environments_delete(
+                workspace_root=self.workspace_root,
+                path=path,
+                send_json=self._send_json,
+                may_run_actions=client_may_run_shell_actions,
+                client_ip=self.client_address[0],
+            ):
+                return
+        self._send(404, b"Not found", "text/plain; charset=utf-8")
 
     def _read_json_body(self, max_len: int = 256_000) -> dict[str, object]:
         length = int(self.headers.get("Content-Length", "0") or "0")
@@ -5379,6 +5722,200 @@ class LensesHandler(BaseHTTPRequestHandler):
         if result.get("error") == "dual_wiki_refresh_loopback_only":
             code = 403
         self._send_json(code, result)
+
+    def _epic_loopback_guard(self) -> bool:
+        client_ip = self.client_address[0]
+        if client_may_write_sticker_board(client_ip):
+            return True
+        self._send_json(
+            403,
+            {
+                "ok": False,
+                "error": "epic_actions_loopback_only",
+                "detail": "Epic actions allowed from loopback only, or set LENSES_ALLOW_GIT_ACTIONS=1",
+            },
+        )
+        return False
+
+    def _post_api_epic_classifier_intake(self) -> None:
+        if not self._epic_loopback_guard():
+            return
+        body = self._read_json_body(max_len=32_000)
+        if not body:
+            self._send_json(400, {"ok": False, "error": "invalid_json"})
+            return
+        request_text = str(body.get("request_text") or body.get("request") or "").strip()
+        repo_hint = str(body.get("repo") or "").strip()
+        epic_id = str(body.get("epic_id") or body.get("id") or "").strip()
+        wbs_rel = str(body.get("wbs_p") or "").strip()
+        provider = str(body.get("provider") or "").strip() or None
+        from lenses.epic_classifier import classify_epic_request
+
+        result = classify_epic_request(
+            self.workspace_root,
+            request_text=request_text,
+            repo_hint=repo_hint,
+            epic_id=epic_id,
+            wbs_rel=wbs_rel,
+            provider=provider,
+            append_traceability=bool(body.get("append_traceability", True)),
+        )
+        code = 200 if result.get("ok") else 400
+        self._send_json(code, result)
+
+    def _post_api_epic_hub_dialog(self) -> None:
+        body = self._read_json_body(max_len=16_000)
+        if not body:
+            self._send_json(400, {"ok": False, "error": "invalid_json"})
+            return
+        epic_id = str(body.get("epic_id") or body.get("id") or "").strip()
+        wbs_rel = str(body.get("wbs_p") or "").strip()
+        dialog_mode = str(body.get("dialog_mode") or "").strip().lower()
+        if not wbs_rel or (not epic_id and dialog_mode != "classify"):
+            self._send_json(400, {"ok": False, "error": "missing_fields"})
+            return
+        if _safe_wbs_file(self.workspace_root, wbs_rel) is None:
+            self._send_json(404, {"ok": False, "error": "wbs_not_allowed"})
+            return
+        from lenses.epic_hub_dialog import accept_plan, run_epic_hub_dialog
+
+        if str(body.get("action") or "") == "accept_plan":
+            result = accept_plan(
+                self.workspace_root,
+                repo_hint=str(body.get("repo") or ""),
+                wbs_rel=wbs_rel,
+                epic_id=epic_id,
+                change_slug=str(body.get("change_slug") or ""),
+            )
+        else:
+            result = run_epic_hub_dialog(
+                self.workspace_root,
+                repo_hint=str(body.get("repo") or ""),
+                wbs_rel=wbs_rel,
+                epic_id=epic_id,
+                change_slug=str(body.get("change_slug") or ""),
+                dialog_mode=dialog_mode,
+                message=str(body.get("message") or ""),
+                story_id=str(body.get("story_id") or ""),
+                task_id=str(body.get("task_id") or ""),
+                repair_of=str(body.get("repair_of") or ""),
+                allocate_next=bool(body.get("allocate_next")),
+            )
+        self._send_json(200 if result.get("ok") else 400, result)
+
+    def _post_api_epic_spec_board_apply_run(self) -> None:
+        if not self._epic_loopback_guard():
+            return
+        body = self._read_json_body(max_len=16_000)
+        if not body:
+            self._send_json(400, {"ok": False, "error": "invalid_json"})
+            return
+        epic_id = str(body.get("epic_id") or body.get("id") or "").strip()
+        wbs_rel = str(body.get("wbs_p") or "").strip()
+        repo_hint = str(body.get("repo") or "").strip()
+        change_slug = str(body.get("change_slug") or "").strip()
+        if not epic_id or not wbs_rel or not change_slug:
+            self._send_json(
+                400,
+                {"ok": False, "error": "missing_fields", "detail": "epic_id, wbs_p, change_slug required"},
+            )
+            return
+        if _safe_wbs_file(self.workspace_root, wbs_rel) is None:
+            self._send_json(404, {"ok": False, "error": "wbs_not_allowed"})
+            return
+        from lenses.forge_spine import _repo_base
+        from lenses.epic_spec_board import _read_first_spec_excerpt, scan_openspec_changes
+        from lenses.epic_apply.runner import run_epic_apply
+
+        base = _repo_base(self.workspace_root, repo_hint)
+        change_dir = base / "openspec" / "changes" / change_slug
+        changes = scan_openspec_changes(base)
+        meta = changes.get(change_slug, {})
+        if meta.get("path"):
+            change_dir = base / str(meta.get("path"))
+        if not change_dir.is_dir():
+            self._send_json(404, {"ok": False, "error": "change_not_found"})
+            return
+
+        spec_excerpt = _read_first_spec_excerpt(change_dir, 6000)
+        result = run_epic_apply(
+            self.workspace_root,
+            repo_hint=repo_hint,
+            wbs_rel=wbs_rel,
+            epic_id=epic_id,
+            change_slug=change_slug,
+            openspec_dir=change_dir,
+            spec_excerpt=spec_excerpt,
+            invoke_workcell=bool(body.get("invoke_workcell", True)),
+            story_id=str(body.get("story_id") or ""),
+            task_id=str(body.get("task_id") or ""),
+            repair_of=str(body.get("repair_of") or ""),
+        )
+        code = 200 if result.get("ok") else 400
+        self._send_json(code, result)
+
+    def _post_api_epic_spec_board_propose_dev(self) -> None:
+        if not self._epic_loopback_guard():
+            return
+        body = self._read_json_body(max_len=8_000)
+        if not body:
+            self._send_json(400, {"ok": False, "error": "invalid_json"})
+            return
+        epic_id = str(body.get("epic_id") or body.get("id") or "").strip()
+        repo_hint = str(body.get("repo") or "").strip()
+        if not epic_id or not repo_hint:
+            self._send_json(
+                400,
+                {"ok": False, "error": "missing_fields", "detail": "epic_id and repo required"},
+            )
+            return
+        from lenses.epic_propose_dev import propose_dev_for_epic
+
+        result = propose_dev_for_epic(
+            self.workspace_root,
+            repo_hint=repo_hint,
+            epic_id=epic_id,
+            confirm_human_approval=bool(body.get("confirm_human_approval")),
+        )
+        err = str(result.get("error") or "")
+        if err == "feature_disabled":
+            code = 409
+        elif err == "confirm_human_approval_required":
+            code = 400
+        elif err in ("rollout_in_progress", "deploy_lock_held", "freeze_window_active"):
+            code = 409
+        else:
+            code = 200 if result.get("ok") else 400
+        self._send_json(code, result)
+
+    def _proxy_api_wikijs(self, method: str, path: str, query: str) -> None:
+        from lenses.wikijs.proxy import proxy_wikijs_request
+        from lenses.wikijs.sidecar import wikijs_enabled
+
+        if not wikijs_enabled():
+            self._send_json(404, {"ok": False, "error": "wikijs_disabled"})
+            return
+        client_ip = self.client_address[0]
+        if not client_may_write_sticker_board(client_ip):
+            self._send_json(403, {"ok": False, "error": "wikijs_proxy_loopback_only"})
+            return
+        subpath = path[len("/api/wikijs/") :]
+        body = None
+        if method.upper() not in ("GET", "HEAD"):
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(min(length, 2_000_000)) if length else None
+        out = proxy_wikijs_request(method=method, subpath=subpath, query=query, body=body)
+        status = int(out.get("status") or 502)
+        payload = out.get("body") or b""
+        headers = out.get("headers") or {}
+        self.send_response(status)
+        for hk, hv in headers.items():
+            if hk.lower() in ("transfer-encoding", "connection"):
+                continue
+            self.send_header(hk, hv)
+        self.end_headers()
+        if payload:
+            self.wfile.write(payload)
 
     def _post_api_sticker_board_share(self) -> None:
         scope = self._share_scope()

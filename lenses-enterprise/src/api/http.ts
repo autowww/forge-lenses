@@ -4,12 +4,20 @@ export class ApiError extends Error {
   readonly status: number
   /** Raw response body or diagnostic text — for “Show technical details” only */
   readonly technicalNote: string | null
+  /** Parsed JSON body when the server returned structured error fields */
+  readonly payload: Record<string, unknown> | null
 
-  constructor(message: string, status: number, technicalNote?: string | null) {
+  constructor(
+    message: string,
+    status: number,
+    technicalNote?: string | null,
+    payload?: Record<string, unknown> | null,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.technicalNote = technicalNote != null && technicalNote.trim() ? technicalNote.trim() : null
+    this.payload = payload ?? null
   }
 }
 
@@ -24,6 +32,8 @@ function friendlyHttpStatusLine(status: number): string {
       return 'Lenses could not find this item. It may have moved, or your workspace may need a fresh scan.'
     case 408:
       return 'The request timed out before Lenses finished.'
+    case 409:
+      return 'A deploy or rollout is already in progress for this environment.'
     case 429:
       return 'Lenses is busy right now. Try again in a moment.'
     case 502:
@@ -52,9 +62,49 @@ function technicalNoteFromParsedBody(_status: number, parsed: unknown, rawText: 
   return t.length > 6000 ? `${t.slice(0, 5997)}…` : t
 }
 
+function errorPayload(parsed: unknown): Record<string, unknown> | null {
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    return parsed as Record<string, unknown>
+  }
+  return null
+}
+
+function friendlyMessageForPayload(status: number, payload: Record<string, unknown> | null): string {
+  if (status !== 409 || !payload) return friendlyHttpStatusLine(status)
+  const code = String(payload.error ?? '')
+  if (code === 'rollout_in_progress') {
+    return 'A Fleet rollout is already running for this environment.'
+  }
+  if (code === 'deploy_lock_held') {
+    return 'Another deploy is already in progress for this environment.'
+  }
+  return friendlyHttpStatusLine(status)
+}
+
+/** Job id from a 409 deploy/rollout conflict response, when the server included one. */
+export function deployConflictJobId(err: unknown): string | null {
+  if (!(err instanceof ApiError) || err.status !== 409) return null
+  const p = err.payload
+  if (!p) return null
+  const direct = p.active_job_id ?? p.job_id
+  if (typeof direct === 'string' && direct.trim()) return direct.trim()
+  const holder = p.holder
+  if (holder && typeof holder === 'object' && !Array.isArray(holder)) {
+    const nested = (holder as Record<string, unknown>).job_id
+    if (typeof nested === 'string' && nested.trim()) return nested.trim()
+  }
+  return null
+}
+
 function throwApiError(status: number, parsed: unknown, rawText: string): never {
   const technical = technicalNoteFromParsedBody(status, parsed, rawText)
-  throw new ApiError(friendlyHttpStatusLine(status), status, technical || rawText.trim() || null)
+  const payload = errorPayload(parsed)
+  throw new ApiError(
+    friendlyMessageForPayload(status, payload),
+    status,
+    technical || rawText.trim() || null,
+    payload,
+  )
 }
 
 const STATIC_MUSEUM = import.meta.env.VITE_STATIC_MUSEUM === 'true'

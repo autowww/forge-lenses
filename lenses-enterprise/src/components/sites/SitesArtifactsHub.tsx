@@ -74,7 +74,7 @@ export function SitesArtifactsHub() {
   return (
     <>
       <header className="le-sites-header">
-        <h1 className="le-h1">Publication and communication control center</h1>
+        <h2 className="le-h2">Publication and communication control center</h2>
         <p className="le-sites-header__sub">
           Site health, freshness, and planning alignment from the workspace scan — not live deploy or CI
           status. Last scan: {formatResolved(state?.resolved_at)}.

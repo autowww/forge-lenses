@@ -1,0 +1,293 @@
+{
+  "schema": "ks.interface/1",
+  "product": {
+    "id": "lenses-studio",
+    "title": "Forge Lenses Studio",
+    "repo": "forge-lenses"
+  },
+  "revision": "to-be",
+  "spokes": ["web", "desktop", "mobile"],
+  "theme": {
+    "modes": ["light", "dark"],
+    "colors": {
+      "light": {
+        "bg": "#f8fafc",
+        "surface": "#ffffff",
+        "text": "#0b1220",
+        "muted": "#334155",
+        "accent": "#b45309",
+        "border": "#cbd5e1"
+      },
+      "dark": {
+        "bg": "#070b12",
+        "surface": "#111827",
+        "text": "#f8fafc",
+        "muted": "#cbd5e1",
+        "accent": "#fbbf24",
+        "border": "#334155"
+      }
+    }
+  },
+  "boundaries": [
+    "Lenses shows and approves.",
+    "The workcell container executes the pack.",
+    "Element remains the room for the replies approved, audit, test, fix, and deploy."
+  ],
+  "shell": {
+    "rail": [
+      {"id": "requirements", "label": "Requirements", "route": "/requirements"},
+      {"id": "agents", "label": "Agents", "route": "/agents"},
+      {"id": "repos", "label": "Repos", "route": "/repos"},
+      {"id": "ship", "label": "Ship", "route": "/ship"}
+    ],
+    "gear": [
+      {"id": "llm", "label": "LLM", "route": "/settings/llm"},
+      {"id": "fleet", "label": "Fleet", "route": "/settings/fleet"},
+      {"id": "features", "label": "Features", "route": "/settings/features"},
+      {"id": "wizards", "label": "Setup wizards", "route": "/wizards"}
+    ],
+    "objects": [
+      {
+        "id": "requirement",
+        "label": "Requirement",
+        "job": "One OpenSpec change. The operator opens it the way they open a ticket.",
+        "hash": "Frw",
+        "panels": [
+          {"id": "requirement.spec", "label": "Spec", "job": "Proposal, spec, validation, and board column."},
+          {"id": "requirement.breakdown", "label": "Breakdown", "job": "Stories and tasks for this change only."},
+          {"id": "requirement.agent", "label": "Agent", "job": "Workcell verdict, unfinished gates, and the Element reply."},
+          {"id": "requirement.evidence", "label": "Evidence", "job": "Dual-wiki freshness and the audit record."},
+          {"id": "requirement.ship", "label": "Ship", "job": "Environment and rollout for this change."}
+        ]
+      },
+      {"id": "agents", "label": "Agents", "job": "Workcell runs, approvals, and verdicts across requirements."},
+      {"id": "repos", "label": "Repos", "job": "Repositories, branch, and the last run."},
+      {
+        "id": "ship",
+        "label": "Ship",
+        "job": "Environments, the pipeline, and the flow a rollout uses.",
+        "panels": [
+          {"id": "ship.environments", "label": "Environments", "job": "Where a requirement can land."},
+          {"id": "ship.pipeline", "label": "Pipeline", "job": "Rollout rows. Each row names its requirement."},
+          {"id": "ship.flows", "label": "Flows", "job": "The flow a rollout uses."}
+        ]
+      }
+    ],
+    "targetOverrides": {
+      "web": {"rail": "Requirements, Agents, Repos, Ship"},
+      "desktop": {"rail": "Same as web. Electron window chrome is unchanged."},
+      "mobile": {"rail": "The four objects stack. Requirement panels are one step at a time."}
+    }
+  },
+  "screens": [
+    {
+      "id": "requirements",
+      "title": "Requirements",
+      "archetype": "queue-workbench",
+      "primaryJob": "Open the OpenSpec changes that need a person.",
+      "states": ["default", "loading", "empty", "error"],
+      "elements": [
+        {"id": "requirements-title", "role": "screen-title", "text": "Requirements"},
+        {"id": "requirements-summary", "role": "summary", "text": "Columns for status, repo, agent, and who needs to act."},
+        {"id": "requirements-row-openspec", "role": "row", "text": "OpenSpec change", "intent": "openspec"},
+        {"id": "requirements-row-blocker", "role": "row", "text": "Non-spec blocker: dirty repo, unfinished gate, or studio not reloaded", "intent": "blocker"}
+      ],
+      "route": "/requirements",
+      "tier": "essential",
+      "rail": "requirements",
+      "page": "pages/PlanPage.tsx",
+      "components": [
+        {"name": "SpecFlowBoard", "file": "components/plan/SpecFlowBoard.tsx", "purpose": "Becomes the requirements inbox.", "targetSlot": "requirements.inbox"}
+      ]
+    },
+    {
+      "id": "requirement",
+      "title": "Requirement",
+      "archetype": "record-workspace",
+      "primaryJob": "Work one OpenSpec change across spec, breakdown, agent, evidence, and ship.",
+      "entity": "openspec-change",
+      "states": ["default", "loading", "error", "stale"],
+      "elements": [
+        {"id": "requirement-title", "role": "screen-title", "text": "Requirement"},
+        {"id": "requirement-panels", "role": "tabs", "text": "Spec, Breakdown, Agent, Evidence, Ship"},
+        {"id": "requirement-action-ask", "role": "action", "text": "Ask", "intent": "dialog-ask"},
+        {"id": "requirement-action-plan", "role": "action", "text": "Plan", "intent": "dialog-plan"},
+        {"id": "requirement-action-allocate", "role": "action", "text": "Allocate next epic", "intent": "allocate-next"},
+        {"id": "requirement-action-accept", "role": "action", "text": "Accept plan", "intent": "accept-plan"},
+        {"id": "requirement-action-dual-wiki", "role": "action", "text": "Dual-wiki refresh", "intent": "dual-wiki-refresh"}
+      ],
+      "route": "/requirements/:id",
+      "tier": "essential",
+      "rail": "requirements",
+      "page": "components/plan/EpicHubPanel.tsx",
+      "components": [
+        {"name": "ForgeRecordWorkspace", "file": "js/ks-record-workspace.js", "purpose": "One workspace for the open change.", "hash": "Frw", "targetSlot": "requirement.spec"}
+      ],
+      "targetOverrides": {
+        "mobile": {"panels": "one step at a time"}
+      }
+    },
+    {
+      "id": "agents",
+      "title": "Agents",
+      "archetype": "queue-workbench",
+      "primaryJob": "See every workcell run, its verdict, and whether it needs approval.",
+      "states": ["default", "loading", "empty", "error"],
+      "elements": [
+        {"id": "agents-title", "role": "screen-title", "text": "Agents"},
+        {"id": "agents-summary", "role": "summary", "text": "Run, requirement, verdict, needs approval, Element room, next reply."},
+        {"id": "agents-field-verdict", "role": "field", "text": "Verdict"},
+        {"id": "agents-field-needs-approval", "role": "field", "text": "Needs approval"},
+        {"id": "agents-field-element-room", "role": "field", "text": "Element room"},
+        {"id": "agents-field-next-reply", "role": "field", "text": "Next reply to send in Element"},
+        {"id": "agents-action-link-run", "role": "action", "text": "Link a run that has no requirement yet", "intent": "link-unlinked-run"}
+      ],
+      "route": "/agents",
+      "tier": "essential",
+      "rail": "agents",
+      "page": "pages/AgentRuntimeInspectPage.tsx",
+      "components": [
+        {"name": "AgentRuntimeInspectPage", "file": "pages/AgentRuntimeInspectPage.tsx", "purpose": "Run list and approvals. Provider setup stays in Settings.", "targetSlot": "agents.list"}
+      ]
+    },
+    {
+      "id": "repos",
+      "title": "Repos",
+      "archetype": "queue-workbench",
+      "primaryJob": "List repositories with open requirements and the last run.",
+      "states": ["default", "loading", "empty", "error"],
+      "elements": [
+        {"id": "repos-title", "role": "screen-title", "text": "Repos"}
+      ],
+      "route": "/repos",
+      "tier": "essential",
+      "rail": "repos",
+      "page": "pages/ProjectsPage.tsx",
+      "components": [
+        {"name": "PortfolioProjectsTable", "file": "components/projects/PortfolioProjectsTable.tsx", "purpose": "Repo table with requirement and run columns.", "targetSlot": "repos.list"}
+      ]
+    },
+    {
+      "id": "repo",
+      "title": "Repo",
+      "archetype": "record-workspace",
+      "primaryJob": "One repository: overview, branching, and its requirements.",
+      "states": ["default", "loading", "error"],
+      "elements": [
+        {"id": "repo-title", "role": "screen-title", "text": "Repo"}
+      ],
+      "route": "/repos/:name",
+      "tier": "essential",
+      "rail": "repos",
+      "page": "pages/ProjectDetailPage.tsx",
+      "components": [
+        {"name": "ProjectDetailPage", "file": "pages/ProjectDetailPage.tsx", "purpose": "Repo detail led by requirements and the latest run.", "targetSlot": "repos.detail"}
+      ]
+    },
+    {
+      "id": "ship",
+      "title": "Ship",
+      "archetype": "record-workspace",
+      "primaryJob": "Environments, the pipeline, and the flow a rollout uses.",
+      "states": ["default", "loading", "error"],
+      "elements": [
+        {"id": "ship-title", "role": "screen-title", "text": "Ship"},
+        {"id": "ship-panels", "role": "tabs", "text": "Environments, Pipeline, Flows"}
+      ],
+      "route": "/ship",
+      "tier": "essential",
+      "rail": "ship",
+      "page": "pages/EnvironmentsPage.tsx",
+      "components": [
+        {"name": "EnvironmentTopologyCanvas", "file": "components/environments/EnvironmentTopologyCanvas.tsx", "purpose": "Environments panel.", "targetSlot": "ship.environments"},
+        {"name": "DeliveryPipelinePage", "file": "pages/DeliveryPipelinePage.tsx", "purpose": "Pipeline panel. Each row names its requirement.", "targetSlot": "ship.pipeline"},
+        {"name": "FlowScriptPage", "file": "pages/FlowScriptPage.tsx", "purpose": "Flows panel.", "targetSlot": "ship.flows"}
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "archetype": "settings",
+      "primaryJob": "LLM, Fleet, feature toggles, and setup wizards.",
+      "states": ["default", "loading", "error"],
+      "elements": [
+        {"id": "settings-title", "role": "screen-title", "text": "Settings"}
+      ],
+      "route": "/settings/llm",
+      "tier": "essential",
+      "rail": "settings",
+      "page": "pages/LlmSettingsPage.tsx",
+      "components": [
+        {"name": "LlmSettingsPage", "file": "pages/LlmSettingsPage.tsx", "purpose": "Model preferences.", "targetSlot": "settings"},
+        {"name": "FleetSettingsPage", "file": "pages/FleetSettingsPage.tsx", "purpose": "Fleet connection.", "targetSlot": "settings"},
+        {"name": "SurfaceFeaturesSettingsPage", "file": "pages/SurfaceFeaturesSettingsPage.tsx", "purpose": "Optional surfaces, grouped later by the object they add.", "targetSlot": "settings"}
+      ]
+    }
+  ],
+  "moves": [
+    {"from": "home", "disposition": "replace", "targetSlot": "requirements.inbox"},
+    {"from": "spec-board", "disposition": "replace", "targetSlot": "requirement.spec"},
+    {"from": "plan", "disposition": "fold", "targetSlot": "requirement.breakdown"},
+    {"from": "plan-today", "disposition": "fold", "targetSlot": "requirements.inbox"},
+    {"from": "today", "disposition": "fold", "targetSlot": "requirements.inbox"},
+    {"from": "plan-story", "disposition": "fold", "targetSlot": "requirement.breakdown"},
+    {"from": "plan-source", "disposition": "fold", "targetSlot": "requirement.spec"},
+    {"from": "plan-matrix", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "timeline", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "wbs", "disposition": "fold", "targetSlot": "requirement.breakdown"},
+    {"from": "wbs-view", "disposition": "fold", "targetSlot": "requirement.breakdown"},
+    {"from": "board", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "board-editor", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "roadmap-section", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "projects", "disposition": "replace", "targetSlot": "repos.list"},
+    {"from": "project-detail", "disposition": "keep", "targetSlot": "repos.detail"},
+    {"from": "project-branching", "disposition": "fold", "targetSlot": "repos.detail"},
+    {"from": "project-forge-run", "disposition": "fold", "targetSlot": "agents.list"},
+    {"from": "project-charts", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "project-strategy", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "docs-health", "disposition": "fold", "targetSlot": "requirement.evidence"},
+    {"from": "docs-health-master", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "docs-health-session", "disposition": "fold", "targetSlot": "agents.list"},
+    {"from": "project-autonomy", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "environments", "disposition": "keep", "targetSlot": "ship.environments"},
+    {"from": "deploy", "disposition": "keep", "targetSlot": "ship.pipeline"},
+    {"from": "flows", "disposition": "fold", "targetSlot": "ship.flows"},
+    {"from": "rollout", "disposition": "fold", "targetSlot": "requirement.ship"},
+    {"from": "agent-runtime", "disposition": "replace", "targetSlot": "agents.list"},
+    {"from": "settings-llm", "disposition": "keep", "targetSlot": "settings"},
+    {"from": "settings-fleet", "disposition": "keep", "targetSlot": "settings"},
+    {"from": "settings-features", "disposition": "keep", "targetSlot": "settings"},
+    {"from": "agentic-bridge", "disposition": "fold", "targetSlot": "agents.list"},
+    {"from": "foundry", "disposition": "fold", "targetSlot": "agents.list"},
+    {"from": "foundry-run", "disposition": "fold", "targetSlot": "requirement.agent"},
+    {"from": "chat", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "search", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "tutorials", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "docs-embed", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "workspace-md", "disposition": "fold", "targetSlot": "requirement.evidence"},
+    {"from": "wiki", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "methodology-evidence", "disposition": "fold", "targetSlot": "requirement.evidence"},
+    {"from": "methodology-decisions", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "methodology-record", "disposition": "leave", "targetSlot": null},
+    {"from": "methodology-readiness", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "blueprints-wizard", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "blueprints-wizard-session", "disposition": "leave", "targetSlot": null},
+    {"from": "websites", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "websites-browse", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "blog", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "blog-post", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "doc-management", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "doc-management-session", "disposition": "leave", "targetSlot": null},
+    {"from": "overview-charts", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "ux-insights", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "governance-connectors", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "governance-audit", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "toolset", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "toolset-run", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "autonomy", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "virtual-camera", "disposition": "stay-optional", "targetSlot": null},
+    {"from": "feature-showcase", "disposition": "leave", "targetSlot": null},
+    {"from": "local-site", "disposition": "leave", "targetSlot": null},
+    {"from": "wizards", "disposition": "fold", "targetSlot": "settings"}
+  ]
+}

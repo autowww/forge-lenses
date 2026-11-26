@@ -7,12 +7,14 @@ import { StatePanel } from '../components/page'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useNavigationMode } from '../nav/useNavigationMode'
 import { ProjectsArtifactsPortfolio } from '../components/projects'
+import { PortfolioProjectsTable } from '../components/projects/PortfolioProjectsTable'
 import { PROJECT_OBJECT_HOME, PROJECT_PORTFOLIO_COPILOT_DEFAULT } from '../nav/studioVisibleCopy'
 import { filterPortfolioRows, parsePortfolioTableFilter } from '../lib/portfolioDrilldown'
 import { buildRepoPortfolioRows } from '../lib/workspacePortfolio'
 import { useLensesCopilotPage } from '../hooks/useLensesCopilotPage'
 import { chargeMdCandidates } from '../lib/copilotPageEvidence'
 import { WorkspaceSparseGuide } from '../components/onboarding/WorkspaceSparseGuide'
+import { lensesCollectionTablesEnabled, lensesRibbonNavEnabled } from '../util/lensesStudioFlags'
 
 function sortFlowCards(children: WorkspaceChild[]) {
   const list = [...children]
@@ -57,14 +59,37 @@ function ProjectsFlowCardGrid() {
   const visibleGit =
     allowedGit == null ? gitCards : gitCards.filter((c) => allowedGit.has(String(c.name ?? '')))
 
+  const childByName = useMemo(() => {
+    const m = new Map<string, WorkspaceChild>()
+    for (const ch of children) {
+      m.set(String(ch.name ?? '').trim(), ch)
+    }
+    return m
+  }, [children])
+
+  const tableFirst = lensesCollectionTablesEnabled() || lensesRibbonNavEnabled()
+
   return (
     <>
-      <ExecutiveSummaryStrip />
+      {!tableFirst ? <ExecutiveSummaryStrip /> : null}
       <WorkspaceSparseGuide telemetryTag="projects" lead="Add more git repositories to your workspace root to populate this portfolio grid." />
       <h1 className="le-h1">Projects</h1>
       <p className="forge-support" style={{ marginTop: '-0.35rem', marginBottom: '1rem', maxWidth: '44rem' }}>
         {PROJECT_OBJECT_HOME.listVersusDashboardLead}
       </p>
+      {tableFirst ? (
+        <>
+          <p className="forge-support" style={{ marginBottom: '0.75rem' }} data-testid="projects-table-first-hint">
+            Table-first portfolio view — select a row to preview; set active project from the dashboard explicitly.
+          </p>
+          <PortfolioProjectsTable
+            rows={portfolioRows}
+            childByName={childByName}
+            initialFilter={filter}
+            packMode={tableFirst}
+          />
+        </>
+      ) : null}
       {filter !== 'all' ? (
         <p className="forge-support" style={{ marginBottom: '0.75rem' }}>
           Filter <strong>{filter}</strong> (from workspace health signals).{' '}
@@ -95,6 +120,7 @@ function ProjectsFlowCardGrid() {
           }
         />
       ) : null}
+      {!tableFirst ? (
       <div className="le-card-grid">
         {visibleGit.map((c) => {
           const row = portfolioRows.find((r) => r.name === c.name)
@@ -122,7 +148,8 @@ function ProjectsFlowCardGrid() {
             ))
           : null}
       </div>
-      {filter !== 'all' && folderCards.length > 0 ? (
+      ) : null}
+      {filter !== 'all' && folderCards.length > 0 && !tableFirst ? (
         <>
           <h2 className="le-h1" style={{ fontSize: '1rem', marginTop: '1.25rem' }}>
             Other workspace folders

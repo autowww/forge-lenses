@@ -1,0 +1,863 @@
+{
+  "schema_version": 1,
+  "product": "Forge Lenses Studio",
+  "initiative": "Deep UX refactor and hybrid section ribbon",
+  "created_at": "2026-08-30",
+  "source_capture_count": 15,
+  "priorities": {
+    "P0": "Shell recovery, route identity, Work pilot, responsive/accessibility safety",
+    "P1": "Page-level workflow refactors and state/telemetry system",
+    "P2": "Expert enhancements and post-cutover cleanup"
+  },
+  "items": [
+    {
+      "id": "FLUX-SHELL-001",
+      "priority": "P0",
+      "area": "shell",
+      "routes": [
+        "all"
+      ],
+      "title": "Give every route a stable identity and correct H1",
+      "problem": "All captured routes expose the generic H1 'Studio', weakening orientation and accessibility.",
+      "change": "Add route metadata with stable route IDs, page titles and H1 values; render exactly one route H1 and move focus to it after navigation.",
+      "outcome": "Operators and assistive technology can immediately identify the current page.",
+      "effort": "M",
+      "backend_required": false,
+      "dependencies": [],
+      "acceptance": [
+        "All 15 canonical routes have unique route IDs and correct visible H1 values",
+        "Document title, breadcrumb and H1 are consistent",
+        "No generic Studio H1 remains on a route"
+      ],
+      "telemetry": [
+        "studio_route_opened"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SHELL-002",
+      "priority": "P0",
+      "area": "shell",
+      "routes": [
+        "all"
+      ],
+      "title": "Introduce a typed route-to-ribbon resolver",
+      "problem": "Navigation, commands and page action rows are defined in different places and can drift or duplicate.",
+      "change": "Create typed section, route, ribbon-group and command definitions with feature/permission/scope resolution.",
+      "outcome": "One source determines visible commands, ordering, enablement and responsive overflow.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-001"
+      ],
+      "acceptance": [
+        "Every canonical route resolves to a section or contextual mode",
+        "Command IDs are stable and unique",
+        "Resolver tests cover flags, permissions and scoped links"
+      ],
+      "telemetry": [],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SHELL-003",
+      "priority": "P0",
+      "area": "shell",
+      "routes": [
+        "all"
+      ],
+      "title": "Replace the current top utilities with a compact app bar",
+      "problem": "Global controls and Find/Ask/Do treatments consume attention while route identity remains weak.",
+      "change": "Create a 44 px app bar with File, history, workspace, unified search/command, compact health, account and Copilot launcher.",
+      "outcome": "Global tools remain reachable without competing with page work.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-002"
+      ],
+      "acceptance": [
+        "App bar is 44 px at desktop",
+        "Global search/command is reachable in one action",
+        "Existing export/settings destinations remain available through File or appropriate menus"
+      ],
+      "telemetry": [
+        "studio_command_invoked"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SHELL-004",
+      "priority": "P0",
+      "area": "shell",
+      "routes": [
+        "all"
+      ],
+      "title": "Build the hybrid section ribbon",
+      "problem": "Top tabs, dense sidebars and in-page route strips repeat the same journeys while actions remain buried.",
+      "change": "Add semantic section links, a non-wrapping grouped command panel, overflow, collapse state and contextual modes.",
+      "outcome": "Daily destinations and task commands are discoverable while the main canvas gains width.",
+      "effort": "XL",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-002",
+        "FLUX-SHELL-003"
+      ],
+      "acceptance": [
+        "Expanded ribbon total height is at most 100 px",
+        "Route-changing section labels are semantic links",
+        "Command groups never wrap and preserve labels",
+        "Collapsed state is remembered",
+        "No command disappears at target widths"
+      ],
+      "telemetry": [
+        "studio_command_invoked",
+        "studio_ribbon_overflow_opened"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SHELL-005",
+      "priority": "P0",
+      "area": "shell",
+      "routes": [
+        "all"
+      ],
+      "title": "Replace persistent right rails with one auxiliary-surface host",
+      "problem": "The context rail and Copilot rail consume 574 px at 1440 and make the main page only 632 px wide.",
+      "change": "Remove the generic context rail; host details, evidence and Copilot as controlled inline/overlay surfaces with mutual exclusion below 1920 px.",
+      "outcome": "The primary work surface becomes dominant without losing contextual help.",
+      "effort": "XL",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-003"
+      ],
+      "acceptance": [
+        "No auxiliary surface is open by default at 1440",
+        "Details and Copilot are mutually exclusive below 1920",
+        "Opening and closing returns focus correctly",
+        "Draft Copilot content survives pane replacement"
+      ],
+      "telemetry": [
+        "studio_aux_surface_opened",
+        "studio_aux_surface_replaced"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SHELL-006",
+      "priority": "P0",
+      "area": "shell",
+      "routes": [
+        "all"
+      ],
+      "title": "Enforce command placement and remove simultaneous duplicates",
+      "problem": "The same destinations/actions appear in sidebar, route strip, header, next-steps rail and Copilot prompts.",
+      "change": "Assign each command to global, ribbon, page header, local toolbar, selection toolbar, item or drawer scope; add a development/test duplicate-ID assertion.",
+      "outcome": "Operators see one clear place for each action.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-002",
+        "FLUX-SHELL-004"
+      ],
+      "acceptance": [
+        "No visible command ID appears twice on a page except its adaptive overflow representation",
+        "Work and Publish route strips/sidebar links are removed in the flagged shell",
+        "Local filters and row actions remain local"
+      ],
+      "telemetry": [],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SHELL-007",
+      "priority": "P0",
+      "area": "navigation",
+      "routes": [
+        "/plan",
+        "/board",
+        "/timeline",
+        "/plan/matrix",
+        "/wbs",
+        "/roadmap-section"
+      ],
+      "title": "Preserve planning scope across all Work commands",
+      "problem": "A navigation refactor can silently lose repo, WBS, roadmap or entity scope.",
+      "change": "Use the existing planning-scope merge helper in the central command resolver and test all supported parameter combinations.",
+      "outcome": "Operators can switch Work views without losing context.",
+      "effort": "M",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-002"
+      ],
+      "acceptance": [
+        "repo, wbs_p, roadmap_p and id remain present according to current policy",
+        "Back/forward and copied links restore the same scope",
+        "Unrelated parameters follow existing preservation policy"
+      ],
+      "telemetry": [
+        "studio_scope_changed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-HOME-001",
+      "priority": "P0",
+      "area": "home",
+      "routes": [
+        "/"
+      ],
+      "title": "Turn Home into a concise confidence and attention dashboard",
+      "problem": "Home is a 9,346 px multi-job report containing repositories, standards, sessions, sites, decisions, blockers and shortcuts.",
+      "change": "Keep page identity, four meaningful KPIs, ranked attention queue, recent activity and a few quick actions; move deep reports to focused routes.",
+      "outcome": "Within one screen the operator knows whether the workspace is healthy and what to do next.",
+      "effort": "XL",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-001",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "First actionable issue or healthy confirmation appears above y=500 at 1440x900",
+        "Default document height is no more than about 1600 px",
+        "No Home sidebar or persistent rails",
+        "Stale/partial data is explicitly marked"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-WORK-001",
+      "priority": "P0",
+      "area": "work",
+      "routes": [
+        "/plan"
+      ],
+      "title": "Refactor Plan summary around readiness, blockers and dependencies",
+      "problem": "Generic KPIs and duplicate navigation push the actual plan below the fold and mix summary, source, scenarios and editing jobs.",
+      "change": "Use plan-specific status, milestone/horizon view, blocker queue, dependencies/capacity and collapsed source/decision detail; move other modes to dedicated routes/context.",
+      "outcome": "The active backlog's readiness and risks are understandable above the fold.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-007"
+      ],
+      "acceptance": [
+        "No global KPI strip",
+        "Plan readiness and core status are above the fold",
+        "Scenario comparison appears only when invoked",
+        "Scope is visible and preserved"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-WORK-002",
+      "priority": "P0",
+      "area": "work",
+      "routes": [
+        "/board"
+      ],
+      "title": "Create a useful Boards collection and empty state",
+      "problem": "The current screen shows four zero metrics, policy prose and duplicated shortcuts instead of a clear board task.",
+      "change": "Add local search/filter/sort, board collection, explicit New board action, template/import alternatives and a concise governed empty state.",
+      "outcome": "Operators can find or create a board without interpreting placeholder metrics.",
+      "effort": "M",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-006"
+      ],
+      "acceptance": [
+        "Empty state offers one primary and at most two secondary recovery actions",
+        "No Work shortcut panel",
+        "Filters are local and keyboard accessible",
+        "Access constraints are secondary and only shown when relevant"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-WORK-003",
+      "priority": "P0",
+      "area": "work",
+      "routes": [
+        "/timeline"
+      ],
+      "title": "Make Timeline a full-width delivery canvas",
+      "problem": "The timeline is pushed down and squeezed by generic metrics, duplicate navigation and permanent rails.",
+      "change": "Put scope/horizon and chart controls above a full-width timeline, use sticky labels and contextual milestone details, and provide a table alternative.",
+      "outcome": "Schedule sequence and risk are visible immediately.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "Timeline begins above y=350 in expanded mode",
+        "Canvas receives at least 1100 px at 1440 with drawers closed",
+        "No document-level horizontal overflow",
+        "Equivalent milestone table is available"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-WORK-004",
+      "priority": "P0",
+      "area": "work",
+      "routes": [
+        "/plan/matrix"
+      ],
+      "title": "Make Roadmap Matrix a first-viewport analytical grid",
+      "problem": "The matrix is treated as advanced/legacy and squeezed below navigation and generic KPI content.",
+      "change": "Use a full-width virtualized grid with frozen headers, local filters, density/fit controls, selection details and an accessible list/table alternative.",
+      "outcome": "Operators can compare roadmap dimensions without losing labels or context.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "Grid is visible in the first viewport",
+        "Keyboard grid navigation and an explicit exit path work",
+        "Unknown, filtered, not applicable and unscanned cells are distinct",
+        "No permanent side rails"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-COPILOT-001",
+      "priority": "P0",
+      "area": "copilot",
+      "routes": [
+        "/chat",
+        "all"
+      ],
+      "title": "Unify Copilot into a launcher/drawer plus one dedicated page",
+      "problem": "The dedicated Copilot page is displayed alongside a global Copilot rail, creating two competing chat surfaces.",
+      "change": "Keep Copilot reachable within one action globally, default the drawer closed, and suppress it on /chat where the page owns history, conversation and context.",
+      "outcome": "AI assistance remains accessible without permanently reducing every page or duplicating chat.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "No global Copilot surface on /chat",
+        "Global launcher is reachable in one action",
+        "Draft and selected context survive drawer close/reopen",
+        "Grounding/provider state is explicit"
+      ],
+      "telemetry": [
+        "studio_aux_surface_opened",
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-RESP-001",
+      "priority": "P0",
+      "area": "responsive",
+      "routes": [
+        "all"
+      ],
+      "title": "Re-architect the shell at tablet and mobile breakpoints",
+      "problem": "Shrinking the current multi-column shell would make the main task unusable.",
+      "change": "Implement compact ribbon/overflow, overlay panes, prioritized columns and one-column flows according to the responsive contract.",
+      "outcome": "Primary tasks remain usable at 1024, tablet and mobile widths.",
+      "effort": "XL",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "No squeezed four-column layout below 1366",
+        "No document-level horizontal overflow for normal content",
+        "All commands remain reachable at 390 px",
+        "Touch targets are at least 44 px in touch mode"
+      ],
+      "telemetry": [
+        "studio_ribbon_overflow_opened"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-A11Y-001",
+      "priority": "P0",
+      "area": "accessibility",
+      "routes": [
+        "all"
+      ],
+      "title": "Implement the shell keyboard, focus and landmark contract",
+      "problem": "A ribbon/drawer refactor can introduce inaccessible tab semantics, focus loss and hidden controls.",
+      "change": "Use semantic section links, labelled toolbars, correct true-tab behavior, visible focus, route focus handoff, drawer focus return and skip links.",
+      "outcome": "The full shell and primary tasks are operable and understandable without a pointer.",
+      "effort": "XL",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "Keyboard-only primary flows pass on all 15 routes",
+        "No focus loss after overflow/resizing/drawer switches",
+        "200% zoom and 320 CSS px reflow pass for normal content",
+        "Status is not color-only"
+      ],
+      "telemetry": [],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-TEST-001",
+      "priority": "P0",
+      "area": "quality",
+      "routes": [
+        "all"
+      ],
+      "title": "Create the canonical UX regression harness",
+      "problem": "Shell geometry, route identity and command duplication can regress even when component tests pass.",
+      "change": "Capture the 15 routes and responsive samples; assert H1, main width, first-viewport content, overflow, route/scope behavior and accessibility checks.",
+      "outcome": "The refactor remains measurable and safe through phased rollout.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-001"
+      ],
+      "acceptance": [
+        "15 canonical desktop captures run deterministically",
+        "Responsive captures cover 1920, 1440, 1280, 1024 and 390 widths",
+        "Geometry assertions fail on persistent default rails or narrow main content",
+        "Test report records exact failures"
+      ],
+      "telemetry": [],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-PROJECTS-001",
+      "priority": "P1",
+      "area": "projects",
+      "routes": [
+        "/projects"
+      ],
+      "title": "Replace the repetitive project card wall with a table-first portfolio",
+      "problem": "Forty or more similar cards are difficult to scan and lack effective search/filter/sort.",
+      "change": "Provide table/list view, local search and facets, explicit active-project action and a contextual preview drawer; retain differentiated cards as optional view.",
+      "outcome": "Operators can quickly find a project and understand portfolio state.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "First 10-15 projects are scannable without multiple viewports",
+        "Selection does not silently change global scope",
+        "Search/filter/sort are keyboard accessible",
+        "Unknown fields are not fabricated"
+      ],
+      "telemetry": [
+        "studio_scope_changed",
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SEARCH-001",
+      "priority": "P1",
+      "area": "search",
+      "routes": [
+        "/search"
+      ],
+      "title": "Unify global and page search into one query/result experience",
+      "problem": "Search appears as separate header and page concepts and lacks facets, result context and useful initial/no-result states.",
+      "change": "Synchronize the global entry with a search route containing facets, structured results, preview and selected-result actions.",
+      "outcome": "Operators can find, inspect and act on workspace artifacts without losing query context.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-003",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "One query state drives global entry and search page",
+        "Facets are visible/collapsible by width",
+        "Pre-query, no-results and index-failure states are useful",
+        "Selected results can be opened or passed to Copilot where supported"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-KNOW-001",
+      "priority": "P1",
+      "area": "knowledge",
+      "routes": [
+        "/knowledge/methodology/evidence"
+      ],
+      "title": "Refactor Evidence registry around proof coverage and exploration",
+      "problem": "Global repository KPIs dominate while the evidence registry and graph are below the fold.",
+      "change": "Use evidence-specific summary, filters, graph/list modes and selected evidence details/source provenance.",
+      "outcome": "Operators can assess evidence coverage, gaps and traceability directly.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "Evidence summary and registry/graph appear in first viewport",
+        "Metrics have explicit evidence definitions/source",
+        "Graph has an accessible list/table alternative",
+        "Navigation pane appears only for real taxonomy/hierarchy"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-KNOW-002",
+      "priority": "P1",
+      "area": "knowledge",
+      "routes": [
+        "/tutorials"
+      ],
+      "title": "Create a curated Tutorials and handbooks landing",
+      "problem": "The route presents a largely blank loading panel and dense navigation without a clear learning path.",
+      "change": "Add role/task-based starting points, recent/featured content, search/filter and explicit loading/error/retry states.",
+      "outcome": "New and returning operators can reach relevant guidance quickly.",
+      "effort": "M",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004"
+      ],
+      "acceptance": [
+        "Loading does not appear as an indefinite blank panel",
+        "Failure identifies the unavailable source and offers retry",
+        "Deep document hierarchy uses a collapsible pane only when needed",
+        "Main learning choices appear above the fold"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-PUBLISH-001",
+      "priority": "P1",
+      "area": "publish",
+      "routes": [
+        "/websites"
+      ],
+      "title": "Replace repetitive website cards with a readiness-oriented collection",
+      "problem": "Repeated cards and identical preview actions make site status and freshness difficult to compare.",
+      "change": "Use a table/list with search, status/readiness/freshness filters, preview/details drawer and explicit browse/open actions.",
+      "outcome": "Operators can identify what is publishable, stale or blocked before sharing links.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "Default view supports fast comparison",
+        "Readiness and freshness are defined and truthful",
+        "Preview is contextual and not repeated as the only card action",
+        "Publish navigation is not duplicated in a sidebar"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-PUBLISH-002",
+      "priority": "P1",
+      "area": "publish",
+      "routes": [
+        "/doc-management"
+      ],
+      "title": "Turn Doc management into an operational session workspace",
+      "problem": "Bare labels and links do not communicate session stage, owner, blockers or next action.",
+      "change": "Provide a session list/rail, selected-session workflow, stage/progress, source/output details, review/approval state and a staged New session flow.",
+      "outcome": "Operators can govern hydration work from intake through promotion.",
+      "effort": "XL",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-SHELL-005"
+      ],
+      "acceptance": [
+        "Sessions show stage, owner, age, blocker and next action when data exists",
+        "Unknown values are explicit",
+        "New session uses staged validation",
+        "Destructive/archive actions are separated and confirmed"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SETUP-001",
+      "priority": "P1",
+      "area": "setup",
+      "routes": [
+        "/settings/llm"
+      ],
+      "title": "Break AI Setup into a staged configuration workspace",
+      "problem": "A 5,021 px continuous form mixes source setup, discovery, defaults, routing, overrides and diagnostics.",
+      "change": "Use Sources, Models, Defaults, Routing and Diagnostics tabs/steps with validation, sticky save state, change summary and explicit current/effective configuration.",
+      "outcome": "Operators can configure and verify AI safely without losing place or applying unclear changes.",
+      "effort": "XL",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004"
+      ],
+      "acceptance": [
+        "Primary setup path can be completed keyboard-only",
+        "Advanced per-task overrides are progressively disclosed",
+        "Unsaved changes and save scope are explicit",
+        "Test results identify provider/model and do not expose secrets"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-SETUP-002",
+      "priority": "P1",
+      "area": "setup",
+      "routes": [
+        "/settings/fleet"
+      ],
+      "title": "Refactor Fleet into server operations and guided connection setup",
+      "problem": "Documentation prose surrounds forms, while server health and actions are not organized as an operational view.",
+      "change": "Add server table, add/edit/test/discover flow, current/default server state, typed diagnostics and secure credential handling.",
+      "outcome": "Operators can understand and repair runner connectivity without reading a long page.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004"
+      ],
+      "acceptance": [
+        "Server status and last test are scannable",
+        "Bearer values are masked and excluded from logs/telemetry",
+        "Test connection communicates progress and typed failure",
+        "Help text is contextual rather than a leading document"
+      ],
+      "telemetry": [
+        "studio_task_completed",
+        "studio_error_exposed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-DIAG-001",
+      "priority": "P1",
+      "area": "diagnostics",
+      "routes": [
+        "/settings/ux-insights"
+      ],
+      "title": "Turn UX insights into a diagnostic dashboard",
+      "problem": "Long prose and text scorecards obscure session state, findings, trends and available actions; destructive Clear buffer is grouped with normal actions.",
+      "change": "Use diagnostic summary, current session, findings/trends, capture controls and a separated destructive maintenance region.",
+      "outcome": "Maintainers can understand UX evidence and safely run or clear diagnostics.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004"
+      ],
+      "acceptance": [
+        "Current session/status is visible above the fold",
+        "Findings and capture scope are structured",
+        "Clear buffer is separated and confirmed",
+        "Diagnostics is a contextual Help mode, not a primary section"
+      ],
+      "telemetry": [
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-STATE-001",
+      "priority": "P1",
+      "area": "content-system",
+      "routes": [
+        "all data-bearing routes"
+      ],
+      "title": "Standardize loading, empty, partial, stale, error and saving states",
+      "problem": "Current screens often show zero metrics, blank panels or vague freshness without explaining source completeness.",
+      "change": "Create shared primitives and page-specific copy using the state grammar in the UX pack.",
+      "outcome": "Operators can distinguish no data, no result, incomplete data, stale data and failure.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-001"
+      ],
+      "acceptance": [
+        "Applicable canonical states are covered per migrated route",
+        "Partial data names missing sources/fields",
+        "Stale data includes age",
+        "Loading does not erase stable page identity"
+      ],
+      "telemetry": [
+        "studio_error_exposed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-TELEM-001",
+      "priority": "P1",
+      "area": "telemetry",
+      "routes": [
+        "all"
+      ],
+      "title": "Instrument command placement and task outcomes without sensitive content",
+      "problem": "The rollout needs evidence that navigation and task completion improved, but queries, prompts and credentials must remain private.",
+      "change": "Emit stable route, command, surface, auxiliary-pane, scope-source and defined task events with no content payloads.",
+      "outcome": "Product owners can compare the flagged and legacy experience safely.",
+      "effort": "M",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-002"
+      ],
+      "acceptance": [
+        "Events contain stable IDs and surfaces only",
+        "No prompt/query/document/credential text is collected",
+        "Feature-flag cohort can be compared",
+        "Telemetry failure never blocks the task"
+      ],
+      "telemetry": [
+        "studio_route_opened",
+        "studio_command_invoked",
+        "studio_task_completed"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-VIEW-001",
+      "priority": "P2",
+      "area": "view",
+      "routes": [
+        "all"
+      ],
+      "title": "Persist density, ribbon and pane preferences",
+      "problem": "Expert operators need stable density and shell behavior, but preferences can create hidden or inaccessible states.",
+      "change": "Persist compact/comfortable density and ribbon expanded/collapsed state; persist pane preference only where safe and never force it open at 1440 by default.",
+      "outcome": "The shell adapts to operator preference without undermining the primary surface.",
+      "effort": "M",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-004",
+        "FLUX-RESP-001"
+      ],
+      "acceptance": [
+        "Preference restoration does not cause layout overflow",
+        "Touch mode overrides undersized compact controls",
+        "A reset-to-default command exists",
+        "Preferences are not confused with route state"
+      ],
+      "telemetry": [
+        "studio_command_invoked"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "FLUX-KEYTIP-001",
+      "priority": "P2",
+      "area": "keyboard",
+      "routes": [
+        "all"
+      ],
+      "title": "Add optional ribbon key tips after the base keyboard model is stable",
+      "problem": "Frequent desktop operators may benefit from fast ribbon access, but premature key tips can conflict with browser/Electron shortcuts.",
+      "change": "Design platform-aware access-key/key-tip activation for high-value commands after usability and conflict testing.",
+      "outcome": "Expert efficiency improves without making key tips a prerequisite for accessibility.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-A11Y-001"
+      ],
+      "acceptance": [
+        "No browser, OS or assistive-technology shortcut conflicts",
+        "Key tips are discoverable and dismissible",
+        "All commands remain usable without key tips",
+        "Labels/order remain stable"
+      ],
+      "telemetry": [
+        "studio_command_invoked"
+      ],
+      "status": "deferred"
+    },
+    {
+      "id": "FLUX-WIDE-001",
+      "priority": "P2",
+      "area": "responsive",
+      "routes": [
+        "selected"
+      ],
+      "title": "Allow two explicit inline auxiliary panes only on very wide displays",
+      "problem": "Power users may need content, details and Copilot together, but enabling this broadly recreates the current compression problem.",
+      "change": "At 1920 px or wider, allow a second inline pane only by explicit user action and while main remains at least 1080 px.",
+      "outcome": "Very-wide displays support comparative work without harming standard desktops.",
+      "effort": "M",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-SHELL-005",
+        "FLUX-RESP-001"
+      ],
+      "acceptance": [
+        "Feature is unavailable when main would fall below 1080 px",
+        "Both panes have independent close controls and clear labels",
+        "Focus order remains logical",
+        "Default remains no open auxiliary pane"
+      ],
+      "telemetry": [
+        "studio_aux_surface_opened"
+      ],
+      "status": "deferred"
+    },
+    {
+      "id": "FLUX-CLEANUP-001",
+      "priority": "P2",
+      "area": "cleanup",
+      "routes": [
+        "all"
+      ],
+      "title": "Remove legacy shell, flags and duplicate styles after monitored cutover",
+      "problem": "Long-lived dual shells create drift, bundle cost and inconsistent behavior.",
+      "change": "After one monitored release and rollback window, delete obsolete sidebar/context/Copilot rail paths, temporary flags and dual-render tests; update documentation.",
+      "outcome": "The new shell becomes the single maintainable architecture.",
+      "effort": "L",
+      "backend_required": false,
+      "dependencies": [
+        "FLUX-TEST-001",
+        "FLUX-TELEM-001"
+      ],
+      "acceptance": [
+        "All canonical routes pass with new shell default",
+        "Rollback window is closed",
+        "No production references to removed flags/components remain",
+        "Operator documentation and screenshots are current"
+      ],
+      "telemetry": [],
+      "status": "deferred"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+import { useMemo } from 'react'
+import { PageHeader } from '../components/page'
+import { OPTIONAL_SURFACES, type SurfaceGroup } from '../features/surfaceCatalog'
+import { useSurfaceFlags } from '../features/useSurfaceFlags'
+
+const GROUP_ORDER: SurfaceGroup[] = ['Plan', 'Project', 'Home', 'Knowledge', 'Publish', 'Settings', 'Labs']
+
+export function SurfaceFeaturesSettingsPage() {
+  const { flags, isEnabled, setEnabled, canToggle } = useSurfaceFlags()
+
+  const grouped = useMemo(() => {
+    const m = new Map<SurfaceGroup, typeof OPTIONAL_SURFACES>()
+    for (const g of GROUP_ORDER) m.set(g, [])
+    for (const s of OPTIONAL_SURFACES) {
+      const list = m.get(s.group) ?? []
+      list.push(s)
+      m.set(s.group, list)
+    }
+    return GROUP_ORDER.map((g) => ({ group: g, items: m.get(g) ?? [] })).filter((x) => x.items.length > 0)
+  }, [])
+
+  return (
+    <>
+      <PageHeader
+        title="Studio features"
+        purpose="Optional surfaces stay off until you need them. The agentic spine (repos, Spec Flow, Fleet, deploy, environments) stays on."
+      />
+      <p className="forge-support" style={{ marginBottom: '1rem' }}>
+        Toggles apply to this browser profile only. Server build flags can still block some Labs features.
+      </p>
+      {grouped.map(({ group, items }) => (
+        <section key={group} className="le-panel" style={{ marginBottom: '1rem' }}>
+          <h2 className="le-panel__title">{group}</h2>
+          <ul className="le-list" style={{ listStyle: 'none', padding: 0 }}>
+            {items.map((s) => {
+              const on = isEnabled(s.id)
+              const blocked = !canToggle(s.id)
+              return (
+                <li
+                  key={s.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.75rem',
+                    padding: '0.5rem 0',
+                    borderBottom: '1px solid var(--le-border, rgba(255,255,255,0.08))',
+                  }}
+                >
+                  <label style={{ flex: 1 }}>
+                    <strong>{s.label}</strong>
+                    <div className="forge-support" style={{ marginTop: '0.25rem' }}>
+                      {s.description}
+                      {blocked ? ' · Not available in this build (env flag).' : null}
+                    </div>
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    disabled={blocked}
+                    aria-label={`Enable ${s.label}`}
+                    onChange={(e) => setEnabled(s.id, e.target.checked)}
+                  />
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+      <p className="forge-support">
+        Stored key: <code>lenses.surfaceFlags.v1</code> ({Object.keys(flags).length} keys)
+      </p>
+    </>
+  )
+}

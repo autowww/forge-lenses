@@ -50,6 +50,8 @@ ENTITY_KINDS: frozenset[str] = frozenset(
         "agent_step",
         "agent_output",
         "approval_request",
+        "migration_plan",
+        "migration_step",
         "policy_rule",
         "execution_target",
         "drift_report",
@@ -149,5 +151,6 @@ EDGE_KINDS: frozenset[str] = frozenset(
         "outcome_observed",
         "proposes_followon",
         "bridges_to_demand",
+        "migrates",
     }
 )

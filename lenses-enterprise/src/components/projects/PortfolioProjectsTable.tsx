@@ -13,6 +13,7 @@ import {
   filterPortfolioRows,
 } from '../../lib/portfolioDrilldown'
 import { FULL_WORKSPACE_UI, STUDIO_VOCAB } from '../../nav/studioVisibleCopy'
+import { ProjectPreviewPanel } from './ProjectPreviewPanel'
 
 function healthBadgeClass(health: RepoPortfolioRow['health']): string {
   switch (health) {
@@ -45,6 +46,8 @@ type Props = {
   childByName: Map<string, WorkspaceChild>
   /** From `?filter=` on `/projects` (artifacts lens). */
   initialFilter?: PortfolioTableFilter
+  /** Pack §6 — flat table + preview drawer (no silent scope change). */
+  packMode?: boolean
 }
 
 const COLUMNS: { key: PortfolioSortKey; label: string }[] = [
@@ -58,11 +61,12 @@ const COLUMNS: { key: PortfolioSortKey; label: string }[] = [
   { key: 'evidenceFlags', label: 'Evidence' },
 ]
 
-export function PortfolioProjectsTable({ rows, childByName, initialFilter = 'all' }: Props) {
+export function PortfolioProjectsTable({ rows, childByName, initialFilter = 'all', packMode = false }: Props) {
   const [filter, setFilter] = useState<PortfolioTableFilter>(initialFilter)
-  const [sortKey, setSortKey] = useState<PortfolioSortKey>('riskScore')
-  const [sortDir, setSortDir] = useState<SortDir>('desc')
+  const [sortKey, setSortKey] = useState<PortfolioSortKey>(packMode ? 'name' : 'riskScore')
+  const [sortDir, setSortDir] = useState<SortDir>(packMode ? 'asc' : 'desc')
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const [selectedName, setSelectedName] = useState<string | null>(null)
 
   useEffect(() => {
     setFilter(initialFilter)
@@ -76,6 +80,20 @@ export function PortfolioProjectsTable({ rows, childByName, initialFilter = 'all
   )
 
   const grouped = useMemo(() => partitionByHealth(sorted), [sorted])
+  const selectedRow = useMemo(
+    () => (selectedName ? sorted.find((r) => r.name === selectedName) : undefined),
+    [sorted, selectedName],
+  )
+
+  function attentionLabel(row: RepoPortfolioRow): string {
+    if (row.health === 'at_risk') return 'At risk'
+    if (row.health === 'watch') return 'Watch'
+    return '—'
+  }
+
+  function freshnessLabel(row: RepoPortfolioRow): string {
+    return row.dirty ? 'Dirty tree' : 'Clean'
+  }
 
   function toggleSort(key: PortfolioSortKey) {
     if (sortKey === key) {
@@ -142,7 +160,10 @@ export function PortfolioProjectsTable({ rows, childByName, initialFilter = 'all
   }
 
   return (
-    <section className="le-portfolio-section" aria-labelledby="le-portfolio-table-h">
+    <section
+      className={`le-portfolio-section${packMode ? ' le-portfolio-section--pack' : ''}`}
+      aria-labelledby="le-portfolio-table-h"
+    >
       <div className="le-portfolio-table-toolbar">
         <h2 id="le-portfolio-table-h" className="le-portfolio-section__title">
           Health and confidence
@@ -183,52 +204,114 @@ export function PortfolioProjectsTable({ rows, childByName, initialFilter = 'all
         </div>
       </div>
 
-      <div className="le-table-wrap le-portfolio-table-wrap">
+      <div className={packMode ? 'le-project-preview-layout' : undefined}>
+      <div className={`le-table-wrap le-portfolio-table-wrap${packMode ? ' le-project-preview-layout__table' : ''}`}>
         <table className="le-table le-portfolio-table">
           <thead>
             <tr>
-              <th className="le-portfolio-col-expand" aria-label="Expand" />
-              {COLUMNS.map((col) => (
-                <th key={col.key}>
-                  <button
-                    type="button"
-                    className="le-portfolio-th-btn"
-                    onClick={() => toggleSort(col.key)}
-                  >
-                    {col.label}
-                    {sortKey === col.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
-                  </button>
-                </th>
-              ))}
+              {!packMode ? <th className="le-portfolio-col-expand" aria-label="Expand" /> : null}
+              {packMode ? (
+                <>
+                  <th scope="col">
+                    <button type="button" className="le-portfolio-th-btn" onClick={() => toggleSort('name')}>
+                      Repository{sortKey === 'name' ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
+                    </button>
+                  </th>
+                  <th scope="col">Health</th>
+                  <th scope="col">Attention</th>
+                  <th scope="col">Freshness</th>
+                  <th scope="col">Work</th>
+                  <th scope="col">Evidence</th>
+                  <th scope="col">Sites</th>
+                  <th scope="col">Owner</th>
+                  <th scope="col">Actions</th>
+                </>
+              ) : (
+                COLUMNS.map((col) => (
+                  <th key={col.key}>
+                    <button
+                      type="button"
+                      className="le-portfolio-th-btn"
+                      onClick={() => toggleSort(col.key)}
+                    >
+                      {col.label}
+                      {sortKey === col.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
+                    </button>
+                  </th>
+                ))
+              )}
             </tr>
           </thead>
-          {(['at_risk', 'watch', 'healthy'] as const).map((tier) => {
-            const tierRows = grouped[tier]
-            if (tierRows.length === 0) return null
-            const tierTitle =
-              tier === 'at_risk' ? 'At risk' : tier === 'watch' ? 'Watch' : 'Healthy'
-            return (
-              <tbody key={tier}>
-                <tr className="le-portfolio-group-row">
-                  <td colSpan={9} className="le-portfolio-group-label">
-                    {tierTitle} ({tierRows.length})
+          {packMode ? (
+            <tbody>
+              {sorted.map((r) => (
+                <tr
+                  key={r.name}
+                  className={`le-portfolio-data-row${selectedName === r.name ? ' le-portfolio-row--selected' : ''}`}
+                  onClick={() => setSelectedName(r.name)}
+                >
+                  <td className="le-name">
+                    <strong>{r.name}</strong>
+                  </td>
+                  <td>
+                    <span className={healthBadgeClass(r.health)}>{healthLabel(r.health)}</span>
+                  </td>
+                  <td>{attentionLabel(r)}</td>
+                  <td>{freshnessLabel(r)}</td>
+                  <td className="le-mono">
+                    {r.roadmapCount} rd · {r.wbsCount} wbs
+                  </td>
+                  <td className="le-mono">{r.evidenceFlags}</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="le-btn le-btn--small"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedName(r.name)
+                      }}
+                    >
+                      Preview
+                    </button>
                   </td>
                 </tr>
-                {tierRows.map((r) => (
-                  <PortfolioRow
-                    key={r.name}
-                    row={r}
-                    child={childByName.get(r.name)}
-                    expanded={Boolean(expanded[r.name])}
-                    onToggleExpand={() => toggleExpand(r.name)}
-                    healthBadgeClass={healthBadgeClass}
-                    healthLabel={healthLabel}
-                  />
-                ))}
-              </tbody>
-            )
-          })}
+              ))}
+            </tbody>
+          ) : (
+            (['at_risk', 'watch', 'healthy'] as const).map((tier) => {
+              const tierRows = grouped[tier]
+              if (tierRows.length === 0) return null
+              const tierTitle =
+                tier === 'at_risk' ? 'At risk' : tier === 'watch' ? 'Watch' : 'Healthy'
+              return (
+                <tbody key={tier}>
+                  <tr className="le-portfolio-group-row">
+                    <td colSpan={9} className="le-portfolio-group-label">
+                      {tierTitle} ({tierRows.length})
+                    </td>
+                  </tr>
+                  {tierRows.map((r) => (
+                    <PortfolioRow
+                      key={r.name}
+                      row={r}
+                      child={childByName.get(r.name)}
+                      expanded={Boolean(expanded[r.name])}
+                      onToggleExpand={() => toggleExpand(r.name)}
+                      healthBadgeClass={healthBadgeClass}
+                      healthLabel={healthLabel}
+                    />
+                  ))}
+                </tbody>
+              )
+            })
+          )}
         </table>
+      </div>
+      {packMode && selectedRow ? (
+        <ProjectPreviewPanel row={selectedRow} onClose={() => setSelectedName(null)} />
+      ) : null}
       </div>
     </section>
   )

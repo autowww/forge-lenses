@@ -76,4 +76,45 @@ describe('planningClusterScope', () => {
     expect(stripPlanningEntryFromTo('/plan?tab=today&from=delivery&wbs_p=x')).toBe('/plan?tab=today&wbs_p=x')
     expect(stripPlanningEntryFromTo('/plan')).toBe('/plan')
   })
+
+  it('merges scope into spec-board tab link', () => {
+    const scope = '?wbs_p=backlog.md&repo=myrepo&id=S1'
+    const merged = mergePlanningScopeIntoTo('/plan?tab=spec-board', scope)
+    const q = new URLSearchParams(merged.split('?')[1] || '')
+    expect(q.get('tab')).toBe('spec-board')
+    expect(q.get('wbs_p')).toBe('backlog.md')
+    expect(q.get('repo')).toBe('myrepo')
+    expect(q.get('id')).toBe('S1')
+  })
+
+  it('merges scope into board editor path', () => {
+    const scope = '?wbs_p=backlog.md&repo=myrepo'
+    const merged = mergePlanningScopeIntoTo('/board/demo-board', scope)
+    const q = new URLSearchParams(merged.split('?')[1] || '')
+    expect(q.get('wbs_p')).toBe('backlog.md')
+    expect(q.get('repo')).toBe('myrepo')
+  })
+
+  it('merges scope into roadmap-section path', () => {
+    const scope = '?wbs_p=roadmap.md&roadmap_p=plan.md&repo=myrepo'
+    const merged = mergePlanningScopeIntoTo('/roadmap-section', scope)
+    const q = new URLSearchParams(merged.split('?')[1] || '')
+    expect(q.get('wbs_p')).toBe('roadmap.md')
+    expect(q.get('roadmap_p')).toBe('plan.md')
+    expect(q.get('repo')).toBe('myrepo')
+  })
+
+  it('merges scope into wbs index and view paths', () => {
+    const scope = '?wbs_p=path/wbs.md&repo=myrepo'
+    const wbsMerged = mergePlanningScopeIntoTo('/wbs', scope)
+    const qWbs = new URLSearchParams(wbsMerged.split('?')[1] || '')
+    expect(qWbs.get('wbs_p')).toBe('path/wbs.md')
+    expect(qWbs.get('repo')).toBe('myrepo')
+
+    const viewMerged = mergePlanningScopeIntoTo('/wbs/view', scope)
+    const qView = new URLSearchParams(viewMerged.split('?')[1] || '')
+    expect(qView.get('wbs_p')).toBe('path/wbs.md')
+    expect(qView.get('p')).toBe('path/wbs.md')
+    expect(qView.get('repo')).toBe('myrepo')
+  })
 })

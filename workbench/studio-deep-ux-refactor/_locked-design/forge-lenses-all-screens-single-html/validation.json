@@ -1,0 +1,933 @@
+{
+  "file": "/mnt/data/forge-lenses-studio-all-screens-20260831.html",
+  "checks": [
+    {
+      "viewport": "desktop",
+      "route": "home",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Workspace overview"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Workspace overview \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "work-plan",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Plan summary"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Plan summary \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "work-boards",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Boards"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Boards \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "work-timeline",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Timeline"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Timeline \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "work-matrix",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Roadmap matrix"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Roadmap matrix \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "projects",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Projects"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Projects \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "search",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Search"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Search \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "copilot",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Lenses Copilot"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Lenses Copilot \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "ai-setup",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "AI Setup"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "AI Setup \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "fleet",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Forge Fleet"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Forge Fleet \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "evidence",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Evidence registry"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Evidence registry \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "tutorials",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Tutorials and handbooks"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Tutorials and handbooks \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "sites",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Sites"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Sites \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "doc-management",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Doc management"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Doc management \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "route": "ux-insights",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "UX diagnostics"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1440,
+        "viewportWidth": 1440,
+        "mainWidth": 1440,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "UX diagnostics \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "home",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Workspace overview"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Workspace overview \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "work-plan",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Plan summary"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Plan summary \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "work-boards",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Boards"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Boards \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "work-timeline",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Timeline"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Timeline \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "work-matrix",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Roadmap matrix"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Roadmap matrix \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "projects",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Projects"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Projects \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "search",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Search"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Search \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "copilot",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Lenses Copilot"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Lenses Copilot \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "ai-setup",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "AI Setup"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "AI Setup \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "fleet",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Forge Fleet"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Forge Fleet \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "evidence",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Evidence registry"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Evidence registry \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "tutorials",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Tutorials and handbooks"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Tutorials and handbooks \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "sites",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Sites"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Sites \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "doc-management",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Doc management"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "Doc management \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "compact",
+      "route": "ux-insights",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "UX diagnostics"
+        ],
+        "duplicates": [],
+        "scrollWidth": 1024,
+        "viewportWidth": 1024,
+        "mainWidth": 1024,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": false,
+        "title": "UX diagnostics \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "home",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Workspace overview"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Workspace overview \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "work-plan",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Plan summary"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Plan summary \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "work-boards",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Boards"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Boards \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "work-timeline",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Timeline"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Timeline \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "work-matrix",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Roadmap matrix"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Roadmap matrix \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "projects",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Projects"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Projects \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "search",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Search"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Search \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "copilot",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Lenses Copilot"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Lenses Copilot \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "ai-setup",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "AI Setup"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "AI Setup \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "fleet",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Forge Fleet"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Forge Fleet \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "evidence",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Evidence registry"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Evidence registry \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "tutorials",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Tutorials and handbooks"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Tutorials and handbooks \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "sites",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Sites"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Sites \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "doc-management",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "Doc management"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "Doc management \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "mobile",
+      "route": "ux-insights",
+      "passed": true,
+      "data": {
+        "h1s": [
+          "UX diagnostics"
+        ],
+        "duplicates": [],
+        "scrollWidth": 390,
+        "viewportWidth": 390,
+        "mainWidth": 390,
+        "drawerClosed": true,
+        "unlabeledButtons": 0,
+        "mobileTrigger": true,
+        "title": "UX diagnostics \u00b7 Forge Lenses Studio prototype"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    }
+  ],
+  "interaction": {
+    "paletteOpen": true,
+    "paletteRouteCount": 15,
+    "paletteLabels": [
+      "Workspace overview",
+      "Plan summary",
+      "Boards",
+      "Timeline",
+      "Roadmap matrix",
+      "Projects",
+      "Search",
+      "Lenses Copilot",
+      "AI Setup",
+      "Forge Fleet",
+      "Evidence registry",
+      "Tutorials and handbooks",
+      "Sites",
+      "Doc management",
+      "UX diagnostics"
+    ],
+    "routeChanged": true,
+    "drawerOpened": true,
+    "drawerClosed": true,
+    "ribbonCollapsed": true,
+    "ribbonExpanded": true
+  },
+  "passed": true,
+  "failureCount": 0
+}

@@ -1,0 +1,11 @@
+.git
+**/.git
+**/node_modules
+**/.venv
+**/__pycache__
+lenses-enterprise
+kitchensink
+blueprints
+docs
+workbench
+.lenses-local

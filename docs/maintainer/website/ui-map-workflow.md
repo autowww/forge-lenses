@@ -24,7 +24,10 @@ Artifact chain on the plan lens (left to right):
 - **`GET /api/story-hub?id=…`** — Story cockpit: synthesized WBS slots, roadmap hits, execution (sparks + Charge rows), decisions, canonical source links.
 - **`GET /api/today-charge`** — **Today** tab: sections (in progress, blocked, banked, Versona, done). Under the **Epic execution profile**, **`epic_rows`** replace **`spark_rows`**; dual-profile repos keep Spark Today unchanged.
 - **`GET /api/epic-spec-board`** — **Spec flow** tab (`tab=spec-board`): seven-column OpenSpec Kanban derived from WBS Epics, `openspec/changes/`, and Charge (not a second SoT).
-- **`GET /api/epic-hub?id=M#E#`** — Epic hub beside the board: proposal/spec excerpts, validate summary, size-gate checklist, **`dual_wiki`** freshness.
+- **`GET /api/epic-hub?id=M#E#`** — Epic hub beside the board: proposal/spec excerpts, validate summary, size-gate checklist, **`dual_wiki`** freshness, **Apply workcell** result, **Propose DEV** when column is Verify.
+- **`POST /api/epic-classifier/intake`** — Classify pasted request via Forge classifier prompt; appends TRACEABILITY (loopback).
+- **`POST /api/epic-spec-board/apply-run`** — Explicit Apply workcell launch (writes `forge.workcell_request.v1`).
+- **`POST /api/epic-spec-board/propose-dev`** — Human-confirmed DEV promote via deploy orchestrator (Verify column).
 - **`POST /api/epic-spec-board/transition`** — Drag writes Charge / OpenSpec phase (loopback only). Archive ≠ Product Spark Released.
 - **`POST /api/epic-spec-board/dual-wiki-refresh`** — Loopback rebuild of **local** handbook HTML (`scripts/refresh-dual-wiki.sh`). **Archive ≠ deployed**; does not call Firebase.
 
@@ -39,6 +42,8 @@ Supported parameters (see `lenses/plan_query.py`, mirrored in client `qs()`):
 | `roadmap_p` | Optional `ROADMAP.md` path |
 | `id` | Selected work item id in the tree |
 | `tab` | `plan` (default), `today`, `source`, **`spec-board`** (Epic execution profile only) |
+
+**Epic profile (`M#E#`):** Plan tab center = **Epic hub** (OpenSpec, dual wiki, Apply workcell, Propose DEV) + **Classify request** — not the Spark story cockpit. Staged dual wiki: author MD always; local handbook after Refresh; public Firebase only via website propagate.
 
 ## Responsive checks (manual)
 

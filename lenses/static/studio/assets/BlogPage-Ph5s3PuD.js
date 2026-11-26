@@ -1,0 +1,1 @@
+import{xt as e}from"./pages-CoFekkaV.js";export{e as BlogPage};

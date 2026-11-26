@@ -104,7 +104,7 @@ export function ProjectsArtifactsPortfolio() {
   return (
     <>
       <header className="le-portfolio-header">
-        <h1 className="le-h1">Portfolio snapshot</h1>
+        <h2 className="le-h2">Portfolio snapshot</h2>
         <p className="le-portfolio-header__sub">
           Directory and decision surface for repositories in this workspace — health, confidence, standards,
           and activity. Workspace scan: {formatResolved(state.resolved_at)}.

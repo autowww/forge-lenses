@@ -1,0 +1,490 @@
+[
+  {
+    "srId": "sr.home.overview",
+    "path": "/",
+    "packRouteId": "home.overview",
+    "pattern": "P",
+    "ribbonMode": "home",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.workspace.charts",
+    "path": "/overview/charts",
+    "packRouteId": "reports.portfolio",
+    "pattern": "S",
+    "ribbonMode": "home",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plan.today",
+    "path": "/plan?tab=today",
+    "packRouteId": "work.today",
+    "pattern": "S",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plan.specBoard",
+    "path": "/plan?tab=spec-board",
+    "packRouteId": null,
+    "pattern": "S",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plan.story",
+    "path": "/plan?tab=story",
+    "packRouteId": "work.story",
+    "pattern": "S",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plan.source",
+    "path": "/plan?tab=source",
+    "packRouteId": "work.sources",
+    "pattern": "S",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plan.default",
+    "path": "/plan",
+    "packRouteId": "work.plan",
+    "pattern": "P",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.delivery.boardsHub",
+    "path": "/board",
+    "packRouteId": "work.boards",
+    "pattern": "P",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.delivery.boardEditor",
+    "path": "/board/:id",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plans.timeline",
+    "path": "/timeline",
+    "packRouteId": "work.timeline",
+    "pattern": "P",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plans.matrix",
+    "path": "/plan/matrix",
+    "packRouteId": "work.matrix",
+    "pattern": "P",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plans.wbs",
+    "path": "/wbs",
+    "packRouteId": "work.wbs",
+    "pattern": "S",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.plans.wbsView",
+    "path": "/wbs/view",
+    "packRouteId": "work.wbs-view",
+    "pattern": "S",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.roadmaps.sectionPreview",
+    "path": "/roadmap-section",
+    "packRouteId": "work.roadmap-section",
+    "pattern": "S",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": null,
+    "path": "/roadmaps/summary",
+    "packRouteId": "work.roadmaps-summary",
+    "pattern": "X",
+    "ribbonMode": "work",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.index",
+    "path": "/projects",
+    "packRouteId": "projects.index",
+    "pattern": "P",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.dashboard",
+    "path": "/projects/:name",
+    "packRouteId": "projects.dashboard",
+    "pattern": "S",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.charts",
+    "path": "/projects/:name/charts",
+    "packRouteId": "projects.charts",
+    "pattern": "S",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.strategy",
+    "path": "/projects/:name/strategy",
+    "packRouteId": "projects.strategy",
+    "pattern": "S",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.branching",
+    "path": "/projects/:name/branching",
+    "packRouteId": null,
+    "pattern": "S",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.forgeRun",
+    "path": "/projects/:name/forge-run",
+    "packRouteId": null,
+    "pattern": "S",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.docsHealth",
+    "path": "/projects/:name/docs-health",
+    "packRouteId": null,
+    "pattern": "S",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.docsHealthMaster",
+    "path": "/projects/:name/docs-health/master",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.docsHealthSession",
+    "path": "/projects/:name/docs-health/session/:sessionId",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.projects.autonomyMaturity",
+    "path": "/projects/:name/autonomy-maturity",
+    "packRouteId": null,
+    "pattern": "S",
+    "ribbonMode": "projects",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.tutorials",
+    "path": "/tutorials",
+    "packRouteId": "knowledge.tutorials",
+    "pattern": "P",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.docsEmbed",
+    "path": "/view/docs/*",
+    "packRouteId": null,
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.workspaceMd",
+    "path": "/workspace-md",
+    "packRouteId": "knowledge.workspace-notes",
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.workspaceMdView",
+    "path": "/workspace-md/view",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.methodologyEvidence",
+    "path": "/knowledge/methodology/evidence",
+    "packRouteId": "knowledge.evidence",
+    "pattern": "P",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.methodologyDecisions",
+    "path": "/knowledge/methodology/decisions",
+    "packRouteId": "knowledge.decisions",
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.methodologyRecord",
+    "path": "/knowledge/methodology/record/:entityId",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.delivery.methodologyReadiness",
+    "path": "/knowledge/methodology/readiness",
+    "packRouteId": "knowledge.readiness",
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.agenticBridge",
+    "path": "/knowledge/agentic-bridge",
+    "packRouteId": "knowledge.agentic-bridge",
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.work.foundry",
+    "path": "/foundry",
+    "packRouteId": "knowledge.foundry",
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.work.foundryRun",
+    "path": "/foundry/runs/:runId",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.autonomyMaturity",
+    "path": "/autonomy-maturity",
+    "packRouteId": "knowledge.autonomy-maturity",
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.blueprintsWizard",
+    "path": "/blueprints/wizard",
+    "packRouteId": "knowledge.blueprints",
+    "pattern": "S",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.knowledge.blueprintsWizardSession",
+    "path": "/blueprints/wizard/session/:sessionId",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "knowledge",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.sites.index",
+    "path": "/websites",
+    "packRouteId": "publish.sites",
+    "pattern": "P",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.sites.browse",
+    "path": "/websites/browse/:site/*",
+    "packRouteId": "publish.browse",
+    "pattern": "C",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.sites.localPreview",
+    "path": "/view/local-site/*",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.blog.index",
+    "path": "/blog",
+    "packRouteId": "publish.blog",
+    "pattern": "S",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.blog.post",
+    "path": "/blog/post/:slug",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.publish.deliveryPipeline",
+    "path": "/deploy",
+    "packRouteId": "publish.delivery",
+    "pattern": "S",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.publish.environments",
+    "path": "/environments",
+    "packRouteId": "publish.environments",
+    "pattern": "S",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.publish.docManagementHub",
+    "path": "/doc-management",
+    "packRouteId": "publish.doc-management",
+    "pattern": "P",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.publish.docManagementSession",
+    "path": "/doc-management/session/:sessionId",
+    "packRouteId": null,
+    "pattern": "C",
+    "ribbonMode": "publish",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.utilities.search",
+    "path": "/search",
+    "packRouteId": "global.search",
+    "pattern": "P",
+    "ribbonMode": "search",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.utilities.chat",
+    "path": "/chat",
+    "packRouteId": "global.copilot",
+    "pattern": "P",
+    "ribbonMode": "copilot",
+    "suppressGlobalCopilot": true
+  },
+  {
+    "srId": "sr.workspace.llmSettings",
+    "path": "/settings/llm",
+    "packRouteId": "setup.ai",
+    "pattern": "P",
+    "ribbonMode": "ai-setup",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.workspace.fleetSettings",
+    "path": "/settings/fleet",
+    "packRouteId": "setup.fleet",
+    "pattern": "P",
+    "ribbonMode": "fleet",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.workspace.uxInsights",
+    "path": "/settings/ux-insights",
+    "packRouteId": "diagnostics.ux",
+    "pattern": "P",
+    "ribbonMode": "diagnostics",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.workspace.agentRuntimeInspect",
+    "path": "/settings/agent-runtime",
+    "packRouteId": "diagnostics.agent-runtime",
+    "pattern": "S",
+    "ribbonMode": "diagnostics",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.governance.connectors",
+    "path": "/governance/connectors",
+    "packRouteId": "governance.connectors",
+    "pattern": "S",
+    "ribbonMode": "help",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.governance.audit",
+    "path": "/governance/audit",
+    "packRouteId": "governance.audit",
+    "pattern": "S",
+    "ribbonMode": "help",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.automation.toolset",
+    "path": "/toolset",
+    "packRouteId": null,
+    "pattern": "L",
+    "ribbonMode": "help",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.automation.run",
+    "path": "/toolset/:name",
+    "packRouteId": null,
+    "pattern": "L",
+    "ribbonMode": "help",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.demo.featureShowcase",
+    "path": "/feature-showcase",
+    "packRouteId": null,
+    "pattern": "L",
+    "ribbonMode": "help",
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.labs.virtualCamera",
+    "path": "/labs/virtual-camera",
+    "packRouteId": null,
+    "pattern": "L",
+    "ribbonMode": null,
+    "suppressGlobalCopilot": false
+  },
+  {
+    "srId": "sr.fallback",
+    "path": "*",
+    "packRouteId": null,
+    "pattern": "S",
+    "ribbonMode": "home",
+    "suppressGlobalCopilot": false
+  }
+]

@@ -34,6 +34,9 @@ def parse_sdlc_copilot_request_body(body: dict[str, Any]) -> dict[str, Any]:
     studio_task_id = str(stid_raw).strip() if stid_raw is not None else None
     studio_task_id = studio_task_id if studio_task_id else "search_knowledge"
     tool_mode = str(body.get("tool_mode") or "read_only").strip()
+    dialog_mode = str(body.get("dialog_mode") or "").strip().lower()
+    if dialog_mode in {"classify", "ask"}:
+        tool_mode = "read_only"
     route = str(body.get("route") or "")
     project_raw = body.get("project_slug") or body.get("project")
     if project_raw is None:
@@ -94,6 +97,7 @@ def parse_sdlc_copilot_request_body(body: dict[str, Any]) -> dict[str, Any]:
         "refine": refine,
         "studio_task_id": studio_task_id,
         "tool_mode": tool_mode,
+        "dialog_mode": dialog_mode,
         "route": route,
         "project_slug": project_slug,
         "entity_id": entity_id,

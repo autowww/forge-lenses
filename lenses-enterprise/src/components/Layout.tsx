@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { Splash } from './Splash'
 import { Suspense, useEffect, useRef, useState, lazy } from 'react'
@@ -6,6 +6,7 @@ import { BreadcrumbBar } from './BreadcrumbBar'
 import { StudioHistoryControls } from './StudioHistoryControls'
 import { HeaderUtilities } from './HeaderUtilities'
 import { TopNavigation } from './TopNavigation'
+import { StudioRibbon } from './StudioRibbon'
 import { SectionSidebar } from './SectionSidebar'
 import { StudioShellChrome } from './shell/StudioShellChrome'
 import { ReleaseNotesProvider } from '../context/ReleaseNotesContext'
@@ -19,8 +20,12 @@ import { useNavigationMode } from '../nav/useNavigationMode'
 import { getStudioDocumentTitle } from '../nav/studioRouteRegistry'
 import { STUDIO_EXPORT_ROOT_ID } from '../lib/studioPageExport'
 import { virtualCameraElectronMode } from '../lib/studioElectronMode'
+import { lensesRibbonNavEnabled, squareUiEnabled } from '../util/experimentalFlags'
+import { StudioShellV2 } from '../shell/StudioShellV2'
+import { StudioShellV3 } from '../shell/StudioShellV3'
 import { VirtualCameraSplash } from './VirtualCameraSplash'
 import { WindowChrome } from './WindowChrome'
+import { SurfaceRouteGuard } from './SurfaceRouteGuard'
 
 const LensesCopilotRail = lazy(() =>
   import('./LensesCopilotRail').then((m) => ({ default: m.LensesCopilotRail })),
@@ -127,39 +132,68 @@ export function Layout() {
     return () => document.removeEventListener('click', onClickCapture, true)
   }, [navigate])
 
-  /** Start of the current workspace fetch; used so the splash stays up at least 2s (Electron + browser). */
+  /** Start of the current workspace fetch; used so the splash stays up briefly after load. */
   const splashCycleStartRef = useRef(Date.now())
+  const [elapsedSec, setElapsedSec] = useState(0)
+  const [scanTimeoutSec, setScanTimeoutSec] = useState(180)
+
+  useEffect(() => {
+    if (!showSplash || minimalStudio) return
+    const tick = window.setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - splashCycleStartRef.current) / 1000))
+    }, 1000)
+    return () => window.clearInterval(tick)
+  }, [showSplash, minimalStudio])
+
+  useEffect(() => {
+    if (minimalStudio) return
+    let cancelled = false
+    void fetch('/api/ready')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { workspace_scan_timeout_sec?: number } | null) => {
+        if (cancelled || !body?.workspace_scan_timeout_sec) return
+        const sec = Math.round(Number(body.workspace_scan_timeout_sec))
+        if (sec > 0) setScanTimeoutSec(sec)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [minimalStudio])
 
   useEffect(() => {
     if (loading && state == null && !minimalStudio) {
       setShowSplash(true)
       splashCycleStartRef.current = Date.now()
+      setElapsedSec(0)
     }
   }, [loading, state, minimalStudio])
 
   useEffect(() => {
     if (!loading && !error) {
-      setStep('parse')
+      setStep('receive')
+      const parseT = window.setTimeout(() => setStep('parse'), 250)
       const elapsed = Date.now() - splashCycleStartRef.current
-      const minVisible = minimalStudio ? 0 : 2000
+      const minVisible = minimalStudio ? 0 : electronShell ? 400 : 1200
       const remaining = Math.max(0, minVisible - elapsed)
-      const t = window.setTimeout(() => setShowSplash(false), remaining)
-      return () => window.clearTimeout(t)
+      const hideT = window.setTimeout(() => setShowSplash(false), remaining)
+      return () => {
+        window.clearTimeout(parseT)
+        window.clearTimeout(hideT)
+      }
     }
     if (error) {
       setShowSplash(true)
       return
     }
-    setStep('init')
-    const id = window.requestAnimationFrame(() => setStep('connect'))
-    const t1 = window.setTimeout(() => setStep('scan'), 120)
-    const t2 = window.setTimeout(() => setStep('receive'), 400)
-    return () => {
-      cancelAnimationFrame(id)
-      window.clearTimeout(t1)
-      window.clearTimeout(t2)
+    if (elapsedSec < 1) {
+      setStep('init')
+    } else if (elapsedSec < 3) {
+      setStep('connect')
+    } else {
+      setStep('scan')
     }
-  }, [loading, error])
+  }, [loading, error, elapsedSec, electronShell, minimalStudio])
 
   return (
     <div
@@ -170,11 +204,14 @@ export function Layout() {
       ) : (
         <Splash
           step={step}
+          elapsedSec={elapsedSec}
+          scanTimeoutSec={scanTimeoutSec}
           error={error}
           errorDescription={errorDescription}
           errorDetail={errorDetail}
           onRetry={() => void refresh()}
           hidden={!showSplash && !error}
+          compact={electronShell}
         />
       )}
       {!showSplash && !error && (
@@ -183,6 +220,14 @@ export function Layout() {
           <StudioThreadAnchorProvider>
           <div className="le-studio-chrome" inert={mainContentInert || undefined}>
             <StudioDocumentTitle />
+            {lensesRibbonNavEnabled() && !minimalStudio ? (
+              squareUiEnabled() ? (
+                <StudioShellV3 electronShell={electronShell} />
+              ) : (
+                <StudioShellV2 electronShell={electronShell} />
+              )
+            ) : (
+            <>
             <header className={`le-header${electronShell ? ' le-header--electron' : ''}${minimalStudio ? ' le-header--minimal-studio' : ''}`}>
               <div
                 className={`le-header__row le-header__row--brand${electronShell ? ' le-header__row--brand--electron' : ''}`}
@@ -191,10 +236,10 @@ export function Layout() {
                   className={({ isActive }) =>
                     `le-nav__brand le-nav__brand--lockup${isActive ? ' le-nav__brand--home' : ''}`
                   }
-                  to={minimalStudio ? '/labs/virtual-camera' : '/'}
+                  to={minimalStudio ? '/labs/virtual-camera' : '/requirements'}
                   end={!minimalStudio}
-                  title={minimalStudio ? 'Virtual Camera Studio' : 'Home'}
-                  aria-label={minimalStudio ? 'Virtual Camera Studio' : 'Home'}
+                  title={minimalStudio ? 'Virtual Camera Studio' : 'Requirements'}
+                  aria-label={minimalStudio ? 'Virtual Camera Studio' : 'Requirements'}
                 >
                   <span className="le-brand-icon" aria-hidden="true">
                     {minimalStudio ? 'VC' : 'F'}
@@ -229,6 +274,7 @@ export function Layout() {
                 </div>
               </nav>
               )}
+              {!minimalStudio ? <StudioRibbon /> : null}
             </header>
             <div className="le-shell">
               {minimalStudio ? null : <SectionSidebar />}
@@ -236,7 +282,7 @@ export function Layout() {
                 <div className="le-shell__main-column" id={STUDIO_EXPORT_ROOT_ID}>
                   <StudioShellChrome>
                     <StudioRouteListener />
-                    <Outlet />
+                    <SurfaceRouteGuard />
                   </StudioShellChrome>
                 </div>
                 {minimalStudio ? null : (
@@ -247,6 +293,8 @@ export function Layout() {
               </div>
             </div>
             {minimalStudio ? null : <TraceabilityDrawer />}
+            </>
+            )}
           </div>
           </StudioThreadAnchorProvider>
           </TraceabilityDrawerProvider>
