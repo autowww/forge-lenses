@@ -24,3 +24,5 @@ A02	lenses/requirements/phase.py	^def resolve_next_action
 A02	tests/test_requirements_next_action.py	^def test_rule_precedence
 A03	lenses/requirements/revisions.py	^def revisions_for
 A03	tests/test_requirements_revisions.py	^def test_framing_prevents_concatenation_collisions
+A04	lenses/requirements/read_model.py	^def build_requirements_list
+A04	tests/test_requirements_list.py	^def test_every_fixture_requirement_matches_expected
