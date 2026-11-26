@@ -116,7 +116,7 @@ describe('clearRedirectTarget', () => {
       const label = `${row.pathname}${row.search}${row.hash ?? ''}`
       expect(target, label).not.toBeNull()
       const parts = splitTarget(target as string)
-      expect(clearRedirectTarget(parts.pathname, parts.search, parts.hash), target).toBeNull()
+      expect(clearRedirectTarget(parts.pathname, parts.search, parts.hash), `${label} -> ${target}`).toBeNull()
     }
   })
 

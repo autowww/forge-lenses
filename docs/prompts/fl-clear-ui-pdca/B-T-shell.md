@@ -26,7 +26,7 @@ The pages inside the shell are still the pages of the old application in this ph
 
 Shell (`shell.spec.ts`; run on `desktop-light`, `desktop-dark`, `tablet-light`, `mobile-light`, `mobile-dark`). A scenario that depends on the viewport reads `page.viewportSize()` and asserts the behaviour for that width in the same test; it never skips.
 
-- **B-S01** — Given the flag is on, when `/requirements` is opened, then the clear shell is visible, its `data-lc-theme` equals the project's theme, `main#lc-main` has text, and none of the old shells is present (`.le-studio-chrome` count is 0).
+- **B-S01** — Given the flag is on, when `/requirements` is opened, then the clear shell is visible, its `data-lc-theme` equals the project's theme, `main#lc-main` has text, there is exactly one `main` element, and the old header is absent (`header.le-header` count is 0).
 - **B-S02** — Each of the four destinations is one click from `/requirements`: clicking it in the visible navigation (sidebar above 700 px, bottom navigation at 700 px and below) lands on its URL and it is the only link with `aria-current="page"` in that navigation.
 - **B-S03** — Settings is one click away: the sidebar link above 700 px, the top-bar link at 700 px and below; the URL is `/studio/settings/models` and that link has `aria-current="page"`.
 - **B-S04** — Exactly one primary navigation is visible at any width: above 700 px the sidebar is visible and the bottom navigation is not; at 700 px and below the reverse. At 768 px the sidebar is visible.
@@ -34,7 +34,7 @@ Shell (`shell.spec.ts`; run on `desktop-light`, `desktop-dark`, `tablet-light`, 
 - **B-S06** — The skip link is the first stop: from a fresh load, one `Tab` focuses `Skip to content`; `Enter` moves focus to `main#lc-main`.
 - **B-S07** — The theme toggle works and persists: its `aria-pressed` matches the starting theme; after a click the root's `data-lc-theme` flips and `localStorage.lenses_clear_theme` holds the new value; after `page.reload()` the root still has the new theme and the toggle's `aria-pressed` agrees. (The helpers seed the stored theme only when none is stored, so a reload keeps the toggled value.)
 - **B-S08** — Dark is really dark: with the root at `data-lc-theme="dark"`, the computed `background-color` of `.lc-root` is `rgb(7, 11, 18)`; with light it is not that colour.
-- **B-S09** — (negative) With the flag off (`clearFlag: 'off'`), `/requirements` shows no clear shell (`[data-testid="clear-shell"]` count 0, `.le-studio-chrome` present) and `/ship?panel=pipeline` keeps its URL (path `/studio/ship`, query `panel=pipeline`).
+- **B-S09** — (negative) With the flag off (`clearFlag: 'off'`), `/requirements` shows no clear shell (`[data-testid="clear-shell"]` count 0, `main#lc-main` count 0, `.le-studio-chrome` visible with text) and `/ship?panel=pipeline` keeps its URL (path `/studio/ship`, query `panel=pipeline`).
 - **B-S10** — Old ship links land on the path form: `/ship?panel=pipeline` ends at `/studio/ship/pipeline` with no `panel` in the query; `/ship` ends at `/studio/ship/environments`; `/ship/nonsense` ends at `/studio/ship/environments`.
 - **B-S11** — Other parameters survive a redirect: `/ship?panel=flows&project=alpha` ends at `/studio/ship/flows?project=alpha`.
 - **B-S12** — Ship panels switch in path form: at `/ship/environments`, clicking the `Pipeline` button in the `Ship panels` navigation gives `/studio/ship/pipeline`; `Flows` gives `/studio/ship/flows`; Ship stays the current destination throughout.

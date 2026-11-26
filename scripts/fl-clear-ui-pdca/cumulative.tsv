@@ -58,3 +58,5 @@ B06	lenses-enterprise/src/App.tsx	path="ship/:panel"
 B06	lenses-enterprise/src/App.tsx	path="requirements/:id/:section"
 B06	lenses-enterprise/src/features/clear/settings/SetupPage.tsx	target="_top"
 B06	lenses-enterprise/src/pages/ShipPage.path.test.tsx	without a path parameter the query form still works
+B07	lenses-enterprise/src/features/clear/shell/legacyRouteOutcomes.ts	^export const LEGACY_ROUTES
+B07	lenses-enterprise/src/features/clear/shell/legacyRouteOutcomes.test.ts	covers exactly the 64 routes of the contract
