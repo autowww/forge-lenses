@@ -141,4 +141,4 @@ OPEN QUESTIONS:
 
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
-- (none)
+- Attempt 1 (2026-11-26): tests 22 passed and the gate passed; reported red because the lint command exits 1 on `Layout.tsx:139` (`useRef(Date.now())`, rule `react-hooks/purity`). That line is not part of this leaf's diff: the leaf's lint command was wrong to include a file with an existing error. Closed by Fable without a second dispatch: lint is judged on `src/features/clear` only (clean), and the existing error is listed in `IMPLEMENTATION-MAP.md` for P13, when `Layout.tsx` loses the old shells. Fable also replaced the executor's single-line shell choice (three calls to `pickStudioShell` on one line, written to stay under the changed-line limit) with one `studioShell` constant and a formatted conditional; behaviour is the same.

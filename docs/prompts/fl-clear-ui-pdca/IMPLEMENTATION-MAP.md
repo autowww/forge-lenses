@@ -59,6 +59,7 @@ Everything new under `lenses-enterprise/src/features/clear/`. Edited existing fi
 | No host for the traceability drawer or the copilot rail. | A legacy page that opens either gets nothing inside the clear shell. | The pages that open them are replaced in P6 and P8; P11 checks none is left |
 | Fourteen legacy routes are declared `fold` and still serve the old page at the old path (`legacyRouteOutcomes.ts`). | The old screens stay reachable by URL inside the clear shell. | P6, P8 and P9 turn each into a redirect; a P11 check requires none pending |
 | `/plan?id=…` lands on the record's default section, not on `/plan`. | One more click to reach the plan. | P6, when the sections exist |
+| `components/Layout.tsx:139` fails eslint (`useRef(Date.now())`, `react-hooks/purity`); the error predates this program. | `npx eslint src/components/Layout.tsx` exits 1, so leaf lint commands leave that file out. | P13, when `Layout.tsx` loses the old shells |
 
 | Area | Leaves | New files | Supersedes (deleted in P13) |
 |---|---|---|---|
