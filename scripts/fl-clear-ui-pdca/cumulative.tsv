@@ -79,3 +79,7 @@ C03	lenses-enterprise/src/features/clear/requirements/FlowCell.tsx	^export funct
 C03	lenses-enterprise/src/features/clear/requirements/Swimlane.tsx	^export function Swimlane
 C03	lenses-enterprise/src/features/clear/requirements/Swimlane.test.tsx	no grouping drops or repeats a requirement
 C03	lenses-enterprise/src/features/clear/requirements/Swimlane.test.tsx	changing the grouping expands every lane again
+C04	lenses-enterprise/src/features/clear/requirements/filters.ts	^export function visibleRequirements
+C04	lenses-enterprise/src/features/clear/requirements/filters.test.ts	every requirement is in exactly one of needs_you, in_progress and shipped
+C04	lenses-enterprise/src/features/clear/requirements/RequirementTable.tsx	^export function RequirementTable
+C04	lenses-enterprise/src/features/clear/requirements/RequirementTable.test.tsx	a click on a cell does nothing, and nothing is draggable
