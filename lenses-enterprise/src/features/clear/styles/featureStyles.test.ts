@@ -55,7 +55,22 @@ function selectorsOf(css: string): string[] {
   return selectors
 }
 
-describe('the selector reader used by these checks', () => {
+// Custom properties a stylesheet declares. The name must start a declaration: the `--waiting`
+// inside a class such as `.lc-item--waiting::before` is part of a selector, not a property.
+function declaredProperties(css: string): string[] {
+  return [...css.matchAll(/(?<![\w-])(--[A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1])
+}
+
+describe('the readers used by these checks', () => {
+  it('reads declared custom properties and not modifier classes followed by a pseudo-element', () => {
+    const css = `
+      .lc-item--waiting::before { background: var(--lc-accent); }
+      .lc-item--done:hover { --lc-local: 1px; color: red;--lc-tight:2px }
+    `
+    expect(declaredProperties(css)).toEqual(['--lc-local', '--lc-tight'])
+  })
+
+
   it('reads plain, grouped, nested and functional selectors and skips keyframe steps', () => {
     const css = `
       /* .ignored { } */
@@ -86,7 +101,7 @@ describe.each(sheetNames)('%s', (name) => {
   it('uses only lc custom properties and lc keyframes', () => {
     const css = withoutComments(readSheet(name))
     const properties = [
-      ...[...css.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]),
+      ...declaredProperties(css),
       ...[...css.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)].map((match) => match[1]),
     ]
     const keyframes = [...css.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)/g)].map((match) => match[1])
@@ -114,8 +129,6 @@ describe('feature stylesheets', () => {
   })
 
   it.each(featureSheets)('%s declares no tokens of its own', (name) => {
-    const css = withoutComments(readSheet(name))
-    const declared = [...css.matchAll(/(--lc-[A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1])
-    expect(declared).toEqual([])
+    expect(declaredProperties(withoutComments(readSheet(name)))).toEqual([])
   })
 })

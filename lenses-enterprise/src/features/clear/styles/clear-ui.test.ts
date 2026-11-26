@@ -143,7 +143,9 @@ describe('clear-ui.css', () => {
   it('every custom property is in the lc namespace', () => {
     const css = loadCss()
     expect(css).not.toContain('--le-')
-    const declared = [...css.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)]
+    // A name counts as declared only where it starts a declaration, so the `--quiet` in a
+    // selector such as `.lc-button--quiet:hover` is not mistaken for a property.
+    const declared = [...css.matchAll(/(?<![\w-])(--[A-Za-z0-9_-]+)\s*:/g)]
     const referenced = [...css.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)]
     expect(declared.length).toBeGreaterThan(0)
     expect(referenced.length).toBeGreaterThan(0)
