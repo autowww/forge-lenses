@@ -239,6 +239,29 @@ export function ProjectDocsHealthSessionPage() {
     }
   }
 
+  // Declared before the early returns below: a hook after them is skipped once the session
+  // fails to load, and React then unmounts the whole application.
+  const breadcrumbNav = useMemo(
+    () => (
+      <nav className="le-dh-breadcrumb" aria-label="Breadcrumb">
+        <Link className="le-dh-breadcrumb__link" to={`/projects/${enc}`}>
+          {STUDIO_VOCAB.project}
+        </Link>
+        <span className="le-dh-breadcrumb__sep" aria-hidden>
+          /
+        </span>
+        <Link className="le-dh-breadcrumb__link" to={`/projects/${enc}/docs-health`}>
+          {STUDIO_VOCAB.docsHealth}
+        </Link>
+        <span className="le-dh-breadcrumb__sep" aria-hidden>
+          /
+        </span>
+        <span className="le-dh-breadcrumb__current">Remediation run</span>
+      </nav>
+    ),
+    [enc],
+  )
+
   if (!decoded || !sid) {
     return (
       <StatePanel
@@ -263,27 +286,6 @@ export function ProjectDocsHealthSessionPage() {
       />
     )
   }
-
-  const breadcrumbNav = useMemo(
-    () => (
-      <nav className="le-dh-breadcrumb" aria-label="Breadcrumb">
-        <Link className="le-dh-breadcrumb__link" to={`/projects/${enc}`}>
-          {STUDIO_VOCAB.project}
-        </Link>
-        <span className="le-dh-breadcrumb__sep" aria-hidden>
-          /
-        </span>
-        <Link className="le-dh-breadcrumb__link" to={`/projects/${enc}/docs-health`}>
-          {STUDIO_VOCAB.docsHealth}
-        </Link>
-        <span className="le-dh-breadcrumb__sep" aria-hidden>
-          /
-        </span>
-        <span className="le-dh-breadcrumb__current">Remediation run</span>
-      </nav>
-    ),
-    [enc],
-  )
 
   return (
     <>
