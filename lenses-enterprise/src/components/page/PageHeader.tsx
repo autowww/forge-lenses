@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react'
+import { useContext, useId, type ReactNode } from 'react'
+import { NestedPageContext } from './nestedPageContext'
 import { PageHeaderActionsMenu, type PageHeaderSecondaryItem } from './PageHeaderActionsMenu'
+
+const DEFAULT_TITLE_ID = 'le-page-title'
 
 export type PageHeaderStatusChip = { label: string; tone?: 'ok' | 'warn' | 'muted' }
 
@@ -41,9 +44,15 @@ export function PageHeader({
   statusChips,
   preface,
   actions,
-  titleId = 'le-page-title',
+  titleId = DEFAULT_TITLE_ID,
   className = '',
 }: PageHeaderProps) {
+  // An embedded page's header is a section heading with its own id; the host page keeps the h1.
+  const nested = useContext(NestedPageContext)
+  const nestedId = useId()
+  const headingId = nested && titleId === DEFAULT_TITLE_ID ? nestedId : titleId
+  const Heading = nested ? 'h2' : 'h1'
+
   const chips = statusChips?.length ? (
     <ul className="le-page-header__chips" aria-label="Status">
       {statusChips.map((c, i) => (
@@ -72,14 +81,14 @@ export function PageHeader({
     <header
       className={`le-page-header le-page-header--shared${className ? ` ${className}` : ''}`}
       role="region"
-      aria-labelledby={titleId}
+      aria-labelledby={headingId}
     >
       {preface ? <div className="le-page-header__preface">{preface}</div> : null}
       <div className="le-page-header__title-row">
         <div className="le-page-header__lead">
-          <h1 className="le-h1 le-page-header__title" id={titleId}>
+          <Heading className="le-h1 le-page-header__title" id={headingId}>
             {title}
-          </h1>
+          </Heading>
           {freshness ? <p className="le-page-header__freshness forge-support">{freshness}</p> : null}
         </div>
         {toolbar}

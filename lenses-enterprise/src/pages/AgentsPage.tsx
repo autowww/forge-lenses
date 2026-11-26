@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiGetJson, qs } from '../api/http'
 import { AgentRuntimeInspectPage } from './AgentRuntimeInspectPage'
-import { PageHeader, StatePanel } from '../components/page'
+import { NestedPageContext, PageHeader, StatePanel } from '../components/page'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { nextElementReply, readLinkedRuns, requirementIdFromRecord } from '../nav/destUxRoutes'
 
@@ -169,7 +169,9 @@ export function AgentsPage() {
           </table>
         </div>
       ) : null}
-      <AgentRuntimeInspectPage />
+      <NestedPageContext value={true}>
+        <AgentRuntimeInspectPage />
+      </NestedPageContext>
     </>
   )
 }

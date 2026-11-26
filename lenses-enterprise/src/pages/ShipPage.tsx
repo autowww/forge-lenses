@@ -1,5 +1,5 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { PageHeader } from '../components/page'
+import { NestedPageContext, PageHeader } from '../components/page'
 import { DeliveryPipelinePage } from './DeliveryPipelinePage'
 import { EnvironmentsPage } from './EnvironmentsPage'
 import { FlowScriptPage } from './FlowScriptPage'
@@ -52,9 +52,11 @@ export function ShipPage() {
           </button>
         ))}
       </nav>
-      {panel === 'environments' ? <EnvironmentsPage /> : null}
-      {panel === 'pipeline' ? <DeliveryPipelinePage /> : null}
-      {panel === 'flows' ? <FlowScriptPage /> : null}
+      <NestedPageContext value={true}>
+        {panel === 'environments' ? <EnvironmentsPage /> : null}
+        {panel === 'pipeline' ? <DeliveryPipelinePage /> : null}
+        {panel === 'flows' ? <FlowScriptPage /> : null}
+      </NestedPageContext>
     </>
   )
 }
