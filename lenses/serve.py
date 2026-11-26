@@ -1833,6 +1833,20 @@ class LensesHandler(BaseHTTPRequestHandler):
             ):
                 return
 
+        if path == "/api/requirements" or path.startswith("/api/requirements/"):
+            from lenses.deploy_orchestrator.feature_flag import experimental_deploy_orchestration_enabled
+            from lenses.requirements.http import handle_requirements_get
+
+            if handle_requirements_get(
+                workspace_root=self.workspace_root,
+                path=path,
+                query=parsed.query or "",
+                send_json=self._send_json,
+                read_only=not client_may_run_shell_actions(self.client_address[0]),
+                deploy_enabled=experimental_deploy_orchestration_enabled(),
+            ):
+                return
+
         if path == "/api/wikijs/health":
             from lenses.wikijs.sidecar import sidecar_health
 

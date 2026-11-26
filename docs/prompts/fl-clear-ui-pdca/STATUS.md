@@ -25,7 +25,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | A02 | green | 1 | 39a1172 | Next-action resolver. 21 tests passed (30 with A01); gate ok; diff read by Fable, no deviation. |
 | A03 | green | 1 | 9a0f103 | Requirement and plan revisions. 14 tests passed; gate ok; diff read by Fable, no deviation. |
 | A04 | green | 1 | 504d3ab | List read model. 17 tests passed; gate ok; diff read by Fable. For the G4 Security review: `run.request_path` is an absolute path and per-repository `errors` carry the exception message. |
-| A05 | ready | 0 | | record read model |
+| A05 | green | 1 | 58d7543 | Record read model. 12 tests passed; gate ok; diff read by Fable, no deviation. |
 | A06 | ready | 0 | | GET handlers and serve.py hook |
 | A-T1 | ready | 0 | | specs (Grok) |
 | A-T2 | ready | 0 | | run and findings (Grok) |
