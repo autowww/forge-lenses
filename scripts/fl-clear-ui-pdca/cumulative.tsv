@@ -60,3 +60,9 @@ B06	lenses-enterprise/src/features/clear/settings/SetupPage.tsx	target="_top"
 B06	lenses-enterprise/src/pages/ShipPage.path.test.tsx	without a path parameter the query form still works
 B07	lenses-enterprise/src/features/clear/shell/legacyRouteOutcomes.ts	^export const LEGACY_ROUTES
 B07	lenses-enterprise/src/features/clear/shell/legacyRouteOutcomes.test.ts	covers exactly the 64 routes of the contract
+C01	lenses-enterprise/src/features/clear/api/requirements.ts	^export async function fetchRequirements
+C01	lenses-enterprise/src/features/clear/api/requirements.ts	^export function requirementPath
+C01	lenses-enterprise/src/features/clear/requirements/useRequirements.ts	^export function useRequirements
+C01	lenses-enterprise/src/features/clear/requirements/useRequirements.test.tsx	a failed refresh keeps the data and marks it stale
+C01	lenses-enterprise/src/features/clear/requirements/useRequirements.test.tsx	loads under StrictMode
+C01	lenses-enterprise/src/features/clear/requirements/testing/sampleList.ts	^export function sampleList

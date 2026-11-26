@@ -54,8 +54,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| C01 | ready | 0 | | API adapter and useRequirements |
-| C02 | planned | 0 | | RequirementCard, PhaseHeader, five-column flow |
+| C01 | green | 1 | 69ea176 | API adapter and useRequirements. Fable fix at verification: the hook stayed on "loading" under StrictMode (the in-flight marker survived the first effect's teardown); the marker is now the request's controller, cleared on unmount, with a test. |
+| C02 | ready | 0 | | RequirementCard, PhaseHeader, five-column flow |
 | C03 | planned | 0 | | swimlanes with collapse |
 | C04 | planned | 0 | | List view and filter model |
 | C05 | planned | 0 | | quick-inspect and phase-queue dialogs |
