@@ -23,6 +23,9 @@ import { virtualCameraElectronMode } from '../lib/studioElectronMode'
 import { lensesRibbonNavEnabled, squareUiEnabled } from '../util/experimentalFlags'
 import { StudioShellV2 } from '../shell/StudioShellV2'
 import { StudioShellV3 } from '../shell/StudioShellV3'
+import { ClearShell } from '../features/clear/shell/ClearShell'
+import { pickStudioShell } from '../features/clear/shell/pickStudioShell'
+import { lensesClearUiEnabled } from '../util/lensesStudioFlags'
 import { VirtualCameraSplash } from './VirtualCameraSplash'
 import { WindowChrome } from './WindowChrome'
 import { SurfaceRouteGuard } from './SurfaceRouteGuard'
@@ -195,6 +198,13 @@ export function Layout() {
     }
   }, [loading, error, elapsedSec, electronShell, minimalStudio])
 
+  const studioShell = pickStudioShell({
+    clear: lensesClearUiEnabled(),
+    ribbon: lensesRibbonNavEnabled(),
+    square: squareUiEnabled(),
+    minimal: minimalStudio,
+  })
+
   return (
     <div
       className={`le-root${!showSplash && !error ? ' le-ready' : ''}${electronShell ? ' le-root--electron' : ''}${minimalStudio ? ' le-root--minimal-studio' : ''}`}
@@ -220,12 +230,12 @@ export function Layout() {
           <StudioThreadAnchorProvider>
           <div className="le-studio-chrome" inert={mainContentInert || undefined}>
             <StudioDocumentTitle />
-            {lensesRibbonNavEnabled() && !minimalStudio ? (
-              squareUiEnabled() ? (
-                <StudioShellV3 electronShell={electronShell} />
-              ) : (
-                <StudioShellV2 electronShell={electronShell} />
-              )
+            {studioShell === 'clear' ? (
+              <ClearShell />
+            ) : studioShell === 'v3' ? (
+              <StudioShellV3 electronShell={electronShell} />
+            ) : studioShell === 'v2' ? (
+              <StudioShellV2 electronShell={electronShell} />
             ) : (
             <>
             <header className={`le-header${electronShell ? ' le-header--electron' : ''}${minimalStudio ? ' le-header--minimal-studio' : ''}`}>

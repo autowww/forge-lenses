@@ -285,3 +285,125 @@
     scroll-behavior: auto;
   }
 }
+
+.lc-root {
+  min-height: 100vh;
+}
+
+.lc-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--lc-sidebar-width);
+  padding: 28px 16px 18px;
+  border-right: 1px solid var(--lc-border);
+  background: var(--lc-sidebar);
+}
+
+.lc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  color: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  text-decoration: none;
+}
+
+.lc-nav {
+  display: grid;
+  gap: 5px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 43px;
+  padding: 10px 13px;
+  border-radius: 7px;
+  color: var(--lc-muted);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.lc-nav__link svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lc-nav__link:hover {
+  background: var(--lc-subtle);
+  color: var(--lc-text);
+}
+
+.lc-nav__link--current {
+  background: var(--lc-surface);
+  color: var(--lc-text);
+  box-shadow: 0 1px 3px #0b12200d;
+}
+
+.lc-nav__link--current svg {
+  color: var(--lc-accent);
+}
+
+.lc-nav__bottom {
+  display: grid;
+  gap: 3px;
+  margin-top: auto;
+}
+
+.lc-main-wrap {
+  min-width: 0;
+  margin-left: var(--lc-sidebar-width);
+}
+
+.lc-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  height: var(--lc-topbar-height);
+  padding: 0 42px;
+  border-bottom: 1px solid var(--lc-border);
+  background: var(--lc-surface);
+}
+
+.lc-topbar__context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--lc-muted);
+  font-size: 14px;
+}
+
+.lc-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.lc-main {
+  max-width: 1370px;
+  min-height: calc(100vh - var(--lc-topbar-height));
+  margin: auto;
+  padding: 44px 42px 70px;
+}
