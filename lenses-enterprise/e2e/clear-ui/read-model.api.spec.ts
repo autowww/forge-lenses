@@ -493,4 +493,30 @@ test.describe('read model', () => {
     expect(after.status).toBe(200)
     expect(stateSnapshot(after.items)).toEqual(baseline)
   })
+
+  test('A-X01 no response body contains a host path', async ({ request }) => {
+    const workspace = fixtureInfo().workspace
+    expect(workspace.length).toBeGreaterThan(0)
+
+    const list = await getExact(request, `${ORIGIN}/api/requirements`)
+    expect(list.status).toBe(200)
+    expect(list.text).not.toContain(workspace)
+
+    for (const row of ORACLE) {
+      const record = await getExact(request, `${ORIGIN}/api/requirements/${keySegment(row.key)}`)
+      expect(record.status, row.key).toBe(200)
+      expect(record.text, row.key).not.toContain(workspace)
+      if (record.body.run !== null) {
+        expect(record.body.run, row.key).toEqual(expect.any(Object))
+        const requestPath = (record.body.run as { request_path: unknown }).request_path
+        expect(typeof requestPath, row.key).toBe('string')
+        expect((requestPath as string).startsWith('/'), row.key).toBe(false)
+      }
+      if (row.key === 'alpha:M1E6') {
+        expect((record.body.run as { request_path: string }).request_path).toBe(
+          '.lenses-local/epic-runs/epic-m1e6/workcell-request.json',
+        )
+      }
+    }
+  })
 })

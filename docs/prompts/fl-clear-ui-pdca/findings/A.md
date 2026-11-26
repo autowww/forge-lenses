@@ -1,12 +1,12 @@
 # Findings — P1 — Read model
 
-Run: 2026-11-26, 1 command, passed 20, failed 0, duration 8.2s.
+Run: 2026-11-26, 1 command, passed 20, failed 0, duration 8.2s. Round 2: 2026-11-26, 1 command, passed 21, failed 0, duration 8.3s.
 
 Command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/read-model.api.spec.ts --project=api` (from `lenses-enterprise/`).
 
 | id | scenario | severity | status | class | fix commit | re-test |
 |---|---|---|---|---|---|---|
-| F-A-001 | A-X01 | minor | fixed | product | (pending) | |
+| F-A-001 | A-X01 | minor | closed | product | 3ed9903 | round 2: 21 passed |
 
 ## F-A-001
 
@@ -18,4 +18,4 @@ Command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/read
 - Evidence: response body of `curl -sS http://127.0.0.1:17561/api/requirements/alpha%3AM1E6`, 2026-11-26.
 - Suspected area: `lenses/requirements/read_model.py` `run_summary`.
 - Fix: `request_path` is now workspace-relative (`.lenses-local/epic-runs/<slug>/workcell-request.json`). Unit tests: `tests/test_requirements_list.py` `test_no_host_path_in_the_list_or_a_record` and one assertion in `test_run_summary_verdicts`.
-- Re-test: (appended in T4)
+- Re-test: 2026-11-26, `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/read-model.api.spec.ts --project=api` (from `lenses-enterprise/`), passed 21, failed 0, duration 8.3s. A-X01 passed.

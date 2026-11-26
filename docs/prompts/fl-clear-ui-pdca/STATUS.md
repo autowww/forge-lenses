@@ -27,11 +27,11 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | A04 | green | 1 | 504d3ab | List read model. 17 tests passed; gate ok; diff read by Fable. For the G4 Security review: `run.request_path` is an absolute path and per-repository `errors` carry the exception message. |
 | A05 | green | 1 | 58d7543 | Record read model. 12 tests passed; gate ok; diff read by Fable, no deviation. |
 | A06 | green | 1 | 4fc0698 | GET handlers and a 14-line `serve.py` hook. 12 tests passed; all P1 unit files together: 92 passed in 11 s; gate ok; diff read by Fable, no deviation. |
-| A-T1 | ready | 0 | | specs (Grok) |
-| A-T2 | ready | 0 | | run and findings (Grok) |
-| A-T3 | ready | 0 | | remediation (Fable) |
-| A-T4 | ready | 0 | | re-test (Grok) |
-| G1 | planned | 0 | | gate |
+| A-T1 | green | 1 | 3ed9903 | `read-model.api.spec.ts`, 20 scenarios, one test each. |
+| A-T2 | green | 1 | 3ed9903 | 20 passed, 0 failed, 8.2 s. No finding from the run. |
+| A-T3 | green | 1 | 3ed9903 | Fable raised F-A-001 from a live record (absolute host path in `run.request_path`); fixed with unit tests. |
+| A-T4 | green | 1 | (G1 commit) | `A-X01` added; 21 passed, 0 failed, 8.3 s. F-A-001 closed. |
+| G1 | green | 1 | (G1 commit) | `check-phase-gate.sh --gate G1`. Evidence and the Architecture review are in `gates/G1.md`: proceed. Full Python suite is the operator's to run. |
 
 ## P2 Shell and tokens (frontend)
 
