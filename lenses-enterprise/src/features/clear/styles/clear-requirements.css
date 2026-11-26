@@ -1,0 +1,112 @@
+.lc-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-radius);
+  background: var(--lc-surface);
+}
+
+.lc-req-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.lc-req-table th,
+.lc-req-table td {
+  padding: var(--lc-space-3) var(--lc-space-4);
+  border-bottom: 1px solid var(--lc-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lc-req-table tbody tr:last-child th,
+.lc-req-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lc-req-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lc-muted);
+  background: var(--lc-subtle);
+}
+
+.lc-req-table tbody th {
+  font-weight: normal;
+}
+
+.lc-req-table__title {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lc-req-table__title:hover {
+  text-decoration: underline;
+}
+
+.lc-req-table__meta {
+  display: block;
+  font-size: 12px;
+  color: var(--lc-muted);
+}
+
+.lc-req-table__none {
+  color: var(--lc-muted);
+}
+
+.lc-req-table .lc-card-action {
+  margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  .lc-req-table thead tr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .lc-req-table,
+  .lc-req-table tbody,
+  .lc-req-table tr,
+  .lc-req-table th,
+  .lc-req-table td {
+    display: block;
+  }
+
+  .lc-req-table tbody tr {
+    padding: var(--lc-space-3);
+    border-bottom: 1px solid var(--lc-border);
+  }
+
+  .lc-req-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .lc-req-table th,
+  .lc-req-table td {
+    padding: var(--lc-space-1) 0;
+    border-bottom: 0;
+  }
+
+  .lc-req-table td::before {
+    content: attr(data-label);
+    display: inline-block;
+    width: 96px;
+    font-size: 12px;
+    color: var(--lc-muted);
+  }
+}
