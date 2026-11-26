@@ -28,3 +28,6 @@ A04	lenses/requirements/read_model.py	^def build_requirements_list
 A04	tests/test_requirements_list.py	^def test_every_fixture_requirement_matches_expected
 A05	lenses/requirements/record.py	^def build_requirement_record
 A05	tests/test_requirements_record.py	^def test_record_agrees_with_list_for_every_requirement
+A06	lenses/requirements/http.py	^def handle_requirements_get
+A06	lenses/serve.py	from lenses.requirements.http import handle_requirements_get
+A06	tests/test_requirements_http.py	^def test_http_list_and_record_through_the_real_server

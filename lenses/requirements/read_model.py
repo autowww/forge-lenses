@@ -124,8 +124,16 @@ def run_summary(workspace_root: Path, change_slug: str) -> dict[str, Any] | None
         "verdict": "pending" if result is None else _verdict(result),
         "gate": _text(result, "failed_gate", "gate"),
         "commit": _text(result, "commit", "head_commit"),
-        "request_path": str(request_path) if request is not None else "",
+        "request_path": _workspace_relative(workspace_root, request_path) if request is not None else "",
     }
+
+
+def _workspace_relative(workspace_root: Path, path: Path) -> str:
+    """Path as the workspace sees it. An absolute host path never leaves the server."""
+    try:
+        return path.resolve().relative_to(Path(workspace_root).resolve()).as_posix()
+    except ValueError:
+        return path.name
 
 
 def _display_title(title: str, epic_id: str) -> str:

@@ -117,4 +117,4 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- Round 1 (2026-11-26): T2 passed 20 of 20. Fable raised F-A-001 from a live record (absolute host path in `run.request_path`); classified product, minor; fixed in `lenses/requirements/read_model.py` with unit tests. Re-run for T4: `e2e/clear-ui/read-model.api.spec.ts`, after adding `A-X01 no response body contains a host path` (the list and all eleven records must not contain `fixtureInfo().workspace`, and every non-null `run.request_path` must not start with `/`). The fixture service was restarted after the fix.

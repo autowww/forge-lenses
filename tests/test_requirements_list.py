@@ -220,6 +220,15 @@ def test_split_key() -> None:
             split_key(bad)
 
 
+def test_no_host_path_in_the_list_or_a_record(ws: Path) -> None:
+    from lenses.requirements.record import build_requirement_record
+
+    payloads = [build_requirements_list(ws)]
+    payloads += [build_requirement_record(ws, key) for key in EXPECTED]
+    for payload in payloads:
+        assert str(ws) not in json.dumps(payload)
+
+
 def _write_run(ws: Path, slug: str, result: dict | None, request: dict | None = None) -> None:
     run_dir = ws / ".lenses-local" / "epic-runs" / slug
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -237,6 +246,8 @@ def test_run_summary_verdicts(ws: Path) -> None:
     passed = run_summary(ws, "epic-m1e7")
     assert passed is not None and passed["verdict"] == "pass" and len(passed["commit"]) == 40
     assert run_summary(ws, "no-such-change") is None
+
+    assert failed["request_path"] == ".lenses-local/epic-runs/epic-m1e6/workcell-request.json"
 
     _write_run(ws, "status-passed", {"status": "passed"})
     assert run_summary(ws, "status-passed")["verdict"] == "pass"
