@@ -1,0 +1,148 @@
+{
+  "schema": "lenses.ux-screen-map/2",
+  "primary_navigation": [
+    "requirements",
+    "agents",
+    "repos",
+    "ship"
+  ],
+  "default_route": "/requirements",
+  "route_transport": "hash in prototype; use existing production router",
+  "slots": [
+    {
+      "contract_slot": "requirements.inbox",
+      "route": "/requirements",
+      "label": "Requirements"
+    },
+    {
+      "contract_slot": "requirement.spec",
+      "route": "/requirements/:id/overview",
+      "label": "Define"
+    },
+    {
+      "contract_slot": "requirement.breakdown",
+      "route": "/requirements/:id/plan",
+      "label": "Plan"
+    },
+    {
+      "contract_slot": "requirement.agent",
+      "route": "/requirements/:id/agent",
+      "label": "Build"
+    },
+    {
+      "contract_slot": "requirement.evidence",
+      "route": "/requirements/:id/evidence",
+      "label": "Review"
+    },
+    {
+      "contract_slot": "requirement.ship",
+      "route": "/requirements/:id/release",
+      "label": "Release"
+    },
+    {
+      "contract_slot": "agents.list",
+      "route": "/agents",
+      "label": "Agents"
+    },
+    {
+      "contract_slot": "repos.list",
+      "route": "/repos",
+      "label": "Repos"
+    },
+    {
+      "contract_slot": "repos.detail",
+      "route": "/repos/:name",
+      "label": "Repository"
+    },
+    {
+      "contract_slot": "ship.environments",
+      "route": "/ship/environments",
+      "label": "Environments"
+    },
+    {
+      "contract_slot": "ship.pipeline",
+      "route": "/ship/pipeline",
+      "label": "Pipeline"
+    },
+    {
+      "contract_slot": "ship.flows",
+      "route": "/ship/flows",
+      "label": "Flows"
+    },
+    {
+      "contract_slot": "settings",
+      "route": "/settings/models",
+      "label": "Settings"
+    }
+  ],
+  "settings_routes": {
+    "models": "/settings/models",
+    "fleet": "/settings/fleet",
+    "features": "/settings/features",
+    "setup": "/settings/setup"
+  },
+  "record_sections": [
+    "overview",
+    "plan",
+    "agent",
+    "evidence",
+    "release"
+  ],
+  "overlays": [
+    "search",
+    "new requirement",
+    "edit requirement",
+    "edit plan",
+    "approval",
+    "assign agent",
+    "run inspection",
+    "evidence record",
+    "Element handoff",
+    "link run",
+    "working tree review",
+    "release preparation",
+    "release confirmation",
+    "rollout",
+    "flow details",
+    "guide",
+    "requirement quick inspection",
+    "phase queue"
+  ],
+  "theme_modes": [
+    "light",
+    "dark"
+  ],
+  "viewport_breakpoints_px": [
+    700,
+    900,
+    1200
+  ],
+  "core_screen_types": 7,
+  "boundaries": [
+    "Lenses shows and approves.",
+    "The workcell container executes the pack.",
+    "Element remains the room for the replies approved, audit, test, fix, and deploy."
+  ],
+  "default_views": {
+    "requirements": "flow",
+    "agents": "process-map"
+  },
+  "requirements_views": [
+    "flow",
+    "list"
+  ],
+  "requirements_swimlanes": [
+    "none",
+    "repository",
+    "agent"
+  ],
+  "agents_views": [
+    "process-map",
+    "runs"
+  ],
+  "agents_swimlanes": [
+    "People",
+    "Agents",
+    "Workcells"
+  ]
+}

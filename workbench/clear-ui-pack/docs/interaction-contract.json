@@ -1,0 +1,94 @@
+{
+  "schema": "lenses.ux-interactions/1",
+  "sample_only": true,
+  "transitions": [
+    {
+      "from": "draft",
+      "event": "Create a plan",
+      "to": "planning",
+      "guard": "Requirement outcome and repository are present"
+    },
+    {
+      "from": "planning",
+      "event": "Plan result received",
+      "to": "plan",
+      "guard": "Authoritative planner result in production"
+    },
+    {
+      "from": "plan",
+      "event": "Approve plan",
+      "to": "ready",
+      "guard": "Plan and requirement revisions are current"
+    },
+    {
+      "from": "ready",
+      "event": "Assign agent",
+      "to": "running",
+      "guard": "Plan approved; repository clean; execution authorized"
+    },
+    {
+      "from": "running",
+      "event": "Run result received",
+      "to": "review",
+      "guard": "Run and evidence reference the approved scope"
+    },
+    {
+      "from": "running",
+      "event": "Gate fails",
+      "to": "blocked",
+      "guard": "Failure is linked to a named gate"
+    },
+    {
+      "from": "blocked",
+      "event": "Request a fix",
+      "to": "running",
+      "guard": "Approved-scope fix dispatched with correlation ID"
+    },
+    {
+      "from": "review",
+      "event": "Refresh documentation",
+      "to": "review",
+      "guard": "Both wiki views must reference the current implementation"
+    },
+    {
+      "from": "review",
+      "event": "Approve evidence",
+      "to": "ship",
+      "guard": "Checks pass; documentation current; evidence matches run/commit"
+    },
+    {
+      "from": "ship",
+      "event": "Prepare and approve release",
+      "to": "shipped",
+      "guard": "Prototype shortcut only: production transitions through requested/queued/running/verifying/complete"
+    }
+  ],
+  "production_release_states": [
+    "requested",
+    "awaiting_reply",
+    "queued",
+    "running",
+    "verifying",
+    "complete",
+    "failed",
+    "rolled_back"
+  ],
+  "invariants": [
+    "UI approval does not prove execution",
+    "Evidence is tied to an immutable run and commit",
+    "Scope changes invalidate dependent approvals",
+    "Orphan run linking must preserve actual verdict",
+    "Dispatch is idempotent",
+    "Stale data blocks mutation",
+    "Element preparation/copy/send/ack are separate events",
+    "Only server-authorized actions change production state"
+  ],
+  "prototype_storage_key": "lenses-clear-v1",
+  "prototype_theme_key": "lenses-clear-theme",
+  "simulated_delays_ms": {
+    "planning": 1400,
+    "run": 5500,
+    "fix": 4500,
+    "documentation_refresh": 1000
+  }
+}

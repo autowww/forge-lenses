@@ -1,0 +1,172 @@
+{
+  "schema": "lenses.ux-flow-map/1",
+  "sample_only": true,
+  "phases": [
+    {
+      "id": "define",
+      "statuses": [
+        "draft"
+      ],
+      "record_panel": "overview"
+    },
+    {
+      "id": "plan",
+      "statuses": [
+        "planning",
+        "plan"
+      ],
+      "record_panel": "plan"
+    },
+    {
+      "id": "build",
+      "statuses": [
+        "ready",
+        "running",
+        "blocked"
+      ],
+      "record_panel": "agent"
+    },
+    {
+      "id": "review",
+      "statuses": [
+        "review"
+      ],
+      "record_panel": "evidence"
+    },
+    {
+      "id": "release",
+      "statuses": [
+        "ship",
+        "shipped"
+      ],
+      "record_panel": "release"
+    }
+  ],
+  "default_grouping": "none",
+  "optional_grouping": [
+    "repository",
+    "agent"
+  ],
+  "process_lanes": [
+    "people",
+    "agents",
+    "workcells"
+  ],
+  "nodes": [
+    {
+      "id": "define",
+      "label": "Define outcome",
+      "lane": "people",
+      "owner": "Operator"
+    },
+    {
+      "id": "plan",
+      "label": "Draft plan",
+      "lane": "agents",
+      "owner": "Planner"
+    },
+    {
+      "id": "approve",
+      "label": "Approve plan",
+      "lane": "people",
+      "owner": "Operator"
+    },
+    {
+      "id": "assign",
+      "label": "Prepare work",
+      "lane": "agents",
+      "owner": "Builder"
+    },
+    {
+      "id": "execute",
+      "label": "Implement & run",
+      "lane": "workcells",
+      "owner": "Builder workcell"
+    },
+    {
+      "id": "verify",
+      "label": "Test & check docs",
+      "lane": "agents",
+      "owner": "Reviewer"
+    },
+    {
+      "id": "evidence",
+      "label": "Accept evidence",
+      "lane": "people",
+      "owner": "Operator"
+    },
+    {
+      "id": "release",
+      "label": "Approve release",
+      "lane": "people",
+      "owner": "Operator"
+    },
+    {
+      "id": "deploy",
+      "label": "Deploy & verify",
+      "lane": "workcells",
+      "owner": "Release workcell"
+    }
+  ],
+  "edges": [
+    {
+      "from": "define",
+      "to": "plan",
+      "type": "handoff"
+    },
+    {
+      "from": "plan",
+      "to": "approve",
+      "type": "handoff"
+    },
+    {
+      "from": "approve",
+      "to": "assign",
+      "type": "handoff"
+    },
+    {
+      "from": "assign",
+      "to": "execute",
+      "type": "handoff"
+    },
+    {
+      "from": "execute",
+      "to": "verify",
+      "type": "handoff"
+    },
+    {
+      "from": "verify",
+      "to": "evidence",
+      "type": "handoff"
+    },
+    {
+      "from": "evidence",
+      "to": "release",
+      "type": "handoff"
+    },
+    {
+      "from": "release",
+      "to": "deploy",
+      "type": "handoff"
+    },
+    {
+      "from": "verify",
+      "to": "assign",
+      "type": "retry",
+      "label": "Fix & retest"
+    }
+  ],
+  "current_node_rules": {
+    "draft": "define",
+    "planning": "plan",
+    "plan": "approve",
+    "ready": "assign",
+    "running": "execute",
+    "blocked": "verify",
+    "review with stale documentation": "verify",
+    "review with current documentation": "evidence",
+    "ship": "release",
+    "shipped": "deploy"
+  },
+  "production_note": "Use authoritative process events; fixture history coloring infers the standard path from current state."
+}

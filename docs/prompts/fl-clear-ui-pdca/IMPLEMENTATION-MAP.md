@@ -1,0 +1,100 @@
+# Implementation map — Forge Lenses clear UI
+
+Where each contract item lands, and what existing code it builds on. Read at the baseline commit on `feature/clear-ui`; Fable refreshes the affected rows at each gate before writing the next phase's leaves.
+
+## Backend
+
+New package `lenses/requirements/`. `lenses/serve.py` (about 6,700 lines) gets two dispatch hooks and no logic.
+
+| Module | Leaf | Public surface | Builds on |
+|---|---|---|---|
+| `phase.py` | A01 | `PHASES`, `SECTIONS`, `STATE_LABELS`, `PhaseState`, `map_column()`, `section_for_phase()` | column names from `lenses.epic_spec_board.SPEC_FLOW_COLUMNS` |
+| `phase.py` | A02 | `NextAction`, `resolve_next_action()` | — |
+| `revisions.py` | A03 | `wbs_epic_section()`, `requirement_revision()`, `plan_revision()` | `lenses.wbs_model.HEADING_RE` |
+| `read_model.py` | A04 | `split_key()`, `make_key()`, `discover_repos()`, `run_summary()`, `build_requirements_list()` | `build_epic_spec_board_payload`, `lenses.epic_apply.runner.epic_run_dir` and `load_workcell_result`, `lenses.scan.git_info` |
+| `record.py` | A05 | `build_requirement_record()` | `build_epic_hub_payload`, `read_model` |
+| `http.py` | A06 | `handle_requirements_get()` | pattern of `lenses/deploy_orchestrator/http.py` |
+| `ledger.py` | D01 | append, read, sequence numbers | `.lenses-local/` convention |
+| `approvals.py` | D02, D03, D06 | plan and evidence approvals, validity | `revisions.py`, `ledger.py` |
+| `idempotency.py` | D04 | key store and replay | — |
+| `http.py` | D05 | role guard, `can_mutate` | `lenses.serve_rbac.project_access_bundle`, `lenses.shell_actions.client_may_run_shell_actions` |
+| `create.py` | E01 | create requirement | `lenses.charge_mutate.scaffold_openspec_change` |
+| `actions.py` | E02 to E08 | plan request and approve, assign, fix, docs refresh, evidence approve, run link, Element event | `apply_epic_spec_transition`, `run_epic_apply`, `run_dual_wiki_refresh`, `lenses.epic_hub_dialog` |
+| `runs.py` | E07 | run discovery and linking | `.lenses-local/epic-runs/` |
+| `release.py` | H01, H02 | release state machine and endpoint | `lenses/deploy_orchestrator/` (`state.py`, `promote.py`, `rollback.py`, `feature_flag.py`) |
+| `process.py` | H03, H04 | process node state, `GET /api/agents/process` | `ledger.py`, `flow-map.json` |
+
+`read_model.py` and `record.py` are separate files so neither approaches the footprint band once approvals, events and release are attached in P4 and P7.
+
+### `serve.py` hook points
+
+- `do_GET`: next to the `/api/deploy` and `/api/environments` hooks (search `handle_environments_get`). Local name for the request path is `path`; the handler must receive the full `self.path` so it can read the query string.
+- `do_POST`: next to the `/api/environments` hook (search `handle_environments_post`). Body via `self._read_json_body(max_len=512_000)`; guard via `client_may_run_shell_actions`.
+
+### Existing behavior the read model relies on
+
+- `build_epic_spec_board_payload(workspace_root, repo_hint=, wbs_rel=)` returns `cards[]` with `epic_id`, `title`, `column`, `change_slug`, `change_path`, `charge_status`, `actor`, `validate_ok`, `overlays`, `element_url`. A repository whose profile is not `epic` returns `cards: []`.
+- `build_epic_hub_payload(...)` returns `proposal_excerpt`, `spec_excerpt`, `validate_ok`, `validate_summary`, `size_gate`, `dual_wiki`, `apply_run`.
+- `scan_openspec_changes` shells out to `openspec validate` with an 8-second timeout and falls back to a file check when the CLI is missing. Unit tests must not depend on the CLI: build fixtures whose fallback result is the one the test needs (a `proposal.md` plus one file under `specs/` is "valid").
+- Existing `/api/epic-*` endpoints stay; the Spark view in `PlanPage` still uses them.
+
+### Known hazards in existing code
+
+| Hazard | Where | Handled in |
+|---|---|---|
+| Runs are keyed by change slug only (`.lenses-local/epic-runs/<slug>/`), so two repositories with the same slug share a run. | `lenses/epic_apply/runner.py` `epic_run_dir` | E07 (`runs.py`): validate the run's repository against the requirement's; negative scenario in the P5 stage |
+| Dual-wiki freshness falls back to handbook shells under `~/Code` when a proposal has no `## Dual wiki` table, so staleness can depend on the machine. | `lenses/dual_wiki.py` `_resolve_workspace_paths` | Fixtures always declare the table; E05 reports which shell was checked |
+| `openspec validate` runs when the CLI is on `PATH` and a file check is used otherwise, so a change's column can differ between environments. | `lenses/epic_spec_board.py` `_openspec_validate_ok` | Tests pin the file check (`tests/clear_ui_ws.py`); the fixture service runs with a minimal `PATH` |
+| `do_GET` hands `handle_deploy_get` the path without its query string. To be verified at G6. | `lenses/serve.py` `/api/deploy` hook | Its own leaf before P7 if confirmed |
+
+## Frontend
+
+Everything new under `lenses-enterprise/src/features/clear/`. Edited existing files: `util/lensesStudioFlags.ts` (B01), `components/Layout.tsx` (B03), `App.tsx` (B06, C07 and later page assemblies), `nav/destUxRoutes.ts` (B06, J05).
+
+| Area | Leaves | New files | Supersedes (deleted in P13) |
+|---|---|---|---|
+| Flag | B01 | `lensesClearUiEnabled()` | — |
+| Tokens and primitives | B02, B05 | `styles/clear-ui.css`, `ui/Badge.tsx`, `ui/Button.tsx`, `ui/StatePanel.tsx`, `ui/Dialog.tsx`, `shell/useClearTheme.ts` | `--le-*` usage inside the new tree |
+| Shell | B03, B04 | `shell/ClearShell.tsx`, `PrimaryNav.tsx`, `TopBar.tsx`, `MobileNav.tsx` | legacy header, `StudioShellV2`, `StudioShellV3`, `StudioIconRail`, ribbon |
+| Routes | B06, B07 | `shell/clearRoutes.ts`, `shell/legacyRouteOutcomes.ts` | `?panel=` forms |
+| Requirements flow | C01 to C07 | `api/requirements.ts`, `requirements/*` | `pages/RequirementsPage.tsx`, `components/plan/SpecFlowBoard.tsx` |
+| Requirement record | F01 to F06, J01 | `api/requirementActions.ts`, `requirement/*` | `pages/RequirementPage.tsx`, `components/plan/EpicHubPanel.tsx` |
+| Agents | J02 to J06 | `agents/*` | `pages/AgentsPage.tsx`, `sessionStorage` run linking in `nav/destUxRoutes.ts` |
+| Repos | K01, K02 | `repos/*` | wraps data from `ProjectsPage` and `ProjectDetailPage` |
+| Ship | K03 to K05 | `ship/*` | `pages/ShipPage.tsx` panels |
+| Settings, search, guide | L01 to L04 | `settings/*`, `shell/GlobalSearch.tsx`, `shell/Guide.tsx` | — |
+
+Existing facts the frontend leaves rely on:
+
+- `BrowserRouter basename="/studio"`; Playwright must `goto('/studio/…')` because `baseURL` is origin-only.
+- `Layout.tsx` picks the shell: ribbon flag and not minimal Studio, then square UI flag chooses `StudioShellV3` over `StudioShellV2`, else the legacy header. The clear shell check goes first.
+- `util/lensesStudioFlags.ts` has a private `flag(envKey, storageKey, defaultOn)` helper that turns flags on by default inside Electron; the clear flag must not use that default.
+- `npm run build` bumps the patch version in `lenses-enterprise/package.json` and rewrites `lenses/static/studio/`. Both are exempt from the scope guard and committed once per feature.
+
+## Playwright
+
+| File | Purpose |
+|---|---|
+| `lenses-enterprise/playwright.clear-ui.config.ts` | port 17561, one worker, headless bundled Chromium, projects `api`, `desktop-light`, `desktop-dark`, `tablet-light`, `tablet-dark`, `mobile-light`, `mobile-dark`; no `webServer` |
+| `lenses-enterprise/scripts/e2e-clear-ui-with-fixture.sh` | builds a disposable workspace from the fixture and runs Lenses on it in the foreground; started as the transient user service `fl-clear-ui-fixture.service` |
+| `tests/fixtures/clear_ui_workspace/` | repositories `alpha` and `beta` (Epic profile, both with `M1E1`), a fake workcell command and a fake Fleet endpoint |
+| `lenses-enterprise/e2e/clear-ui/helpers.ts` | `requireServer`, the inherited page checks, the flag init script |
+| `lenses-enterprise/e2e/clear-ui/<feature>.spec.ts` | one file per feature area |
+
+### Fixture requirements
+
+| Key | Column | Extra | Expected phase / state | Expected next action |
+|---|---|---|---|---|
+| `alpha:M1E1` | `intent` | | define / draft | `plan.request` enabled |
+| `alpha:M1E2` | `specify` | change folder without specs | plan / planning | `plan.wait` |
+| `alpha:M1E3` | `ready` | valid change, not on the charge | plan / awaiting_approval | `plan.approve` enabled |
+| `alpha:M1E4` | `charged` | status planned | build / ready | `assign` enabled |
+| `alpha:M1E5` | `apply` | request without result | build / running | `run.follow` |
+| `alpha:M1E6` | `apply` | result with a failed gate | build / blocked | `fix` enabled |
+| `alpha:M1E7` | `verify` | | review / in_review | `evidence.approve` enabled |
+| `alpha:M1E8` | `archived` | no rollout | release / closed | `none` |
+| `beta:M1E1` | `charged` | repository made dirty after its first commit | build / ready | `assign` disabled, dirty reason |
+| `beta:M1E2` | `apply` | `blocked` overlay from the charge's Blockers table | build / blocked | `fix` disabled, dirty reason |
+| `beta:M1E3` | `verify` | handbook side declared and stale | review / docs_stale | `docs.refresh` enabled |
+
+An unlinked run lives at `.lenses-local/epic-runs/orphan-run-1/` with a passing result and no Epic that points at it.

@@ -1,0 +1,649 @@
+{
+  "schema": "lenses.ux-route-map/1",
+  "source": "lenses-ux-external-pack-20261125",
+  "current_screen_count": 64,
+  "mapped_screen_count": 64,
+  "note": "Proposed target paths require the actual router to resolve entity IDs. Query-bearing routes and sessions must preserve their identity. Source dispositions are copied unchanged.",
+  "routes": [
+    {
+      "legacy_id": "home",
+      "legacy_route": "/",
+      "legacy_title": "Home",
+      "source_disposition": "replace",
+      "contract_slot": "requirements.inbox",
+      "proposed_route": "/requirements",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "spec-board",
+      "legacy_route": "/plan?tab=spec-board",
+      "legacy_title": "Spec Flow",
+      "source_disposition": "replace",
+      "contract_slot": "requirement.spec",
+      "proposed_route": "/requirements/:id/overview",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "plan",
+      "legacy_route": "/plan",
+      "legacy_title": "Plan",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.breakdown",
+      "proposed_route": "/requirements/:id/plan",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "plan-today",
+      "legacy_route": "/plan?tab=today",
+      "legacy_title": "Today",
+      "source_disposition": "fold",
+      "contract_slot": "requirements.inbox",
+      "proposed_route": "/requirements",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "today",
+      "legacy_route": "/today",
+      "legacy_title": "Today",
+      "source_disposition": "fold",
+      "contract_slot": "requirements.inbox",
+      "proposed_route": "/requirements",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "plan-story",
+      "legacy_route": "/plan?tab=story",
+      "legacy_title": "Story",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.breakdown",
+      "proposed_route": "/requirements/:id/plan",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "plan-source",
+      "legacy_route": "/plan?tab=source",
+      "legacy_title": "Source",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.spec",
+      "proposed_route": "/requirements/:id/overview",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "plan-matrix",
+      "legacy_route": "/plan/matrix",
+      "legacy_title": "Plan matrix",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "timeline",
+      "legacy_route": "/timeline",
+      "legacy_title": "Timeline",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "wbs",
+      "legacy_route": "/wbs",
+      "legacy_title": "WBS",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.breakdown",
+      "proposed_route": "/requirements/:id/plan",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "wbs-view",
+      "legacy_route": "/wbs/view",
+      "legacy_title": "WBS view",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.breakdown",
+      "proposed_route": "/requirements/:id/plan",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "board",
+      "legacy_route": "/board",
+      "legacy_title": "Boards",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "optional board representation; legacy editor not rebuilt",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "board-editor",
+      "legacy_route": "/board/:id",
+      "legacy_title": "Board editor",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "optional board representation; legacy editor not rebuilt",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "roadmap-section",
+      "legacy_route": "/roadmap-section",
+      "legacy_title": "Roadmap section",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "projects",
+      "legacy_route": "/projects",
+      "legacy_title": "Projects",
+      "source_disposition": "replace",
+      "contract_slot": "repos.list",
+      "proposed_route": "/repos",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "project-detail",
+      "legacy_route": "/projects/:name",
+      "legacy_title": "Project",
+      "source_disposition": "keep",
+      "contract_slot": "repos.detail",
+      "proposed_route": "/repos/:name",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "project-branching",
+      "legacy_route": "/projects/:name/branching",
+      "legacy_title": "Branching",
+      "source_disposition": "fold",
+      "contract_slot": "repos.detail",
+      "proposed_route": "/repos/:name",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "project-forge-run",
+      "legacy_route": "/projects/:name/forge-run",
+      "legacy_title": "Forge run",
+      "source_disposition": "fold",
+      "contract_slot": "agents.list",
+      "proposed_route": "/agents",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "project-charts",
+      "legacy_route": "/projects/:name/charts",
+      "legacy_title": "Repository charts",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "project-strategy",
+      "legacy_route": "/projects/:name/strategy",
+      "legacy_title": "Architecture strategy",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "docs-health",
+      "legacy_route": "/projects/:name/docs-health",
+      "legacy_title": "Docs Health",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.evidence",
+      "proposed_route": "/requirements/:id/evidence",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "docs-health-master",
+      "legacy_route": "/projects/:name/docs-health/master",
+      "legacy_title": "Docs Health master",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "docs-health-session",
+      "legacy_route": "/projects/:name/docs-health/session/:sessionId",
+      "legacy_title": "Docs Health session",
+      "source_disposition": "fold",
+      "contract_slot": "agents.list",
+      "proposed_route": "/agents",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "project-autonomy",
+      "legacy_route": "/projects/:name/autonomy-maturity",
+      "legacy_title": "Autonomy maturity",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "environments",
+      "legacy_route": "/environments",
+      "legacy_title": "Environments",
+      "source_disposition": "keep",
+      "contract_slot": "ship.environments",
+      "proposed_route": "/ship/environments",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "deploy",
+      "legacy_route": "/deploy",
+      "legacy_title": "Deploy pipeline",
+      "source_disposition": "keep",
+      "contract_slot": "ship.pipeline",
+      "proposed_route": "/ship/pipeline",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "flows",
+      "legacy_route": "/flows",
+      "legacy_title": "Flow scripts",
+      "source_disposition": "fold",
+      "contract_slot": "ship.flows",
+      "proposed_route": "/ship/flows",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "rollout",
+      "legacy_route": "/rollouts/:jobId",
+      "legacy_title": "Rollout",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.ship",
+      "proposed_route": "/requirements/:id/release",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "agent-runtime",
+      "legacy_route": "/settings/agent-runtime",
+      "legacy_title": "Agent runtime",
+      "source_disposition": "replace",
+      "contract_slot": "agents.list",
+      "proposed_route": "/agents",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "settings-llm",
+      "legacy_route": "/settings/llm",
+      "legacy_title": "LLM preferences",
+      "source_disposition": "keep",
+      "contract_slot": "settings",
+      "proposed_route": "/settings/models",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "settings-fleet",
+      "legacy_route": "/settings/fleet",
+      "legacy_title": "Fleet preferences",
+      "source_disposition": "keep",
+      "contract_slot": "settings",
+      "proposed_route": "/settings/models",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "settings-features",
+      "legacy_route": "/settings/features",
+      "legacy_title": "Studio features",
+      "source_disposition": "keep",
+      "contract_slot": "settings",
+      "proposed_route": "/settings/models",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "agentic-bridge",
+      "legacy_route": "/knowledge/agentic-bridge",
+      "legacy_title": "Agentic Bridge",
+      "source_disposition": "fold",
+      "contract_slot": "agents.list",
+      "proposed_route": "/agents",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "foundry",
+      "legacy_route": "/foundry",
+      "legacy_title": "Foundry",
+      "source_disposition": "fold",
+      "contract_slot": "agents.list",
+      "proposed_route": "/agents",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "foundry-run",
+      "legacy_route": "/foundry/runs/:runId",
+      "legacy_title": "Foundry run",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.agent",
+      "proposed_route": "/requirements/:id/agent",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "chat",
+      "legacy_route": "/chat",
+      "legacy_title": "Chat",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "contextual note dialog; chat backend not connected",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "search",
+      "legacy_route": "/search",
+      "legacy_title": "Search",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "global search dialog",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "tutorials",
+      "legacy_route": "/tutorials",
+      "legacy_title": "Tutorials",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "docs-embed",
+      "legacy_route": "/view/docs/*",
+      "legacy_title": "Docs",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "workspace-md",
+      "legacy_route": "/workspace-md",
+      "legacy_title": "Workspace notes",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.evidence",
+      "proposed_route": "/requirements/:id/evidence",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "wiki",
+      "legacy_route": "/wiki",
+      "legacy_title": "Wiki",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "methodology-evidence",
+      "legacy_route": "/knowledge/methodology/evidence",
+      "legacy_title": "Evidence registry",
+      "source_disposition": "fold",
+      "contract_slot": "requirement.evidence",
+      "proposed_route": "/requirements/:id/evidence",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    },
+    {
+      "legacy_id": "methodology-decisions",
+      "legacy_route": "/knowledge/methodology/decisions",
+      "legacy_title": "Decisions registry",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "methodology-record",
+      "legacy_route": "/knowledge/methodology/record/:entityId",
+      "legacy_title": "Methodology record",
+      "source_disposition": "leave",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "methodology-readiness",
+      "legacy_route": "/knowledge/methodology/readiness",
+      "legacy_title": "Methodology readiness",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "blueprints-wizard",
+      "legacy_route": "/blueprints/wizard",
+      "legacy_title": "Blueprints Wizard",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "blueprints-wizard-session",
+      "legacy_route": "/blueprints/wizard/session/:sessionId",
+      "legacy_title": "Wizard session",
+      "source_disposition": "leave",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "websites",
+      "legacy_route": "/websites",
+      "legacy_title": "Sites",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "websites-browse",
+      "legacy_route": "/websites/browse/:site/*",
+      "legacy_title": "Site browse",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "blog",
+      "legacy_route": "/blog",
+      "legacy_title": "Blog",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "blog-post",
+      "legacy_route": "/blog/post/:slug",
+      "legacy_title": "Blog post",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "doc-management",
+      "legacy_route": "/doc-management",
+      "legacy_title": "Doc Management",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "doc-management-session",
+      "legacy_route": "/doc-management/session/:sessionId",
+      "legacy_title": "Doc Management session",
+      "source_disposition": "leave",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "overview-charts",
+      "legacy_route": "/overview/charts",
+      "legacy_title": "Workspace charts",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "ux-insights",
+      "legacy_route": "/settings/ux-insights",
+      "legacy_title": "UX insights",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "governance-connectors",
+      "legacy_route": "/governance/connectors",
+      "legacy_title": "Connector health",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "governance-audit",
+      "legacy_route": "/governance/audit",
+      "legacy_title": "Audit log",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "toolset",
+      "legacy_route": "/toolset",
+      "legacy_title": "Toolset",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "toolset-run",
+      "legacy_route": "/toolset/:name",
+      "legacy_title": "Tool run",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "autonomy",
+      "legacy_route": "/autonomy-maturity",
+      "legacy_title": "Autonomy maturity",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "virtual-camera",
+      "legacy_route": "/labs/virtual-camera",
+      "legacy_title": "Virtual Camera",
+      "source_disposition": "stay-optional",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "feature-showcase",
+      "legacy_route": "/feature-showcase",
+      "legacy_title": "Feature showcase",
+      "source_disposition": "leave",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "local-site",
+      "legacy_route": "/view/local-site/*",
+      "legacy_title": "Local site preview",
+      "source_disposition": "leave",
+      "contract_slot": null,
+      "proposed_route": null,
+      "prototype_coverage": "retained in migration inventory; outside core prototype",
+      "production_instruction": "Keep existing functionality and deep links while deciding a contextual, feature-gated entry. Do not silently delete."
+    },
+    {
+      "legacy_id": "wizards",
+      "legacy_route": "/wizards",
+      "legacy_title": "Setup wizards",
+      "source_disposition": "fold",
+      "contract_slot": "settings",
+      "proposed_route": "/settings/models",
+      "prototype_coverage": "core interaction",
+      "production_instruction": "Preserve IDs and route context; adapt into the target object."
+    }
+  ]
+}

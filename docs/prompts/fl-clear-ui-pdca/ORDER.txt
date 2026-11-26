@@ -1,0 +1,177 @@
+# Forge Lenses clear UI — step order. One id per line; text after the id is a label.
+# Leaves run strictly in this order. <letter>-T1..T4 are the feature test stage. Gn lines are gates.
+# check-phase-gate.sh --order verifies this file against STATUS.md and the step files.
+
+# P0 Baseline and scaffold (Fable)
+S00 baseline commit and branch
+S01 pack ingest
+S02 PDCA pack, templates, gate script, runner rule
+S03 implementation map and P1 leaf files
+S04 Playwright config, fixture workspace, fakes, helpers
+S05 canary browser spec
+G0
+
+# P1 Read model (backend)
+A01 column-to-phase mapping
+A02 next-action resolver
+A03 requirement and plan revision hashes
+A04 list read model
+A05 record read model
+A06 GET handlers and serve.py hook
+A-T1
+A-T2
+A-T3
+A-T4
+G1
+
+# P2 Shell and tokens (frontend)
+B01 flag
+B02 scoped tokens and primitives
+B03 ClearShell, PrimaryNav, TopBar, Layout precedence
+B04 MobileNav, breakpoints, skip link
+B05 Dialog primitive and theme toggle
+B06 new routes and panel redirects
+B07 64-route coverage test
+B-T1
+B-T2
+B-T3
+B-T4
+G2
+
+# P3 Requirements flow (frontend)
+C01 API adapter and useRequirements
+C02 RequirementCard, PhaseHeader, five-column flow
+C03 swimlanes with collapse
+C04 List view, view switch, filters
+C05 quick-inspect and phase-queue dialogs
+C06 Focus mode and data states
+C07 page assembly behind the flag
+C-T1
+C-T2
+C-T3
+C-T4
+G3
+
+# P4 Ledger and guards (backend)
+D01 append-only ledger
+D02 plan approval bound to revisions
+D03 evidence approval bound to run and commit
+D04 Idempotency-Key store
+D05 role guard and can_mutate
+D06 approval validity in the read model
+D-T1
+D-T2
+D-T3
+D-T4
+G4
+
+# P5 Actions (backend)
+E01 create requirement
+E02 request plan and approve plan
+E03 assign
+E04 request fix
+E05 refresh docs
+E06 approve evidence
+E07 link run
+E08 Element prepare and copy events
+E09 API route catalog
+E-T1
+E-T2
+E-T3
+E-T4
+G5
+
+# P6 Requirement record (frontend)
+F01 useRequirement and action client
+F02 RequirementWorkspace, lifecycle navigation, NextAction
+F03 Define section
+F04 Plan section
+F05 Build section
+F06 Review section
+F-T1
+F-T2
+F-T3
+F-T4
+G6
+
+# P7 Release and process (backend)
+H01 release state machine
+H02 release endpoint
+H03 process node state from ledger events
+H04 GET /api/agents/process
+H-T1
+H-T2
+H-T3
+H-T4
+G7
+
+# P8 Agents and Release (frontend)
+J01 Release section
+J02 process map lanes and nodes
+J03 SVG edges and node states
+J04 queue inspector and Trace selector
+J05 Runs view and LinkRunDialog
+J06 page assembly and Focus
+J-T1
+J-T2
+J-T3
+J-T4
+G8
+
+# P9 Repos and Ship (frontend)
+K01 repository list
+K02 repository detail and working-tree dialog
+K03 Ship routes and EnvironmentCard
+K04 PipelineTable
+K05 flows
+K-T1
+K-T2
+K-T3
+K-T4
+G9
+
+# P10 Settings and optional surfaces (frontend)
+L01 SettingsLayout and Setup
+L02 global search
+L03 Guide
+L04 feature-gated optional entries
+L-T1
+L-T2
+L-T3
+L-T4
+G10
+
+# P11 Hardening
+M01 keyboard, focus and aria
+M02 390 px and 768 px layouts
+M03 dark mode, contrast, reduced motion
+M04 keyboard-only journey spec
+M05 invariant matrix and no-fixture guard
+M-T1
+M-T2
+M-T3
+M-T4
+G11
+
+# P12 Flip and document
+N01 default the flag on
+N02 in-repo docs and ADR
+N03 to-be JSON and check-interface
+N04 handbook rebuild (Fable)
+N-T1
+N-T2
+N-T3
+N-T4
+G12
+
+# P13 Retire (separate PR)
+R01 legacy header path
+R02 StudioShellV2 and the ribbon
+R03 StudioShellV3 and the square UI
+R04 copilot rail, SpecFlowBoard, EpicHubPanel, old pages
+R05 flags and dead tests
+R-T1
+R-T2
+R-T3
+R-T4
+G13

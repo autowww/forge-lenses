@@ -1,0 +1,20 @@
+# Cumulative acceptance: STEP <TAB> path <TAB> optional extended regex.
+# Fable appends rows when a step closes. check-phase-gate.sh re-checks every row of every earlier step.
+S01	workbench/clear-ui-pack/docs/UX-REBUILD.md	
+S01	docs/design/ux-interface/clear-ui/legacy-route-map.json	"legacy_route"
+S01	docs/design/ux-interface/clear-ui/interaction-contract.json	
+S01	docs/design/ux-interface/clear-ui/flow-map.json	
+S01	docs/design/ux-interface/clear-ui/screen-map.json	
+S02	docs/prompts/fl-clear-ui-pdca/_locked-design.md	^## Phase mapping
+S02	docs/prompts/fl-clear-ui-pdca/_leaf-template.md	^## Adjust log
+S02	docs/prompts/fl-clear-ui-pdca/_test-stage-template.md	^## Round log
+S03	docs/prompts/fl-clear-ui-pdca/IMPLEMENTATION-MAP.md	^## Backend
+S04	lenses-enterprise/playwright.clear-ui.config.ts	workers: 1
+S04	lenses-enterprise/scripts/e2e-clear-ui-with-fixture.sh	mktemp -d
+S04	lenses-enterprise/e2e/clear-ui/helpers.ts	requireServer
+S04	tests/fixtures/clear_ui_workspace/build_workspace.py	^EXPECTED = 
+S04	tests/fixtures/clear_ui_workspace/bin/fake_workcell.py	
+S04	tests/fixtures/clear_ui_workspace/bin/fake_fleet.py	
+S04	tests/clear_ui_ws.py	def use_file_check_validate
+S04	tests/test_clear_ui_fixture_workspace.py	
+S05	lenses-enterprise/e2e/clear-ui/canary.spec.ts	

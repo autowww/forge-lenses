@@ -1,0 +1,222 @@
+# Status — Forge Lenses clear UI
+
+Owned by Fable. One row per step in `ORDER.txt`. Status is one of `planned` (leaf not written yet), `ready` (leaf written and linted), `red`, `green`, `blocked`, `n/a`.
+
+Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-telemetry`. Nothing is pushed.
+
+
+## P0 Baseline and scaffold (Fable)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| S00 | green | 1 | 41ff30d | Baseline committed on `ux/11-onboarding-qa-telemetry` (472 files; secret scan clean; `workbench/studio-ribbon-prep/` ignored, about 25 MB of capture output). Branch `feature/clear-ui` created from it. |
+| S01 | green | 1 | (scaffold commit) | Pack unpacked to `workbench/clear-ui-pack/`; four JSON contracts copied to `docs/design/ux-interface/clear-ui/`. |
+| S02 | green | 1 | (scaffold commit) | `ORDER.txt` (146 steps), templates, `_locked-design.md`, gate script with all guards, runner rule `Code/.cursor/rules/forge-lenses-clear-ui-pdca.mdc`. |
+| S03 | green | 1 | (scaffold commit) | `IMPLEMENTATION-MAP.md`; leaf files A01 to A06 pass `--lint`. |
+| S04 | green | 1 | (scaffold commit) | Fixture builder, fake workcell, fake Fleet, launcher, Playwright config, `helpers.ts`. `python3 -m pytest tests/test_clear_ui_fixture_workspace.py -q`: 7 passed. |
+| S05 | green | 2 | (scaffold commit) | Canary: 2 passed in 1.3 s (`desktop-light`). First attempt failed before launch on a missing Chromium build (1217), since downloaded. No session stop signal. Details in `gates/G0.md`. |
+| G0 | green | 1 | (scaffold commit) | `check-phase-gate.sh --gate G0`. Assumptions and the Testing review are in `gates/G0.md`: proceed with conditions. |
+
+## P1 Read model (backend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| A01 | ready | 0 | | column-to-phase mapping |
+| A02 | ready | 0 | | next-action resolver |
+| A03 | ready | 0 | | requirement and plan revision hashes |
+| A04 | ready | 0 | | list read model |
+| A05 | ready | 0 | | record read model |
+| A06 | ready | 0 | | GET handlers and serve.py hook |
+| A-T1 | ready | 0 | | specs (Grok) |
+| A-T2 | ready | 0 | | run and findings (Grok) |
+| A-T3 | ready | 0 | | remediation (Fable) |
+| A-T4 | ready | 0 | | re-test (Grok) |
+| G1 | planned | 0 | | gate |
+
+## P2 Shell and tokens (frontend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| B01 | planned | 0 | | flag |
+| B02 | planned | 0 | | scoped tokens and primitives |
+| B03 | planned | 0 | | ClearShell, PrimaryNav, TopBar, Layout precedence |
+| B04 | planned | 0 | | MobileNav, breakpoints, skip link |
+| B05 | planned | 0 | | Dialog primitive and theme toggle |
+| B06 | planned | 0 | | new routes and panel redirects |
+| B07 | planned | 0 | | 64-route coverage test |
+| B-T1 | planned | 0 | | specs (Grok) |
+| B-T2 | planned | 0 | | run and findings (Grok) |
+| B-T3 | planned | 0 | | remediation (Fable) |
+| B-T4 | planned | 0 | | re-test (Grok) |
+| G2 | planned | 0 | | gate |
+
+## P3 Requirements flow (frontend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| C01 | planned | 0 | | API adapter and useRequirements |
+| C02 | planned | 0 | | RequirementCard, PhaseHeader, five-column flow |
+| C03 | planned | 0 | | swimlanes with collapse |
+| C04 | planned | 0 | | List view, view switch, filters |
+| C05 | planned | 0 | | quick-inspect and phase-queue dialogs |
+| C06 | planned | 0 | | Focus mode and data states |
+| C07 | planned | 0 | | page assembly behind the flag |
+| C-T1 | planned | 0 | | specs (Grok) |
+| C-T2 | planned | 0 | | run and findings (Grok) |
+| C-T3 | planned | 0 | | remediation (Fable) |
+| C-T4 | planned | 0 | | re-test (Grok) |
+| G3 | planned | 0 | | gate |
+
+## P4 Ledger and guards (backend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| D01 | planned | 0 | | append-only ledger |
+| D02 | planned | 0 | | plan approval bound to revisions |
+| D03 | planned | 0 | | evidence approval bound to run and commit |
+| D04 | planned | 0 | | Idempotency-Key store |
+| D05 | planned | 0 | | role guard and can_mutate |
+| D06 | planned | 0 | | approval validity in the read model |
+| D-T1 | planned | 0 | | specs (Grok) |
+| D-T2 | planned | 0 | | run and findings (Grok) |
+| D-T3 | planned | 0 | | remediation (Fable) |
+| D-T4 | planned | 0 | | re-test (Grok) |
+| G4 | planned | 0 | | gate |
+
+## P5 Actions (backend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| E01 | planned | 0 | | create requirement |
+| E02 | planned | 0 | | request plan and approve plan |
+| E03 | planned | 0 | | assign |
+| E04 | planned | 0 | | request fix |
+| E05 | planned | 0 | | refresh docs |
+| E06 | planned | 0 | | approve evidence |
+| E07 | planned | 0 | | link run |
+| E08 | planned | 0 | | Element prepare and copy events |
+| E09 | planned | 0 | | API route catalog |
+| E-T1 | planned | 0 | | specs (Grok) |
+| E-T2 | planned | 0 | | run and findings (Grok) |
+| E-T3 | planned | 0 | | remediation (Fable) |
+| E-T4 | planned | 0 | | re-test (Grok) |
+| G5 | planned | 0 | | gate |
+
+## P6 Requirement record (frontend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| F01 | planned | 0 | | useRequirement and action client |
+| F02 | planned | 0 | | RequirementWorkspace, lifecycle navigation, NextAction |
+| F03 | planned | 0 | | Define section |
+| F04 | planned | 0 | | Plan section |
+| F05 | planned | 0 | | Build section |
+| F06 | planned | 0 | | Review section |
+| F-T1 | planned | 0 | | specs (Grok) |
+| F-T2 | planned | 0 | | run and findings (Grok) |
+| F-T3 | planned | 0 | | remediation (Fable) |
+| F-T4 | planned | 0 | | re-test (Grok) |
+| G6 | planned | 0 | | gate |
+
+## P7 Release and process (backend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| H01 | planned | 0 | | release state machine |
+| H02 | planned | 0 | | release endpoint |
+| H03 | planned | 0 | | process node state from ledger events |
+| H04 | planned | 0 | | GET /api/agents/process |
+| H-T1 | planned | 0 | | specs (Grok) |
+| H-T2 | planned | 0 | | run and findings (Grok) |
+| H-T3 | planned | 0 | | remediation (Fable) |
+| H-T4 | planned | 0 | | re-test (Grok) |
+| G7 | planned | 0 | | gate |
+
+## P8 Agents and Release (frontend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| J01 | planned | 0 | | Release section |
+| J02 | planned | 0 | | process map lanes and nodes |
+| J03 | planned | 0 | | SVG edges and node states |
+| J04 | planned | 0 | | queue inspector and Trace selector |
+| J05 | planned | 0 | | Runs view and LinkRunDialog |
+| J06 | planned | 0 | | page assembly and Focus |
+| J-T1 | planned | 0 | | specs (Grok) |
+| J-T2 | planned | 0 | | run and findings (Grok) |
+| J-T3 | planned | 0 | | remediation (Fable) |
+| J-T4 | planned | 0 | | re-test (Grok) |
+| G8 | planned | 0 | | gate |
+
+## P9 Repos and Ship (frontend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| K01 | planned | 0 | | repository list |
+| K02 | planned | 0 | | repository detail and working-tree dialog |
+| K03 | planned | 0 | | Ship routes and EnvironmentCard |
+| K04 | planned | 0 | | PipelineTable |
+| K05 | planned | 0 | | flows |
+| K-T1 | planned | 0 | | specs (Grok) |
+| K-T2 | planned | 0 | | run and findings (Grok) |
+| K-T3 | planned | 0 | | remediation (Fable) |
+| K-T4 | planned | 0 | | re-test (Grok) |
+| G9 | planned | 0 | | gate |
+
+## P10 Settings and optional surfaces (frontend)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| L01 | planned | 0 | | SettingsLayout and Setup |
+| L02 | planned | 0 | | global search |
+| L03 | planned | 0 | | Guide |
+| L04 | planned | 0 | | feature-gated optional entries |
+| L-T1 | planned | 0 | | specs (Grok) |
+| L-T2 | planned | 0 | | run and findings (Grok) |
+| L-T3 | planned | 0 | | remediation (Fable) |
+| L-T4 | planned | 0 | | re-test (Grok) |
+| G10 | planned | 0 | | gate |
+
+## P11 Hardening
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| M01 | planned | 0 | | keyboard, focus and aria |
+| M02 | planned | 0 | | 390 px and 768 px layouts |
+| M03 | planned | 0 | | dark mode, contrast, reduced motion |
+| M04 | planned | 0 | | keyboard-only journey spec |
+| M05 | planned | 0 | | invariant matrix and no-fixture guard |
+| M-T1 | planned | 0 | | specs (Grok) |
+| M-T2 | planned | 0 | | run and findings (Grok) |
+| M-T3 | planned | 0 | | remediation (Fable) |
+| M-T4 | planned | 0 | | re-test (Grok) |
+| G11 | planned | 0 | | gate |
+
+## P12 Flip and document
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| N01 | planned | 0 | | default the flag on |
+| N02 | planned | 0 | | in-repo docs and ADR |
+| N03 | planned | 0 | | to-be JSON and check-interface |
+| N04 | planned | 0 | | handbook rebuild (Fable) |
+| N-T1 | planned | 0 | | specs (Grok) |
+| N-T2 | planned | 0 | | run and findings (Grok) |
+| N-T3 | planned | 0 | | remediation (Fable) |
+| N-T4 | planned | 0 | | re-test (Grok) |
+| G12 | planned | 0 | | gate |
+
+## P13 Retire (separate PR)
+
+| step | status | attempts | commit | evidence |
+|---|---|---|---|---|
+| R01 | planned | 0 | | legacy header path |
+| R02 | planned | 0 | | StudioShellV2 and the ribbon |
+| R03 | planned | 0 | | StudioShellV3 and the square UI |
+| R04 | planned | 0 | | copilot rail, SpecFlowBoard, EpicHubPanel, old pages |
+| R05 | planned | 0 | | flags and dead tests |
+| R-T1 | planned | 0 | | specs (Grok) |
+| R-T2 | planned | 0 | | run and findings (Grok) |
+| R-T3 | planned | 0 | | remediation (Fable) |
+| R-T4 | planned | 0 | | re-test (Grok) |
+| G13 | planned | 0 | | gate |
