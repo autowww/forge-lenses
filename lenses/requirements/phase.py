@@ -94,3 +94,110 @@ def section_for_phase(phase: str) -> str:
 
 def _phase_state(phase: str, state: str) -> PhaseState:
     return PhaseState(phase=phase, state=state, label=STATE_LABELS[state])
+
+
+@dataclass(frozen=True)
+class NextAction:
+    """The single next action for one requirement state."""
+
+    id: str
+    label: str
+    enabled: bool
+    blocked_reason: str
+    section: str
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "label": self.label,
+            "enabled": self.enabled,
+            "blocked_reason": self.blocked_reason,
+            "section": self.section,
+        }
+
+
+MUTATING_ACTIONS: frozenset[str] = frozenset(
+    {
+        "plan.request",
+        "plan.approve",
+        "assign",
+        "fix",
+        "docs.refresh",
+        "evidence.approve",
+        "release",
+    }
+)
+
+# state -> (id, label, section). Looked up as data, not as an if-chain.
+_NEXT_ACTIONS: dict[str, tuple[str, str, str]] = {
+    "draft": ("plan.request", "Create a plan", "overview"),
+    "planning": ("plan.wait", "Waiting for the plan", "plan"),
+    "awaiting_approval": ("plan.approve", "Approve plan", "plan"),
+    "ready": ("assign", "Assign agent", "agent"),
+    "running": ("run.follow", "Follow the run", "agent"),
+    "blocked": ("fix", "Request a fix", "agent"),
+    "docs_stale": ("docs.refresh", "Refresh documentation", "evidence"),
+    "in_review": ("evidence.approve", "Approve evidence", "evidence"),
+    "release_ready": ("release", "Prepare release", "release"),
+    "shipped": ("none", "Shipped", "release"),
+    "closed": ("none", "Closed", "release"),
+}
+
+_INFORMATIONAL_ACTIONS = frozenset({"plan.wait", "run.follow", "none"})
+_DIRTY_BLOCKED_ACTIONS = frozenset({"assign", "fix"})
+
+_READ_ONLY_REASON = "You have read-only access to this repository."
+_HOLD_REASON = "This change is on a cross-repository hold."
+_DIRTY_REASON = "The repository has uncommitted changes."
+_DEPLOY_OFF_REASON = "Release orchestration is turned off for this workspace."
+
+
+def resolve_next_action(
+    state: str,
+    *,
+    overlays: Iterable[str] = (),
+    read_only: bool = False,
+    repo_dirty: bool = False,
+    deploy_enabled: bool = True,
+) -> NextAction:
+    """Return exactly one next action for a requirement state."""
+    row = _NEXT_ACTIONS.get(state)
+    if row is None:
+        raise ValueError(f"unknown requirement state: {state!r}")
+    action_id, label, section = row
+    enabled, reason = _enablement(
+        action_id,
+        overlays=overlays,
+        read_only=read_only,
+        repo_dirty=repo_dirty,
+        deploy_enabled=deploy_enabled,
+    )
+    return NextAction(
+        id=action_id,
+        label=label,
+        enabled=enabled,
+        blocked_reason=reason,
+        section=section,
+    )
+
+
+def _enablement(
+    action_id: str,
+    *,
+    overlays: Iterable[str],
+    read_only: bool,
+    repo_dirty: bool,
+    deploy_enabled: bool,
+) -> tuple[bool, str]:
+    """Apply enablement rules in order. The first match wins."""
+    if action_id in _INFORMATIONAL_ACTIONS:
+        return False, ""
+    if read_only:
+        return False, _READ_ONLY_REASON
+    if "l4_hold" in {name.strip() for name in overlays}:
+        return False, _HOLD_REASON
+    if repo_dirty and action_id in _DIRTY_BLOCKED_ACTIONS:
+        return False, _DIRTY_REASON
+    if action_id == "release" and not deploy_enabled:
+        return False, _DEPLOY_OFF_REASON
+    return True, ""

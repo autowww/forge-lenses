@@ -18,3 +18,5 @@ S04	tests/fixtures/clear_ui_workspace/bin/fake_fleet.py
 S04	tests/clear_ui_ws.py	def use_file_check_validate
 S04	tests/test_clear_ui_fixture_workspace.py	
 S05	lenses-enterprise/e2e/clear-ui/canary.spec.ts	
+A01	lenses/requirements/phase.py	^def map_column
+A01	tests/test_requirements_phase.py	^def test_unknown_column_raises

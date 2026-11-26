@@ -10,18 +10,18 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
 | S00 | green | 1 | 41ff30d | Baseline committed on `ux/11-onboarding-qa-telemetry` (472 files; secret scan clean; `workbench/studio-ribbon-prep/` ignored, about 25 MB of capture output). Branch `feature/clear-ui` created from it. |
-| S01 | green | 1 | (scaffold commit) | Pack unpacked to `workbench/clear-ui-pack/`; four JSON contracts copied to `docs/design/ux-interface/clear-ui/`. |
-| S02 | green | 1 | (scaffold commit) | `ORDER.txt` (146 steps), templates, `_locked-design.md`, gate script with all guards, runner rule `Code/.cursor/rules/forge-lenses-clear-ui-pdca.mdc`. |
-| S03 | green | 1 | (scaffold commit) | `IMPLEMENTATION-MAP.md`; leaf files A01 to A06 pass `--lint`. |
-| S04 | green | 1 | (scaffold commit) | Fixture builder, fake workcell, fake Fleet, launcher, Playwright config, `helpers.ts`. `python3 -m pytest tests/test_clear_ui_fixture_workspace.py -q`: 7 passed. |
-| S05 | green | 2 | (scaffold commit) | Canary: 2 passed in 1.3 s (`desktop-light`). First attempt failed before launch on a missing Chromium build (1217), since downloaded. No session stop signal. Details in `gates/G0.md`. |
-| G0 | green | 1 | (scaffold commit) | `check-phase-gate.sh --gate G0`. Assumptions and the Testing review are in `gates/G0.md`: proceed with conditions. |
+| S01 | green | 1 | c50c24e | Pack unpacked to `workbench/clear-ui-pack/`; four JSON contracts copied to `docs/design/ux-interface/clear-ui/`. |
+| S02 | green | 1 | c50c24e | `ORDER.txt` (146 steps), templates, `_locked-design.md`, gate script with all guards, runner rule `Code/.cursor/rules/forge-lenses-clear-ui-pdca.mdc`. |
+| S03 | green | 1 | c50c24e | `IMPLEMENTATION-MAP.md`; leaf files A01 to A06 pass `--lint`. |
+| S04 | green | 1 | c50c24e | Fixture builder, fake workcell, fake Fleet, launcher, Playwright config, `helpers.ts`. `python3 -m pytest tests/test_clear_ui_fixture_workspace.py -q`: 7 passed. |
+| S05 | green | 2 | c50c24e | Canary: 2 passed in 1.3 s (`desktop-light`). First attempt failed before launch on a missing Chromium build (1217), since downloaded. No session stop signal. Details in `gates/G0.md`. |
+| G0 | green | 1 | c50c24e | `check-phase-gate.sh --gate G0`. Assumptions and the Testing review are in `gates/G0.md`: proceed with conditions. |
 
 ## P1 Read model (backend)
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| A01 | ready | 0 | | column-to-phase mapping |
+| A01 | green | 1 | bba4282 | Column-to-phase mapping. 9 tests passed; gate ok; diff read by Fable, no deviation. |
 | A02 | ready | 0 | | next-action resolver |
 | A03 | ready | 0 | | requirement and plan revision hashes |
 | A04 | ready | 0 | | list read model |
