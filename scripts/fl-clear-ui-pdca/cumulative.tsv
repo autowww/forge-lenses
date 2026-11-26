@@ -74,3 +74,8 @@ C02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.tsx	aria-l
 C02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.test.tsx	nothing on the card is draggable
 C02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.test.tsx	places every requirement in the cell of its phase, once
 C02	lenses-enterprise/src/features/clear/styles/featureStyles.test.ts	takes its colours from the tokens
+C03	lenses-enterprise/src/features/clear/requirements/flowModel.ts	^export function lanesFor
+C03	lenses-enterprise/src/features/clear/requirements/FlowCell.tsx	^export function FlowCell
+C03	lenses-enterprise/src/features/clear/requirements/Swimlane.tsx	^export function Swimlane
+C03	lenses-enterprise/src/features/clear/requirements/Swimlane.test.tsx	no grouping drops or repeats a requirement
+C03	lenses-enterprise/src/features/clear/requirements/Swimlane.test.tsx	changing the grouping expands every lane again
