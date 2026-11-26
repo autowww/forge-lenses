@@ -16,7 +16,7 @@ import { expect, test as base, type APIRequestContext, type Locator, type Page }
 export type ClearOptions = {
   /** Clear UI flag in localStorage before the app loads: 'on' sets '1', 'off' sets '0', 'unset' leaves it alone. */
   clearFlag: 'on' | 'off' | 'unset'
-  /** Theme stored before the app loads. */
+  /** Theme stored before the app first loads in a context; later loads keep whatever the app stored. */
   clearTheme: 'light' | 'dark'
 }
 
@@ -84,7 +84,10 @@ export const test = base.extend<ClearOptions & ClearFixtures>({
         try {
           if (flag === 'on') window.localStorage.setItem('lenses_clear_ui', '1')
           if (flag === 'off') window.localStorage.setItem('lenses_clear_ui', '0')
-          window.localStorage.setItem('lenses_clear_theme', theme)
+          // Seed once per context: a theme the test toggles must survive a reload.
+          if (window.localStorage.getItem('lenses_clear_theme') === null) {
+            window.localStorage.setItem('lenses_clear_theme', theme)
+          }
         } catch {
           /* storage unavailable on about:blank */
         }

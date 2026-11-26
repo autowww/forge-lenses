@@ -49,7 +49,16 @@ New package `lenses/requirements/`. `lenses/serve.py` (about 6,700 lines) gets t
 
 ## Frontend
 
-Everything new under `lenses-enterprise/src/features/clear/`. Edited existing files: `util/lensesStudioFlags.ts` (B01), `components/Layout.tsx` (B03), `App.tsx` (B06, C07 and later page assemblies), `nav/destUxRoutes.ts` (B06, J05).
+Everything new under `lenses-enterprise/src/features/clear/`. Edited existing files: `util/lensesStudioFlags.ts` (B01), `components/Layout.tsx` (B03), `App.tsx` (B06, C07 and later page assemblies), `pages/ShipPage.tsx` (B06), `nav/destUxRoutes.ts` (J05; B06 calls it and leaves it unchanged).
+
+### Known gaps in the clear shell (P2)
+
+| Gap | Effect | Handled in |
+|---|---|---|
+| No Electron drag region or window controls in `TopBar`. | In the desktop app the clear shell's window cannot be dragged by its top bar. The flag is off by default and is not auto-enabled in Electron, so nobody meets this unasked. | P11 hardening, before the P12 flip |
+| No host for the traceability drawer or the copilot rail. | A legacy page that opens either gets nothing inside the clear shell. | The pages that open them are replaced in P6 and P8; P11 checks none is left |
+| Fourteen legacy routes are declared `fold` and still serve the old page at the old path (`legacyRouteOutcomes.ts`). | The old screens stay reachable by URL inside the clear shell. | P6, P8 and P9 turn each into a redirect; a P11 check requires none pending |
+| `/plan?id=…` lands on the record's default section, not on `/plan`. | One more click to reach the plan. | P6, when the sections exist |
 
 | Area | Leaves | New files | Supersedes (deleted in P13) |
 |---|---|---|---|

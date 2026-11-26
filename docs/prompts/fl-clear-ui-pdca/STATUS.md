@@ -30,24 +30,24 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | A-T1 | green | 1 | 3ed9903 | `read-model.api.spec.ts`, 20 scenarios, one test each. |
 | A-T2 | green | 1 | 3ed9903 | 20 passed, 0 failed, 8.2 s. No finding from the run. |
 | A-T3 | green | 1 | 3ed9903 | Fable raised F-A-001 from a live record (absolute host path in `run.request_path`); fixed with unit tests. |
-| A-T4 | green | 1 | (G1 commit) | `A-X01` added; 21 passed, 0 failed, 8.3 s. F-A-001 closed. |
-| G1 | green | 1 | (G1 commit) | `check-phase-gate.sh --gate G1`. Evidence and the Architecture review are in `gates/G1.md`: proceed. Full Python suite is the operator's to run. |
+| A-T4 | green | 1 | 68c1a7b | `A-X01` added; 21 passed, 0 failed, 8.3 s. F-A-001 closed. |
+| G1 | green | 1 | 68c1a7b | `check-phase-gate.sh --gate G1`. Evidence and the Architecture review are in `gates/G1.md`: proceed. Full Python suite is the operator's to run. |
 
 ## P2 Shell and tokens (frontend)
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| B01 | planned | 0 | | flag |
-| B02 | planned | 0 | | scoped tokens and primitives |
-| B03 | planned | 0 | | ClearShell, PrimaryNav, TopBar, Layout precedence |
-| B04 | planned | 0 | | MobileNav, breakpoints, skip link |
-| B05 | planned | 0 | | Dialog primitive and theme toggle |
-| B06 | planned | 0 | | new routes and panel redirects |
-| B07 | planned | 0 | | 64-route coverage test |
-| B-T1 | planned | 0 | | specs (Grok) |
-| B-T2 | planned | 0 | | run and findings (Grok) |
-| B-T3 | planned | 0 | | remediation (Fable) |
-| B-T4 | planned | 0 | | re-test (Grok) |
+| B01 | ready | 0 | | flag |
+| B02 | ready | 0 | | scoped tokens and primitives |
+| B03 | ready | 0 | | ClearShell, PrimaryNav, TopBar, Layout precedence |
+| B04 | ready | 0 | | MobileNav, breakpoints, skip link |
+| B05 | ready | 0 | | Dialog primitive and theme toggle |
+| B06 | ready | 0 | | new routes and panel redirects |
+| B07 | ready | 0 | | 64-route coverage test |
+| B-T1 | ready | 0 | | specs (Grok) |
+| B-T2 | ready | 0 | | run and findings (Grok) |
+| B-T3 | ready | 0 | | remediation (Fable) |
+| B-T4 | ready | 0 | | re-test (Grok) |
 | G2 | planned | 0 | | gate |
 
 ## P3 Requirements flow (frontend)
