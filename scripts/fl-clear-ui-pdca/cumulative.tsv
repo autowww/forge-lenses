@@ -211,3 +211,9 @@ F04	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	ur
 F04	lenses-enterprise/src/features/clear/api/requirementActions.ts	spec_excerpt: textField\(body.spec_excerpt\)
 F04	lenses-enterprise/src/features/clear/requirement/PlanSection.test.tsx	test_the_spec_is_plain_text
 F04	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	This requirement has no plan text on its record.
+F05	lenses-enterprise/src/features/clear/requirement/BuildSection.tsx	export function BuildSection
+F05	lenses-enterprise/src/features/clear/requirement/BuildSection.tsx	The work has not started yet.
+F05	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	element/event
+F05	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	Start the run
+F05	lenses-enterprise/src/features/clear/api/requirementActions.ts	function runOf
+F05	lenses-enterprise/src/features/clear/requirement/BuildSection.test.tsx	test_assign_posts_only_after_confirm
