@@ -15,6 +15,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     type = 'button',
     disabled,
     onClick,
+    onPointerDown,
     children,
     ...rest
   },
@@ -37,6 +38,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={isDisabled}
       aria-describedby={hasReason ? reasonId : rest['aria-describedby']}
       onClick={isDisabled ? undefined : onClick}
+      onPointerDown={(event) => {
+        if (!isDisabled) event.currentTarget.focus()
+        onPointerDown?.(event)
+      }}
     >
       {children}
     </button>
