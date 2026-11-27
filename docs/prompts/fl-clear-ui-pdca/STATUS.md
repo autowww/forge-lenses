@@ -133,9 +133,9 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | H03 | green | 1 | 14df206 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 10 passed in 0.11 s. A fix fails verify and retries assign. A release request leaves deploy current. |
 | H04 | green | 1 | 6f0b6f9 | Grok 4.7 High. The hook was first placed after a handler that already answers every /api/agents path. Fable moved it ahead of that prefix. Fable re-ran: 5 passed in 0.9 s. The catalog freshness test passed. Queues follow the ledger, and the orphan run is the only unlinked run. |
 | H-T1 | green | 1 | e1cfe83 | Grok 4.7 High: `process.api.spec.ts`, 5 tests, one per scenario H-S01 to H-S05. No Playwright in T1. Fable read the spec. |
-| H-T2 | ready | 0 | | run and findings (Grok) |
-| H-T3 | planned | 0 | | remediation (Fable) |
-| H-T4 | planned | 0 | | re-test (Grok) |
+| H-T2 | green | 1 | | Grok 4.7 High: process spec 5 passed in 4.7 s; actions spec 13 passed in 5.7 s. No finding. `findings/H.md`. |
+| H-T3 | green | 1 | | Fable: no open finding. No product change. |
+| H-T4 | ready | 0 | | re-test (Grok) |
 | G7 | planned | 0 | | gate |
 
 ## P8 Agents and Release (frontend)
