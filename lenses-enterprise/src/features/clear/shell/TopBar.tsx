@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { Guide } from '../guide/Guide'
 import { GlobalSearch } from '../search/GlobalSearch'
 import { SETTINGS_DESTINATION, currentDestination } from './clearNav'
 import { DestinationIcon } from './DestinationIcon'
@@ -21,6 +22,7 @@ export function TopBar({ theme, onToggleTheme }: { theme: ClearTheme; onToggleTh
       <p className="lc-topbar__context">{current?.label ?? ''}</p>
       <div className="lc-topbar__actions">
         <GlobalSearch />
+        <Guide />
         <button
           type="button"
           className="lc-icon-button"
