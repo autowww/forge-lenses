@@ -1,0 +1,1 @@
+import{n as e}from"./pages-DCMSCdbQ.js";export{e as WikiPage};
