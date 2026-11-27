@@ -1,1 +1,0 @@
-import{y as e}from"./pages-COqnEU2b.js";export{e as RequirementsPage};
