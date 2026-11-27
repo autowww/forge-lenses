@@ -231,3 +231,7 @@ H02	lenses/requirements/release.py	def request_release
 H02	lenses/requirements/mutations.py	"release": request_release
 H02	lenses/requirements/record.py	release_snapshot\(events\)
 H02	tests/test_requirements_release.py	test_evidence_for_another_commit_is_refused
+H03	lenses/requirements/process.py	def node_states
+H03	lenses/requirements/process.py	NODE_IDS
+H03	tests/test_requirements_process_nodes.py	test_a_fix_fails_verify_and_retries_assign
+H03	tests/test_requirements_process_nodes.py	test_a_release_request_is_on_deploy
