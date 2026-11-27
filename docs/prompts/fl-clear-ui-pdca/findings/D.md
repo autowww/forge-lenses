@@ -4,9 +4,11 @@ Run: 2026-11-27, 2 commands, passed 43, failed 1.
 
 | id | scenario | severity | status | class | fix commit | re-test |
 |---|---|---|---|---|---|---|
-| F-D-001 | D-S22 | major | fixed | product defect | `70dac46` | |
-| F-D-002 | (Fable's read of D10) | minor | fixed | product defect | `597ad78` | unit test only |
-| F-D-003 | (security review, G4) | major | fixed | product defect | `b4d09b1` | unit test only |
+| F-D-001 | D-S22 | major | closed | product defect | `70dac46` | passed |
+| F-D-002 | (Fable's read of D10) | minor | closed | product defect | `597ad78` | unit test only |
+| F-D-003 | (security review, G4) | major | closed | product defect | `b4d09b1` | unit test only |
+
+Re-test: 2026-11-27, 2 commands, passed 44, failed 0.
 
 ## F-D-001
 
@@ -17,7 +19,7 @@ Run: 2026-11-27, 2 commands, passed 43, failed 1.
 - Evidence: `lenses-enterprise/test-results/clear-ui/ledger-guards.api-ledger-a-0f5f8-different-keys-approve-once-api/error-context.md` (and `trace.zip` in that directory), printed by the ledger-guards run. The following read-model command uses the same Playwright output directory, so those files may no longer be on disk. The values above are what that command printed.
 - Suspected area: `lenses/requirements/mutations.py` (`evidence/approve`) together with the `action_not_available` check in `lenses/requirements/approvals.py`, when several different idempotency keys are in flight.
 - Triage (Fable): product defect. Each request built the record, checked the next action and appended, with nothing holding the three together, so requests that arrived together were all checked against the record from before any append. Reproduced below HTTP with five threads (`[200, 200, 200, 409, 409]`). Fix: the record read, the ledger check for the key, the action and the record after it run under one lock per requirement (`_decision_lock` in `mutations.py`). Unit test `test_requests_at_once_with_different_keys_approve_once`.
-- Re-test: (appended in T4)
+- Re-test: passed, 2026-11-27, ✓  22 [api] › e2e/clear-ui/ledger-guards.api.spec.ts:808:3 › ledger and guards › D-S22 requests at once with different keys approve once (181ms)
 
 ## F-D-002
 

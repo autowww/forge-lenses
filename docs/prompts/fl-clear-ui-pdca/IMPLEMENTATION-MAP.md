@@ -14,8 +14,9 @@ New package `lenses/requirements/`. `lenses/serve.py` (about 6,700 lines) gets t
 | `read_model.py` | A04 | `split_key()`, `make_key()`, `discover_repos()`, `run_summary()`, `build_requirements_list()` | `build_epic_spec_board_payload`, `lenses.epic_apply.runner.epic_run_dir` and `load_workcell_result`, `lenses.scan.git_info` |
 | `record.py` | A05 | `build_requirement_record()` | `build_epic_hub_payload`, `read_model` |
 | `http.py` | A06 | `handle_requirements_get()` | pattern of `lenses/deploy_orchestrator/http.py` |
-| `ledger.py` | D01 | `ledger_path()`, `read_events()`, `append_event()`, `find_by_idempotency_key()` | `.lenses-local/` convention, `read_model.split_key` |
-| `approvals.py` | D02, D03, D06 | `ActionRefused`, `approve_plan()`, `approve_evidence()`, validity of each approval | `ledger.py`, the record from `record.py` |
+| `keys.py` | (Fable, before D06) | `make_key()`, `split_key()`; the read model re-exports both | — |
+| `ledger.py` | D01 | `ledger_path()`, `read_events()`, `append_event()`, `find_by_idempotency_key()` | `.lenses-local/` convention, `keys.split_key` |
+| `approvals.py` | D02, D03, D06, D08 | `ActionRefused`, `approve_plan()`, `approve_evidence()`, `approvals_from()`, `evidence_is_approved()`, `plan_approval_is_outdated()` | `ledger.py`, the record from `record.py` |
 | `idempotency.py` | D04 | key check, fingerprint, store and replay | — |
 | `access.py` | D05 | `RepoAccess`, `open_access()`, `resolve_access()` | `lenses.serve_rbac.project_access_bundle` and `resolve_facilitator_login`, `lenses.shell_actions.client_may_run_shell_actions` |
 | `read_model.py`, `record.py`, `http.py` | D09 | the list, the record and the GET handler take access per repository | `access.py` |
@@ -50,6 +51,25 @@ New package `lenses/requirements/`. `lenses/serve.py` (about 6,700 lines) gets t
 | Dual-wiki freshness falls back to handbook shells under `~/Code` when a proposal has no `## Dual wiki` table, so staleness can depend on the machine. | `lenses/dual_wiki.py` `_resolve_workspace_paths` | Fixtures always declare the table; E05 reports which shell was checked |
 | `openspec validate` runs when the CLI is on `PATH` and a file check is used otherwise, so a change's column can differ between environments. | `lenses/epic_spec_board.py` `_openspec_validate_ok` | Tests pin the file check (`tests/clear_ui_ws.py`); the fixture service runs with a minimal `PATH` |
 | `do_GET` hands `handle_deploy_get` the path without its query string. To be verified at G6. | `lenses/serve.py` `/api/deploy` hook | Its own leaf before P7 if confirmed |
+
+### Known gaps after the ledger and guards (P4)
+
+Import order of the package, with no cycle: `keys` ← `ledger` ← `approvals` ← `read_model` ← `record` ← `http`, `mutations`. A new module that the read model needs must sit below `read_model` in this order.
+
+| Gap | Effect | Handled in |
+|---|---|---|
+| `do_OPTIONS` allows the headers `Content-Type, Accept, Cookie` only. | A POST with `Idempotency-Key` from the Vite dev server (another origin, `LENSES_ALLOW_DEV_CORS`) fails its preflight. The built bundle is same-origin and is not affected. | E09, with a test: add `Idempotency-Key` to the allowed headers of the dev-only preflight |
+| The next action is computed for a caller who may mutate; a caller who may not gets `allowed: false` and the read-only sentence, whatever the reason was. | A person who only has to sign in is told they have read-only access. | F02 (`NextAction` panel): the record carries `can_mutate`; P10 adds the sign-in hint. The POST already answers `403 sign_in_required` |
+| `evidence.approve` is offered as allowed whenever the requirement is in review, and the server refuses with `409 run_not_passed` or `409 no_run` when the run did not pass. | The button can be pressed and then shows a refusal. | E-design for P5: the resolver takes the run into account, so button and guard agree before F02 wires the button |
+| A caller without a session on a workspace with an enforced policy gets an empty list and nothing that says why. | Looks like an empty workspace. | P10 (sign-in hint in the shell) |
+| The decision lock (F-D-001) is inside the server process. | A second process writing the same ledger (a second Studio on the same workspace, or a future worker) is not excluded. One Studio per workspace is the supported setup. | P7 decides whether the release worker writes the ledger itself or through the server; if itself, the lock becomes a file lock |
+| The idempotency store is never pruned and keeps each answer (a whole record) per key. | The file grows with every decision. Slow growth: one entry per decision a person makes. | P11: prune entries older than 24 hours on write |
+| The ledger keeps the idempotency key in clear text; the idempotency store keeps its hash. Events served by the API leave the key out. | A person who can read `.lenses-local/` can read old keys. They are single-use and name nothing. | Accepted |
+| The ledger is an append-only file with no hash chain; a line that does not parse is skipped. | A person with write access to the workspace can edit history, exactly as they can edit the WBS. A skipped approval makes the requirement need approval again (fails safe). | Accepted for a local-first tool; stated in the ADR (P12) |
+| Behind a reverse proxy every client looks like the loopback client. | With an unenforced policy every visitor acts as `local-dev@lenses.loopback`. Existing Studio behavior. | P12 docs: a proxied deployment enforces the access policy. Whether `deploy/user-gateway` already forces this was not checked; P11 checks it |
+| In the review column a valid evidence approval decides before stale docs are looked at. | A requirement whose docs went stale after approval shows as ready to release. | P7 release guard checks docs freshness itself |
+| A charge made before this program has no plan approval in the ledger and stays `ready`. | Old charges are not sent back to approval. | Accepted; revisit at G12 with the operator's real workspace |
+| The record reads the ledger twice in one request (state, then approvals), and the list reads it once per requirement in `charged` or `verify`. | A few small file reads per request. | Measured at G6 with the record's polling |
 
 ## Frontend
 

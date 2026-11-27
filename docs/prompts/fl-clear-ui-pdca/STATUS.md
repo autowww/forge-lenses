@@ -86,8 +86,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | D-T1 | green | 1 | 9f9b5d3 | Grok 4.7 High: `ledger-guards.api.spec.ts`, 23 tests, one per scenario D-S01 to D-S23; type check passed; Fable read the spec. Stage file `D-T-ledger-guards.md`. Fable prepared the fixture first: two sessions for the fixture Studio (`--sessions`), and helpers for POST, access policy, file edits and reset. |
 | D-T2 | green | 1 | | Grok 4.7 High: ledger-guards 22 passed, 1 failed in 4.1 s; read-model 21 passed in 3.2 s after it. One finding, F-D-001 (major). `findings/D.md`. |
 | D-T3 | green | 1 | b4d09b1 | Fable: F-D-001 `70dac46` (one decision at a time per requirement), F-D-002 `597ad78` (answer sent once; Fable's read), F-D-003 `b4d09b1` (no decision without a name; security review). Each unit test run once without its fix. 77 passed in 14.0 s for mutations, access and per-caller. |
-| D-T4 | ready | 0 | | re-test (Grok) |
-| G4 | planned | 0 | | gate |
+| D-T4 | green | 1 | | Grok 4.7 High: ledger-guards 23 passed in 3.2 s, read-model 21 passed in 5.0 s; D-S22 passed; no new finding. |
+| G4 | green | 1 | | `gates/G4.md`. Architecture and Security review; one finding from the review fixed (F-D-003). Full Python suite not run by the agent; operator command is in the gate file. |
 
 ## P5 Actions (backend)
 
