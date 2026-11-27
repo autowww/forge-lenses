@@ -28,3 +28,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.lc-criteria {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-criteria li + li {
+  margin-top: var(--lc-space-2);
+}

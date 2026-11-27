@@ -4,6 +4,7 @@ import { postRequirementAction, type RequirementRecord } from '../api/requiremen
 import { requirementPath, SECTION_IDS, type SectionId } from '../api/requirements'
 import { Button } from '../ui/Button'
 import { StatePanel } from '../ui/StatePanel'
+import { DefineSection } from './DefineSection'
 import { useRequirement } from './useRequirement'
 import '../styles/clear-page.css'
 import '../styles/clear-record.css'
@@ -185,7 +186,11 @@ export function RequirementWorkspace() {
       </nav>
       <section>
         <h2>{open?.label}</h2>
-        <p>{NOT_BUILT}</p>
+        {urlSection === 'overview' ? (
+          <DefineSection outcome={record.outcome} />
+        ) : (
+          <p>{NOT_BUILT}</p>
+        )}
       </section>
       <NextStep
         record={record}
