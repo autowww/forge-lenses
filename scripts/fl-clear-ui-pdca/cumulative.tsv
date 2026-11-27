@@ -239,3 +239,9 @@ H04	lenses/requirements/process.py	def handle_process_get
 H04	lenses/requirements/process.py	def build_process
 H04	lenses/serve.py	path == "/api/agents/process"
 H04	tests/test_requirements_process_get.py	test_the_process_route_is_dispatched_before_the_agents_prefix
+J01	lenses-enterprise/src/features/clear/requirement/ReleaseSection.tsx	export function ReleaseSection
+J01	lenses-enterprise/src/features/clear/requirement/ReleaseSection.tsx	A release has been requested.
+J01	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	Request release
+J01	lenses-enterprise/src/features/clear/api/requirementActions.ts	export function releaseOf
+J01	lenses-enterprise/src/features/clear/requirement/ReleaseSection.test.tsx	test_release_of_drops_anything_except_state_run_and_commit
+J01	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	test_release_posts_only_after_confirm
