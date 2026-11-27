@@ -43,7 +43,7 @@ Footer: `Cancel` and `Link run`. Confirm posts once through `postRequirementActi
 ## Denylist
 
 - Any file not in the allowlist, including `ProcessMap.tsx`, `App.tsx`, and `AgentsPage.tsx`.
-- Any assertion in `ProcessMap.test.tsx` other than the one `unlinked_runs: []` named above.
+- Any assertion in `ProcessMap.test.tsx` other than the `unlinked_runs` lines named in the Adjust log.
 - Fetching any URL other than the one call inside `postRequirementAction`.
 - Rendering `commit`, `request_path`, a filesystem path, or a home directory.
 - `sessionStorage`, or a requirement key read from browser storage.
@@ -118,4 +118,4 @@ OPEN QUESTIONS:
 
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
-- (none)
+- Attempt 1. The check stayed red at `expect(model).not.toHaveProperty('unlinked_runs')`. That line was written when the field was ignored. `processOf` now returns the field, and the expected object already has `unlinked_runs: []`. Delete only that `not.toHaveProperty('unlinked_runs')` line. Keep `expect(model.nodes[0]?.queue[0]).not.toHaveProperty('request_path')`. Do not change the implementation. Run the check, then the gate.
