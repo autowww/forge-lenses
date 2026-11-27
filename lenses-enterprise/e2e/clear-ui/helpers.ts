@@ -1,4 +1,6 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test as base, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 
@@ -298,9 +300,35 @@ export function editFixtureFile(relative: string, change: (text: string) => stri
 }
 
 /**
- * Put the fixture workspace back as the service built it: edited files restored, no ledgers, no stored
- * idempotency answers, no access policy. A spec that mutates calls this in `beforeEach` and in `afterAll`,
- * so the specs that only read keep seeing the oracle table.
+ * Put one fixture repository back to the commit the service built.
+ * `UNCOMMITTED.txt` stays: it is the marker that makes `beta` dirty on purpose.
+ */
+function restoreBuiltRepo(name: string): void {
+  const repo = path.join(fixtureInfo().workspace, name)
+  execFileSync('git', ['-C', repo, 'checkout', '--', '.'], { stdio: 'ignore' })
+  execFileSync('git', ['-C', repo, 'clean', '-fd', '-e', 'UNCOMMITTED.txt'], { stdio: 'ignore' })
+}
+
+/**
+ * The run directory is not in git. The first reset of a workspace copies it aside, and every reset
+ * puts that copy back, including a run request a link had stamped.
+ */
+function restoreEpicRuns(): void {
+  const live = path.join(localDir(), 'epic-runs')
+  const snap = path.join(
+    '/tmp',
+    `fl-clear-ui-runs-${createHash('sha1').update(fixtureInfo().workspace).digest('hex')}`,
+  )
+  if (!existsSync(snap)) cpSync(live, snap, { recursive: true })
+  rmSync(live, { recursive: true, force: true })
+  cpSync(snap, live, { recursive: true })
+}
+
+/**
+ * Put the fixture workspace back as the service built it: edited files restored, repositories back at
+ * their built commit, run directory restored, no ledgers, no stored idempotency answers, no access policy.
+ * A spec that mutates calls this in `beforeEach` and in `afterAll`, so the specs that only read keep
+ * seeing the oracle table.
  */
 export function resetRequirementsState(): void {
   const backups = path.join(localDir(), SPEC_BACKUPS)
@@ -310,6 +338,8 @@ export function resetRequirementsState(): void {
     }
     rmSync(backups, { recursive: true, force: true })
   }
+  for (const name of ['alpha', 'beta']) restoreBuiltRepo(name)
+  restoreEpicRuns()
   for (const name of ['requirements', 'requirements-idempotency']) {
     rmSync(path.join(localDir(), name), { recursive: true, force: true })
   }
