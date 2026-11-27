@@ -119,10 +119,10 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | F05 | green | 1 | 9b0fdf5 | Grok 4.7 High, one attempt. Accepted: line counts were read with git diff --numstat, which did not change files. Fable re-ran: 29 passed in 2.0 s. Build shows the run, records one prepare or copy, and assign posts only after confirm. |
 | F06 | green | 1 | ca74320 | Grok 4.7 High. The first check failed because the old evidence test still expected an immediate post. Fable updated that one test to confirm in the dialog. Fable re-ran: 31 passed in 1.9 s. Review names the run and the documentation, and evidence posts only after confirm. |
 | F-T1 | green | 1 | 4e96d77 | Grok 4.7 High: `requirement.browser.spec.ts`, 11 tests, one per scenario F-S01 to F-S11. No `e2e/clear-ui/tsconfig.json`, so the type check was not run. Fable read the spec. |
-| F-T2 | planned | 0 | | run and findings (Grok) |
-| F-T3 | planned | 0 | | remediation (Fable) |
-| F-T4 | planned | 0 | | re-test (Grok) |
-| G6 | planned | 0 | | gate |
+| F-T2 | green | 1 | | Grok 4.7 High: requirement spec 9 passed, 2 failed (49.7 s). Two blockers, both a hidden splash heading. |
+| F-T3 | green | 1 | e814511 | A hidden splash keeps the word Studio as a paragraph. The visible splash still has one heading. Splash unit test: 2 passed. Studio bundle 1.0.117. |
+| F-T4 | green | 1 | | Grok 4.7 High: requirement spec 11 passed, 0 failed (27.5 s). No open finding. |
+| G6 | green | 1 | | UX review. Two findings, both fixed. Recommendation: Proceed. `gates/G6.md`. |
 
 ## P7 Release and process (backend)
 

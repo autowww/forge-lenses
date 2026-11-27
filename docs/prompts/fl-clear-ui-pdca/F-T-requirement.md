@@ -104,4 +104,4 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- Round 1: F-F-001 and F-F-002 are one product defect. A hidden splash kept an `h1`, so the requirement page had two headings. Fix `e814511` leaves the splash word as a paragraph while the splash is hidden, and the visible splash still has one heading. Re-test `lenses-enterprise/e2e/clear-ui/requirement.browser.spec.ts` on `desktop-light`. The fixture was restarted after Studio 1.0.117 was built.
