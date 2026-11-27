@@ -78,8 +78,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | D03 | green | 1 | b52119b | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 21 passed in 4.0 s (the ten D02 tests unchanged), gate ok; diff read. |
 | D04 | green | 1 | a34bdaa | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 16 passed in 0.2 s, gate ok; diff read. |
 | D05 | green | 1 | 5b5ccb9 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 16 passed in 2.7 s, gate ok; both files read. The GET wiring is D09. |
-| D06 | ready | 0 | | approval validity in the read model. Before the leaf, Fable moved `make_key`/`split_key` to `keys.py` (82af2e4, no behavior change, 76 tests re-run) so the read model can read approvals without an import cycle. |
-| D07 | planned | 0 | | task checkboxes are not part of the plan revision (added at G3) |
+| D06 | green | 1 | fe9c8f8 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 52 passed in 9.2 s, gate ok; diff and tests read. Note for G4: the record reads the ledger twice in one request (item, then approvals). Before the leaf, Fable moved `make_key`/`split_key` to `keys.py` (82af2e4, no behavior change, 76 tests re-run) so the read model can read approvals without an import cycle. |
+| D07 | ready | 0 | | task checkboxes are not part of the plan revision (added at G3) |
 | D08 | planned | 0 | | a changed plan returns a charged requirement to approval (added at G3) |
 | D09 | planned | 0 | | the list and the record answer per caller, `can_mutate` per repository (split from D05 when its leaf was written: seven files) |
 | D10 | planned | 0 | | mutation pipeline and the evidence approval route (added at G3) |

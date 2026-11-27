@@ -129,3 +129,8 @@ D05	lenses/requirements/access.py	def resolve_access\(
 D05	lenses/requirements/access.py	def open_access\(
 D05	tests/test_requirements_access.py	def test_a_viewer_reads_and_cannot_mutate
 D05	tests/test_requirements_access.py	def test_a_member_of_one_repository_cannot_read_another
+D06	lenses/requirements/approvals.py	def approvals_from\(
+D06	lenses/requirements/read_model.py	evidence_approved=evidence_approved
+D06	lenses/requirements/record.py	if name != "idempotency_key"
+D06	tests/test_requirements_validity.py	def test_a_changed_requirement_invalidates_the_approval_and_keeps_it
+D06	tests/test_requirements_validity.py	def test_reading_creates_no_ledger
