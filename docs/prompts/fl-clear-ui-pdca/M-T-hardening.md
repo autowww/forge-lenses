@@ -99,4 +99,10 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- Next command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/hardening.browser.spec.ts --project=desktop-light`
+- Round 1: `hardening.browser.spec.ts --project=desktop-light` passed 3, failed 0, 10.0s. No findings. Studio 1.0.125.
+- Round 2: `hardening.browser.spec.ts --project=desktop-dark` passed 3, failed 0, 10.1s. No findings.
+- Round 3: `hardening.browser.spec.ts --project=tablet-light` passed 3, failed 0, 9.8s. No findings.
+- Round 4: `hardening.browser.spec.ts --project=tablet-dark` passed 3, failed 0, 10.5s. No findings.
+- Round 5: `hardening.browser.spec.ts --project=mobile-light` passed 3, failed 0, 11.3s. No findings.
+- Round 6: `hardening.browser.spec.ts --project=mobile-dark` passed 3, failed 0, 10.9s. No findings. Hardening spec is green on all six browser projects.
+- Next command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/keyboard.browser.spec.ts --project=desktop-light`
