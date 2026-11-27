@@ -14,12 +14,15 @@ New package `lenses/requirements/`. `lenses/serve.py` (about 6,700 lines) gets t
 | `read_model.py` | A04 | `split_key()`, `make_key()`, `discover_repos()`, `run_summary()`, `build_requirements_list()` | `build_epic_spec_board_payload`, `lenses.epic_apply.runner.epic_run_dir` and `load_workcell_result`, `lenses.scan.git_info` |
 | `record.py` | A05 | `build_requirement_record()` | `build_epic_hub_payload`, `read_model` |
 | `http.py` | A06 | `handle_requirements_get()` | pattern of `lenses/deploy_orchestrator/http.py` |
-| `ledger.py` | D01 | append, read, sequence numbers | `.lenses-local/` convention |
-| `approvals.py` | D02, D03, D06 | plan and evidence approvals, validity | `revisions.py`, `ledger.py` |
-| `idempotency.py` | D04 | key store and replay | — |
-| `http.py` | D05 | role guard, `can_mutate` | `lenses.serve_rbac.project_access_bundle`, `lenses.shell_actions.client_may_run_shell_actions` |
+| `ledger.py` | D01 | `ledger_path()`, `read_events()`, `append_event()`, `find_by_idempotency_key()` | `.lenses-local/` convention, `read_model.split_key` |
+| `approvals.py` | D02, D03, D06 | `ActionRefused`, `approve_plan()`, `approve_evidence()`, validity of each approval | `ledger.py`, the record from `record.py` |
+| `idempotency.py` | D04 | key check, fingerprint, store and replay | — |
+| `access.py` | D05 | `RepoAccess`, `resolve_access()`; the GET handlers and the read model take access per repository | `lenses.serve_rbac.project_access_bundle` and `resolve_facilitator_login`, `lenses.shell_actions.client_may_run_shell_actions` |
+| `revisions.py` | D07 | a ticked task does not change `plan_revision` | — |
+| `phase.py`, `read_model.py` | D08 | `charged` with an outdated plan approval is `awaiting_approval` | `approvals.py` |
+| `mutations.py` | D09 | `handle_requirements_post()`: the pipeline of `_locked-design.md`, and `POST …/evidence/approve` | `access.py`, `idempotency.py`, `approvals.py`, `record.py` |
 | `create.py` | E01 | create requirement | `lenses.charge_mutate.scaffold_openspec_change` |
-| `actions.py` | E02 to E08 | plan request and approve, assign, fix, docs refresh, evidence approve, run link, Element event | `apply_epic_spec_transition`, `run_epic_apply`, `run_dual_wiki_refresh`, `lenses.epic_hub_dialog` |
+| `actions.py` | E02 to E05, E07, E08 | plan request and approve, assign, fix, docs refresh, run link, Element event (evidence approval is D09) | `apply_epic_spec_transition`, `run_epic_apply`, `run_dual_wiki_refresh`, `lenses.epic_hub_dialog` |
 | `runs.py` | E07 | run discovery and linking | `.lenses-local/epic-runs/` |
 | `release.py` | H01, H02 | release state machine and endpoint | `lenses/deploy_orchestrator/` (`state.py`, `promote.py`, `rollback.py`, `feature_flag.py`) |
 | `process.py` | H03, H04 | process node state, `GET /api/agents/process` | `ledger.py`, `flow-map.json` |

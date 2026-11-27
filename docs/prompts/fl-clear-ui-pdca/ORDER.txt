@@ -61,6 +61,9 @@ D03 evidence approval bound to run and commit
 D04 Idempotency-Key store
 D05 role guard and can_mutate
 D06 approval validity in the read model
+D07 task checkboxes are not part of the plan revision
+D08 a changed plan returns a charged requirement to approval
+D09 mutation pipeline and the evidence approval route
 D-T1
 D-T2
 D-T3

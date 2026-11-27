@@ -73,12 +73,15 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| D01 | planned | 0 | | append-only ledger |
+| D01 | ready | 0 | | append-only ledger |
 | D02 | planned | 0 | | plan approval bound to revisions |
 | D03 | planned | 0 | | evidence approval bound to run and commit |
 | D04 | planned | 0 | | Idempotency-Key store |
 | D05 | planned | 0 | | role guard and can_mutate |
 | D06 | planned | 0 | | approval validity in the read model |
+| D07 | planned | 0 | | task checkboxes are not part of the plan revision (added at G3) |
+| D08 | planned | 0 | | a changed plan returns a charged requirement to approval (added at G3) |
+| D09 | planned | 0 | | mutation pipeline and the evidence approval route (added at G3) |
 | D-T1 | planned | 0 | | specs (Grok) |
 | D-T2 | planned | 0 | | run and findings (Grok) |
 | D-T3 | planned | 0 | | remediation (Fable) |
@@ -94,7 +97,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E03 | planned | 0 | | assign |
 | E04 | planned | 0 | | request fix |
 | E05 | planned | 0 | | refresh docs |
-| E06 | planned | 0 | | approve evidence |
+| E06 | planned | 0 | | approve evidence — delivered by D09 (amendment of 2026-11-27); set to n/a when D09 is green |
 | E07 | planned | 0 | | link run |
 | E08 | planned | 0 | | Element prepare and copy events |
 | E09 | planned | 0 | | API route catalog |

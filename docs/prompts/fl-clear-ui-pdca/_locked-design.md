@@ -75,6 +75,7 @@ Rules for `enabled` and `blocked_reason` (first match wins; `blocked_reason` is 
 - `plan_revision` = `sha256` over the sorted relative paths and bytes of every file under the change's `specs/` plus `tasks.md` and `design.md` when present. It is the empty string when there is no change folder or the folder has none of those files.
 - Both are lowercase hex truncated to 16 characters.
 - Line endings are normalised to `\n` before hashing so a checkout on another platform keeps the same revision.
+- In `tasks.md`, whether a task's checkbox is ticked is progress, not plan: `- [x]` and `- [ ]` hash the same (P4, D07). Any other change to the file changes the revision.
 - The Epic's WBS section runs from its `Epic:` heading to the next heading of the same or a higher level.
 
 ## Discovery and runs
@@ -152,6 +153,83 @@ Every mutation:
 
 Append-only JSON lines at `<workspace>/.lenses-local/requirements/<repo>/<EPIC>.events.jsonl`. One event per line: `{seq, ts, type, actor, key, requirement_revision, plan_revision, run_id, commit, correlation_id, idempotency_key, payload}`. Events are never rewritten or deleted; an approval that a later revision invalidates stays in the file and is reported as `valid: false`.
 
+Rules (P4):
+
+- `seq` starts at 1 and grows by one per event in that file. `ts` is UTC, `YYYY-MM-DDTHH:MM:SSZ`.
+- `type` is lowercase dotted (`plan.approved`, `evidence.approved`; P5 and P7 add theirs). `payload` is a JSON object.
+- One event is one `write` of one line, flushed and synced, under a lock held per file (a thread lock, and an advisory file lock where the platform has one).
+- A line that is not a JSON object is damage, not data: readers skip it, appends continue after it on a new line, and `seq` never repeats.
+- The repository and Epic id in the path come from a key that `split_key` accepted. Nothing else reaches the file system.
+
+## Access (P4)
+
+`lenses/requirements/access.py` answers one question per repository for one caller:
+
+| Field | Meaning |
+|---|---|
+| `can_read` | `project_access_bundle(...)["can_read_project"]` |
+| `can_mutate` | `can_read`, and the client passes `client_may_run_shell_actions`, and the bundle's `can_write_project` |
+| `reason` | empty, or `allowed_from_loopback_or_lenses_allow_actions`, or `read_only` — the first that applies, in that order |
+| `actor` | the session login; else `local-dev@lenses.loopback` for a loopback client of a workspace whose policy is not enforced; else `anonymous` |
+
+- A repository the caller cannot read is treated exactly like one that does not exist: absent from the list, `404 requirement_not_found` for its records and for mutations on them, with the same body.
+- The list carries `can_mutate` per repository (`repos[].can_mutate`); the top-level `can_mutate` is true when at least one listed repository can be mutated. Each requirement's next action is resolved with its own repository's access.
+- `errors[].error` in the list is the exception's type name only, like a failed request. The message stays on the server.
+
+## Approvals (P4)
+
+Two event types, both in `lenses/requirements/approvals.py`. Each function takes the fresh record of the requirement and refuses with a status, a code and a sentence; it appends nothing when it refuses.
+
+| | `plan.approved` | `evidence.approved` |
+|---|---|---|
+| Caller sends | `requirement_revision`, `plan_revision` | the same, plus `run_id`, `commit` |
+| Bound to | both revisions | both revisions, the run and its commit |
+| Required next action | `plan.approve`, enabled | `evidence.approve`, enabled |
+
+Checks, in this order; the first that fails answers:
+
+1. `400 missing_revision` — a required field is missing or empty.
+2. `409 stale_revision` — a revision differs from the record's; the body carries `current: {requirement_revision, plan_revision}`.
+3. `409 action_not_available` — the record's next action is another one, or it is not enabled; `detail` is the record's `blocked_reason` when it has one; the body carries `next_action`.
+4. Evidence only: `409 run_not_passed` when there is no run or its verdict is not `pass`; `409 run_has_no_commit` when the run reports no commit; `409 stale_evidence` when `run_id` or `commit` differs from the run's, with `current: {run_id, commit}`.
+
+Validity, computed on every read and never stored:
+
+- A plan approval is valid while both of its revisions equal the current ones.
+- An evidence approval is valid while both revisions equal the current ones, the current run has the same `run_id` and `commit`, and the run's verdict is `pass`.
+- An approval that is no longer valid stays in the ledger and in `approvals`, with `valid: false` and a sentence in `invalid_reason`.
+
+The record's `approvals` are `{kind: "plan"|"evidence", seq, ts, actor, requirement_revision, plan_revision, run_id, commit, valid, invalid_reason}`, oldest first. Its `events` are the ledger's events, oldest first.
+
+Effects on the phase mapping:
+
+- `verify` with a valid evidence approval is `release` / `release_ready` (the row above).
+- `charged` whose newest plan approval is not valid is `plan` / `awaiting_approval`: a plan that changed after approval is approved again before an agent is assigned. A `charged` requirement with no plan approval in its ledger (it was charged from the old board) stays `build` / `ready`.
+
+## Idempotency (P4)
+
+- Header `Idempotency-Key`: 8 to 128 characters of `A-Z a-z 0-9 . _ : -`. Missing is `400 idempotency_key_required`; any other value is `400 invalid_idempotency_key`.
+- The store is `<workspace>/.lenses-local/requirements-idempotency/<first two hex>/<sha256 of the key>.json`: `{fingerprint, status, body, created_at}`. The key itself is not stored.
+- The fingerprint is a hash of the actor, the request path and the body as canonical JSON. The same key with another fingerprint is `422 idempotency_key_reused`, and nothing is run.
+- A stored answer is replayed with its status and body and the header `Idempotent-Replay: true`. Answers of status 500 and above are not stored.
+- Two requests with the same key never run the action twice: the second waits for the first and replays it.
+- The ledger is the last word: if the requirement's ledger already holds an event with this key and the store has no answer (the server stopped between the two writes), the action is not run again; the answer is the fresh record, marked as a replay.
+
+## Mutation pipeline (P4)
+
+`lenses/requirements/mutations.py` runs every `POST /api/requirements/...` through these steps; the first that fails answers:
+
+1. Route and key: `404 not_found`, `400 invalid_key`.
+2. Client: `403 allowed_from_loopback_or_lenses_allow_actions`.
+3. Repository: `404 requirement_not_found` when it is unknown or the caller cannot read it; `403 read_only` when the caller cannot mutate it.
+4. Idempotency key: the two `400` answers above.
+5. Replay, or `422 idempotency_key_reused`.
+6. The fresh record (`404 requirement_not_found`), then the ledger check for this key.
+7. The action, with its own checks (for approvals, the list above).
+8. `200` with the fresh record.
+
+Answers from step 6 on are stored under the key. P4 routes one action through it, `POST /api/requirements/{key}/evidence/approve`; P5 adds the others.
+
 ## Production invariants
 
 Each has at least one automated negative test by gate G11 (matrix in leaf M05).
@@ -209,3 +287,6 @@ Lanes People, Agents, Workcells. Nodes `define`, `plan`, `approve`, `assign`, `e
 | 2026-11-26 | S02 | Initial version. | Program start. |
 | 2026-11-26 | S03 | `next_action` carries `section`. The record read model is its own module (`record.py`), and P5 actions share `actions.py`; the plan listed one `read_model.py`. | The frontend needs the section an action opens without a label lookup. Separate modules keep each file well inside the footprint band once approvals, events and release attach. |
 | 2026-11-26 | S03 | `requirement_revision` is always present for a known Epic; only `plan_revision` is empty without a change folder. | A draft requirement has no change folder yet and still needs a revision to bind "Create a plan" to. |
+| 2026-11-27 | G3 | Sections "Access", "Approvals", "Idempotency" and "Mutation pipeline" added, and the ledger rules. | P4 needs the order of checks and the stored shapes fixed before its leaves are written. |
+| 2026-11-27 | G3 | P4 gains three leaves: D07 (task checkboxes are not part of the plan revision), D08 (a `charged` requirement whose plan changed after approval returns to `awaiting_approval`) and D09 (the mutation pipeline with the evidence approval route). E06 in P5 is delivered by D09. | An agent ticks `tasks.md` while it builds, which would make every plan approval look outdated. "A changed revision invalidates readiness" needs a state the person can act on. The P4 test stage is over HTTP and needs one whole route; evidence approval is whole with the ledger and the read model alone, while plan approval also moves the Epic on the charge and stays in P5 (E02). |
+| 2026-11-27 | G3 | A repository the caller cannot read is answered like one that does not exist. `errors[].error` carries the exception type only. | Decided ahead of the G4 Security review (G1 concern 3): no repository name or host path reaches a caller who may not see it. |
