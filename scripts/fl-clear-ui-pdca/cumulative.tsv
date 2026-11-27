@@ -205,3 +205,9 @@ F03	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	De
 F03	lenses-enterprise/src/features/clear/api/requirementActions.ts	outcome: textField\(body.outcome\)
 F03	lenses-enterprise/src/features/clear/requirement/DefineSection.test.tsx	test_ask_is_an_error_and_is_not_sent
 F03	lenses-enterprise/src/features/clear/styles/clear-record.css	\.lc-criteria
+F04	lenses-enterprise/src/features/clear/requirement/PlanSection.tsx	export function PlanSection
+F04	lenses-enterprise/src/features/clear/requirement/PlanSection.tsx	What the plan covers
+F04	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	urlSection === 'plan'
+F04	lenses-enterprise/src/features/clear/api/requirementActions.ts	spec_excerpt: textField\(body.spec_excerpt\)
+F04	lenses-enterprise/src/features/clear/requirement/PlanSection.test.tsx	test_the_spec_is_plain_text
+F04	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	This requirement has no plan text on its record.
