@@ -417,6 +417,35 @@ def test_an_unexpected_error_is_500_without_the_message_and_is_not_stored(
     assert headers == {}
 
 
+def test_requests_at_once_with_different_keys_approve_once(ws: Path) -> None:
+    """F-D-001: the check of the next action and the append are one step per requirement."""
+    evidence = _evidence(ws)
+    callers = 5
+    start = threading.Barrier(callers)
+    answers: list[tuple[int, dict]] = []
+    guard = threading.Lock()
+
+    def approve(index: int) -> None:
+        start.wait(timeout=10)
+        _handled, status, body, _headers = _post(ws, APPROVE, evidence, key=f"idem-race-{index:04d}")
+        with guard:
+            answers.append((status, body))
+
+    threads = [threading.Thread(target=approve, args=(index,)) for index in range(callers)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+
+    assert len(answers) == callers
+    assert sorted(status for status, _body in answers) == [200, 409, 409, 409, 409]
+    for status, body in answers:
+        if status == 409:
+            assert body["error"] == "action_not_available"
+            assert body["next_action"]["id"] == "release"
+    assert len(read_events(ws, "alpha:M1E7")) == 1
+
+
 @pytest.fixture()
 def requirements_http_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     use_file_check_validate(monkeypatch)

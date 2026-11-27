@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import threading
 import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
@@ -28,6 +30,9 @@ _CLIENT = {
 }
 _READ_ONLY = {"ok": False, "error": "read_only", "detail": "You have read-only access to this repository."}
 _RECORD_STATUS = {"invalid_key": 400, "requirement_not_found": 404}
+# The server is one process; these serialise decisions inside it. Another process
+# writing the same ledger is not excluded (the ledger's own file lock covers the append only).
+_DECISION_LOCKS = tuple(threading.Lock() for _ in range(64))
 
 SendJson = Callable[..., None]
 
@@ -147,28 +152,31 @@ def _perform(
     access_for: AccessFor,
     deploy_enabled: bool,
 ) -> tuple[int, dict[str, Any], bool]:
-    record = build_requirement_record(
-        workspace_root, key, deploy_enabled=deploy_enabled, access_for=access_for
-    )
-    if record.get("ok") is False:
-        error = str(record.get("error") or "")
-        return _RECORD_STATUS.get(error, 500), record, False
-    if find_by_idempotency_key(workspace_root, key, idempotency_key) is not None:
-        return 200, record, True
-    try:
-        _ROUTES[route](
-            workspace_root,
-            record,
-            body,
-            actor=actor,
-            idempotency_key=idempotency_key,
+    # One decision at a time per requirement: the record an action is checked
+    # against must still be the current one when its event is appended.
+    with _decision_lock(key):
+        record = build_requirement_record(
+            workspace_root, key, deploy_enabled=deploy_enabled, access_for=access_for
         )
-    except ActionRefused as refused:
-        return refused.status, refused.as_body(), False
-    fresh = build_requirement_record(
-        workspace_root, key, deploy_enabled=deploy_enabled, access_for=access_for
-    )
-    return 200, fresh, False
+        if record.get("ok") is False:
+            error = str(record.get("error") or "")
+            return _RECORD_STATUS.get(error, 500), record, False
+        if find_by_idempotency_key(workspace_root, key, idempotency_key) is not None:
+            return 200, record, True
+        try:
+            _ROUTES[route](
+                workspace_root,
+                record,
+                body,
+                actor=actor,
+                idempotency_key=idempotency_key,
+            )
+        except ActionRefused as refused:
+            return refused.status, refused.as_body(), False
+        fresh = build_requirement_record(
+            workspace_root, key, deploy_enabled=deploy_enabled, access_for=access_for
+        )
+        return 200, fresh, False
 
 
 def _approve_evidence(
@@ -207,6 +215,12 @@ def _match(post_path: str) -> tuple[str, str] | None:
         if raw and "/" not in raw:
             return urllib.parse.unquote(raw), route
     return None
+
+
+def _decision_lock(key: str) -> threading.Lock:
+    """A lock for one requirement, from a fixed set. Always taken after the idempotency lock."""
+    slot = hashlib.sha256(key.encode("utf-8")).digest()[0] % len(_DECISION_LOCKS)
+    return _DECISION_LOCKS[slot]
 
 
 def _discovered(workspace_root: Path, repo: str) -> bool:
