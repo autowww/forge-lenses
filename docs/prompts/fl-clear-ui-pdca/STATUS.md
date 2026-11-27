@@ -73,8 +73,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| D01 | ready | 0 | | append-only ledger |
-| D02 | planned | 0 | | plan approval bound to revisions |
+| D01 | green | 1 | c07b9f4 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 13 passed in 1.8 s, gate ok; diff read. |
+| D02 | ready | 0 | | plan approval bound to revisions |
 | D03 | planned | 0 | | evidence approval bound to run and commit |
 | D04 | planned | 0 | | Idempotency-Key store |
 | D05 | planned | 0 | | role guard and can_mutate |

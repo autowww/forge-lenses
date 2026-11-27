@@ -109,3 +109,7 @@ C-T3	lenses-enterprise/src/features/clear/ui/testing/dialogStandIn.ts	modal !== 
 C-T3	lenses-enterprise/src/features/clear/styles/clear-ui.css	^\.lc-root :where\(h1, h2, h3, h4, h5, h6\)
 C-T3	lenses-enterprise/src/components/MarkdownBody.tsx	topHeadingLevel
 C-T3	lenses-enterprise/e2e/clear-ui/requirements-flow.spec.ts	expect\(cardTitleColour\)\.toBe\(textColour\)
+D01	lenses/requirements/ledger.py	def append_event\(
+D01	lenses/requirements/ledger.py	path\.open\("ab\+"\)
+D01	tests/test_requirements_ledger.py	def test_concurrent_appends_keep_every_event
+D01	tests/test_requirements_ledger.py	def test_earlier_bytes_are_unchanged_after_an_append
