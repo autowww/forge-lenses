@@ -31,6 +31,7 @@ from lenses.requirements.keys import split_key
 from lenses.requirements.ledger import find_by_idempotency_key
 from lenses.requirements.read_model import discover_repos
 from lenses.requirements.record import build_requirement_record
+from lenses.requirements.release import request_release
 
 _PREFIX = "/api/requirements"
 _NOT_FOUND = {"ok": False, "error": "not_found", "detail": "No requirements resource exists at this path."}
@@ -316,6 +317,7 @@ _ROUTES: dict[str, Callable[..., None]] = {
     "docs/refresh": request_docs_refresh,
     "runs/link": link_run,
     "element/event": record_element_event,
+    "release": request_release,
 }
 
 

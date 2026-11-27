@@ -21,6 +21,7 @@ from lenses.requirements.read_model import (
     run_summary,
     split_key,
 )
+from lenses.requirements.release import release_snapshot
 from lenses.scan import git_info
 
 
@@ -101,7 +102,7 @@ def build_requirement_record(
             {name: value for name, value in event.items() if name != "idempotency_key"}
             for event in events
         ],
-        "release": None,
+        "release": release_snapshot(events),
         "can_mutate": access.can_mutate,
     }
 
