@@ -8,13 +8,13 @@ import { StatePanel } from '../ui/StatePanel'
 import { BuildSection } from './BuildSection'
 import { DefineSection } from './DefineSection'
 import { PlanSection } from './PlanSection'
+import { ReleaseSection } from './ReleaseSection'
 import { ReviewSection } from './ReviewSection'
 import { useRequirement } from './useRequirement'
 import '../styles/clear-page.css'
 import '../styles/clear-record.css'
 
 const UNREADABLE = 'The server returned a requirement this version of Studio cannot read.'
-const RELEASE_UNAVAILABLE = 'Release is not available from this page yet.'
 const STALE_NOTICE = 'Refresh this requirement before changing or approving work.'
 const NOT_RECORDED = 'The action was not recorded.'
 const NOT_BUILT = 'This section is not built yet.'
@@ -28,6 +28,7 @@ const ACTION_ROUTES: Record<string, string> = {
   fix: 'fix',
   'docs.refresh': 'docs/refresh',
   'evidence.approve': 'evidence/approve',
+  release: 'release',
 }
 
 const TEXT_ACTIONS = new Set(['plan.wait', 'run.follow', 'none'])
@@ -79,6 +80,7 @@ export function RequirementWorkspace() {
   const [recorded, setRecorded] = useState('')
   const [assignOpen, setAssignOpen] = useState(false)
   const [evidenceOpen, setEvidenceOpen] = useState(false)
+  const [releaseOpen, setReleaseOpen] = useState(false)
 
   if (status === 'loading' || (status === 'ready' && data === null)) {
     return (
@@ -126,7 +128,7 @@ export function RequirementWorkspace() {
     if (postingRef.current) return
     const action = record.next_action
     if (stale || !record.can_mutate || !action.enabled) return
-    if (action.id === 'release' || TEXT_ACTIONS.has(action.id)) return
+    if (TEXT_ACTIONS.has(action.id)) return
     const route = ACTION_ROUTES[action.id]
     if (!route) return
     postingRef.current = true
@@ -137,6 +139,9 @@ export function RequirementWorkspace() {
     }
     if (action.id === 'evidence.approve') {
       body.run_id = record.run?.run_id ?? ''
+      body.commit = record.run?.commit ?? ''
+    }
+    if (action.id === 'release') {
       body.commit = record.run?.commit ?? ''
     }
     void postRequirementAction(key, route, body)
@@ -173,6 +178,11 @@ export function RequirementWorkspace() {
       setEvidenceOpen(true)
       return
     }
+    if (action.id === 'release') {
+      if (stale || !record.can_mutate || !action.enabled || postingRef.current) return
+      setReleaseOpen(true)
+      return
+    }
     submit()
   }
 
@@ -184,6 +194,11 @@ export function RequirementWorkspace() {
   function confirmEvidence() {
     submit()
     setEvidenceOpen(false)
+  }
+
+  function confirmRelease() {
+    submit()
+    setReleaseOpen(false)
   }
 
   function handoff(kind: 'prepared' | 'copied') {
@@ -277,6 +292,8 @@ export function RequirementWorkspace() {
           />
         ) : urlSection === 'evidence' ? (
           <ReviewSection run={record.run} wiki={record.dual_wiki} />
+        ) : urlSection === 'release' ? (
+          <ReleaseSection release={record.release ?? null} />
         ) : (
           <p>{NOT_BUILT}</p>
         )}
@@ -316,6 +333,20 @@ export function RequirementWorkspace() {
           </>
         }
       />
+      <Dialog
+        open={releaseOpen}
+        onClose={() => setReleaseOpen(false)}
+        title="Request release"
+        description={`This requests a release of ${record.run?.commit ? record.run.commit : '(none)'}.`}
+        footer={
+          <>
+            <Button onClick={() => setReleaseOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={confirmRelease}>
+              Request release
+            </Button>
+          </>
+        }
+      />
     </Page>
   )
 }
@@ -336,19 +367,6 @@ function NextStep({
   const action = record.next_action
   if (TEXT_ACTIONS.has(action.id)) {
     return <p>{action.label}</p>
-  }
-
-  if (action.id === 'release') {
-    const reason = action.blocked_reason !== '' ? action.blocked_reason : RELEASE_UNAVAILABLE
-    return (
-      <Button
-        disabled
-        disabledReason={stale ? undefined : reason}
-        aria-describedby={stale ? staleId : undefined}
-      >
-        {action.label}
-      </Button>
-    )
   }
 
   if (!(action.id in ACTION_ROUTES)) {

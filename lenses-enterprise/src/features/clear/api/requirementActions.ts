@@ -9,6 +9,20 @@ export type RequirementRun = {
   request_path: string
 }
 
+export type RequirementRelease = {
+  state:
+    | 'requested'
+    | 'awaiting_reply'
+    | 'queued'
+    | 'running'
+    | 'verifying'
+    | 'complete'
+    | 'failed'
+    | 'rolled_back'
+  run_id: string
+  commit: string
+}
+
 export type DualWikiSide = {
   handbook_shell: string
   fresh: boolean
@@ -44,6 +58,7 @@ export type RequirementRecord = {
   can_mutate: boolean
   element_url: string
   run: RequirementRun | null
+  release?: RequirementRelease | null
   dual_wiki: DualWiki
   sections: RequirementSection[]
 }
@@ -71,6 +86,30 @@ function runOf(value: unknown): RequirementRun | null {
     gate: textField(value.gate),
     commit: textField(value.commit),
     request_path: textField(value.request_path),
+  }
+}
+
+const RELEASE_STATES: readonly RequirementRelease['state'][] = [
+  'requested',
+  'awaiting_reply',
+  'queued',
+  'running',
+  'verifying',
+  'complete',
+  'failed',
+  'rolled_back',
+]
+
+function isReleaseState(value: string): value is RequirementRelease['state'] {
+  return (RELEASE_STATES as readonly string[]).includes(value)
+}
+
+export function releaseOf(value: unknown): RequirementRelease | null {
+  if (!isRecord(value) || typeof value.state !== 'string' || !isReleaseState(value.state)) return null
+  return {
+    state: value.state,
+    run_id: textField(value.run_id),
+    commit: textField(value.commit),
   }
 }
 
@@ -126,6 +165,7 @@ export async function fetchRequirement(key: string, signal?: AbortSignal): Promi
     can_mutate: body.can_mutate === true,
     element_url: textField(body.element_url),
     run: runOf(body.run),
+    release: releaseOf(body.release),
     dual_wiki: dualWikiOf(body.dual_wiki),
     sections: sectionsOf(body.sections),
   }

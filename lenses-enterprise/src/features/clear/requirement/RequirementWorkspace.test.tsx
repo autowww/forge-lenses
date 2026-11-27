@@ -255,24 +255,78 @@ describe('RequirementWorkspace', () => {
     expect(refresh).toHaveBeenCalledTimes(1)
   })
 
-  it('test_release_is_not_posted', () => {
+  it('test_release_posts_only_after_confirm', async () => {
+    postRequirementActionMock.mockResolvedValue({ status: 200, body: { ok: true } })
+    const data = {
+      next_action: {
+        id: 'release',
+        label: 'Prepare release',
+        enabled: true,
+        blocked_reason: '',
+        section: 'release',
+      },
+      can_mutate: true,
+      run: {
+        run_id: 'run-1',
+        verdict: 'pass',
+        gate: 'verify',
+        commit: 'abc',
+        request_path: '/secret/result.json',
+      },
+    }
+    renderAt('/requirements/alpha%3AM1E3/release', ready(vi.fn(), {}, data))
+
+    expect(screen.queryByText('This section is not built yet.')).toBeNull()
+    expect(screen.queryByText(/\/secret/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Prepare release' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+    expect(screen.getByText('This requests a release of abc.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Request release' }))
+
+    await waitFor(() => {
+      expect(postRequirementActionMock).toHaveBeenCalledTimes(1)
+    })
+    expect(postRequirementActionMock.mock.calls[0]?.[1]).toBe('release')
+    expect(postRequirementActionMock.mock.calls[0]?.[2]).toEqual({
+      requirement_revision: 'aa',
+      plan_revision: 'bb',
+      commit: 'abc',
+    })
+
+    cleanup()
+    postRequirementActionMock.mockClear()
+    renderAt('/requirements/alpha%3AM1E3/release', ready(vi.fn(), {}, data))
+    fireEvent.click(screen.getByRole('button', { name: 'Prepare release' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+  })
+
+  it('test_a_disabled_release_does_not_open', () => {
     renderAt(
       '/requirements/alpha%3AM1E3/release',
       ready(vi.fn(), {}, {
         next_action: {
           id: 'release',
           label: 'Prepare release',
-          enabled: true,
-          blocked_reason: '',
+          enabled: false,
+          blocked_reason: 'Release needs evidence that is still valid for this run.',
           section: 'release',
+        },
+        can_mutate: true,
+        run: {
+          run_id: 'run-1',
+          verdict: 'pass',
+          gate: 'verify',
+          commit: 'abc',
+          request_path: '/secret/result.json',
         },
       }),
     )
 
     const button = screen.getByRole('button', { name: 'Prepare release' })
     expect(button).toBeDisabled()
-    expect(screen.getByText('Release is not available from this page yet.')).toBeTruthy()
     fireEvent.click(button)
+    expect(screen.queryByRole('heading', { name: 'Request release' })).toBeNull()
     expect(postRequirementActionMock).not.toHaveBeenCalled()
   })
 
