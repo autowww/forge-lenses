@@ -265,3 +265,8 @@ J06	lenses-enterprise/src/features/clear/agents/useAgentsProcess.ts	lc-timer-ok:
 J06	lenses-enterprise/src/features/clear/agents/AgentsProcessPage.tsx	<h1 className="lc-page-head__title">Agents</h1>
 J06	lenses-enterprise/src/App.tsx	AgentsProcessPage
 J06	lenses-enterprise/src/features/clear/agents/AgentsProcessPage.test.tsx	test_the_agents_route_uses_this_page_when_the_flag_is_on
+K01	lenses-enterprise/src/features/clear/repos/repoList.ts	export function rowsOf
+K01	lenses-enterprise/src/features/clear/repos/ReposPage.tsx	The repository has uncommitted changes.
+K01	lenses-enterprise/src/features/clear/repos/ReposPage.tsx	<h1 className="lc-page-head__title">Repos</h1>
+K01	lenses-enterprise/src/features/clear/repos/ReposPage.test.tsx	test_a_dirty_repository_is_flagged
+K01	lenses-enterprise/src/App.tsx	ReposPage

@@ -125,4 +125,4 @@ If the check fails, fix the implementation and re-run the same command. Do not w
 
 ## Adjust log
 
-- (none)
+- (none) — first attempt green. Loading and error omit the page heading because the named loading test requires no `h1`.
