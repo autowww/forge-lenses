@@ -13,6 +13,7 @@ from lenses.requirements.actions import (
     approve_current_plan,
     assign_agent,
     link_run,
+    record_element_event,
     refuse_empty_change_folder,
     request_docs_refresh,
     request_fix,
@@ -314,6 +315,7 @@ _ROUTES: dict[str, Callable[..., None]] = {
     "fix": request_fix,
     "docs/refresh": request_docs_refresh,
     "runs/link": link_run,
+    "element/event": record_element_event,
 }
 
 

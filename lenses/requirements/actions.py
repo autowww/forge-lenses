@@ -117,6 +117,22 @@ def link_run(
     )
 
 
+def record_element_event(workspace_root: Path, record: dict[str, Any], body: dict[str, Any], *, actor: str, idempotency_key: str) -> None:
+    """Record that a reply was prepared or copied. Sending stays with Element."""
+    kind = body.get("kind")
+    event_type = {"prepared": "element.prepared", "copied": "element.copied"}.get(kind) if isinstance(kind, str) else None
+    if event_type is None:
+        raise ActionRefused(400, "invalid_element_event", "Lenses records only that a reply was prepared or copied. Sending and acknowledgement come from Element.")
+    correlation_id = body.get("correlation_id")
+    if not isinstance(correlation_id, str) or re.fullmatch(r"[^\n\r]{1,128}", correlation_id) is None:
+        raise ActionRefused(400, "invalid_correlation", "The correlation id is one line of up to 128 characters.")
+    run = record.get("run")
+    if not isinstance(run, dict):
+        raise ActionRefused(409, "no_run", "This requirement has no run to attach the reply to.")
+    raw_id = run.get("run_id") if isinstance(run.get("run_id"), str) else ""
+    append_event(workspace_root, str(record["key"]), type=event_type, actor=actor, requirement_revision=str(record.get("requirement_revision") or ""), plan_revision=str(record.get("plan_revision") or ""), run_id=raw_id, correlation_id=correlation_id, idempotency_key=idempotency_key, payload={})
+
+
 def request_plan(
     workspace_root: Path,
     record: dict[str, Any],
