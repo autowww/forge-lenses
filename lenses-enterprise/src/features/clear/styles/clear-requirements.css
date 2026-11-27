@@ -157,7 +157,8 @@
   border-radius: 8px;
 }
 
-.lc-inspect-next__title {
+/* Two classes: a heading with its own colour has to outrank the heading rule of the clear root. */
+.lc-inspect-next .lc-inspect-next__title {
   margin: 0;
   font-size: 13px;
   font-weight: 600;

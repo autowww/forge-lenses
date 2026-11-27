@@ -69,6 +69,14 @@
   box-sizing: border-box;
 }
 
+/*
+ * The shared site theme colours every heading from its own, always-light palette. Inside the
+ * clear UI a heading takes the colour of the text around it, so it follows the theme (dark included).
+ */
+.lc-root :where(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+}
+
 .lc-root button:focus-visible,
 .lc-root a:focus-visible,
 .lc-root input:focus-visible,

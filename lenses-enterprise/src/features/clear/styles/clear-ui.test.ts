@@ -81,8 +81,23 @@ function styleRules(css: string): StyleRule[] {
   return rules
 }
 
+// Splits a selector list at its top-level commas; commas inside `:where(…)` or `:is(…)` stay.
 function selectorParts(selector: string): string[] {
-  return selector.split(',').map((part) => part.trim()).filter((part) => part.length > 0)
+  const parts: string[] = []
+  let depth = 0
+  let current = ''
+  for (const ch of selector) {
+    if (ch === '(') depth += 1
+    if (ch === ')' && depth > 0) depth -= 1
+    if (ch === ',' && depth === 0) {
+      parts.push(current)
+      current = ''
+      continue
+    }
+    current += ch
+  }
+  parts.push(current)
+  return parts.map((part) => part.trim()).filter((part) => part.length > 0)
 }
 
 function customProps(body: string): Map<string, string> {
@@ -168,6 +183,26 @@ describe('clear-ui.css', () => {
   it('layout constants are declared', () => {
     const props = propsMatching(styleRules(loadCss()), (selector) => selector.trim() === '.lc-root')
     expectTokens(props, LAYOUT)
+  })
+
+  // The shared site theme has `h1, h2, … { color: … }` from a palette that is always light, which
+  // left headings dark on dark in the dark theme. `:where` keeps this rule at the weight of one
+  // class: above the theme's element rule, and no heavier than a component class.
+  it('headings inside the clear root take the colour of the text around them', () => {
+    const rule = styleRules(loadCss()).find(
+      (candidate) =>
+        candidate.selector.replace(/\s+/g, ' ') === '.lc-root :where(h1, h2, h3, h4, h5, h6)',
+    )
+    expect(rule).toBeDefined()
+    expect(norm(rule?.body)).toContain('color: inherit')
+  })
+
+  it('a selector list is split at its top-level commas only', () => {
+    expect(selectorParts('.lc-a, .lc-b :where(h1, h2), .lc-c')).toEqual([
+      '.lc-a',
+      '.lc-b :where(h1, h2)',
+      '.lc-c',
+    ])
   })
 
   it('keyframes are namespaced', () => {
