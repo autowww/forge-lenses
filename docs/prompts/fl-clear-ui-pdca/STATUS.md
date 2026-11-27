@@ -114,7 +114,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 |---|---|---|---|---|
 | F01 | green | 1 | 004e406 | Grok 4.7 High, one attempt. Accepted: the idempotency test returns a new Response per fetch, because one body can be read only once. Fable re-ran: 8 passed in 2.8 s. The client loads one record and posts a fresh idempotency key. |
 | F02 | green | 1 | 1367dac | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 51 passed in 3.6 s. The page names the requirement, marks only the open section, and one click posts one action. |
-| F03 | planned | 0 | | Define section |
+| F03 | ready | 0 | | Define section. Leaf `F03-define-section.md`. |
 | F04 | planned | 0 | | Plan section |
 | F05 | planned | 0 | | Build section |
 | F06 | planned | 0 | | Review section |
