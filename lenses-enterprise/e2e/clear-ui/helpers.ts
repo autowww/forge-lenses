@@ -128,14 +128,15 @@ export const test = base.extend<ClearOptions & ClearFixtures>({
 
 export { expect }
 
-/** Navigate inside Studio (`/requirements` becomes `/studio/requirements`) and wait for the workspace splash to end. */
+/** Navigate inside Studio (`/requirements` becomes `/studio/requirements`) and wait until the splash is gone. */
 export async function gotoStudio(page: Page, route: string): Promise<void> {
   const target = route.startsWith('/studio') ? route : `/studio${route.startsWith('/') ? route : `/${route}`}`
   await page.goto(target, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(
     () => {
+      const splash = document.querySelector('.le-splash')
       const text = document.body?.innerText ?? ''
-      return text.trim().length > 0 && !text.includes('Receiving workspace') && !text.includes('Scanning workspace')
+      return splash instanceof HTMLElement && splash.hidden && text.trim().length > 0
     },
     undefined,
     { timeout: 20_000 },
