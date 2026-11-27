@@ -143,7 +143,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
 | J01 | green | 1 | 9701f24 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 15 passed in 3.9 s. The release section names the eight states, and a release posts only after confirm. |
-| J02 | planned | 0 | | process map lanes and nodes |
+| J02 | ready | 0 | | process map lanes and nodes |
 | J03 | planned | 0 | | SVG edges and node states |
 | J04 | planned | 0 | | queue inspector and Trace selector |
 | J05 | planned | 0 | | Runs view and LinkRunDialog |
