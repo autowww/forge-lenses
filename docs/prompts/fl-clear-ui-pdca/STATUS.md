@@ -145,7 +145,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | J01 | green | 1 | 9701f24 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 15 passed in 3.9 s. The release section names the eight states, and a release posts only after confirm. |
 | J02 | green | 1 | 128ad37 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 3 passed in 3.2 s. The map lists the three lanes and their nodes, and a path on a queue item is not copied. |
 | J03 | green | 1 | 84bb15b | Grok 4.7 High. Two J02 expectations now name edges and the state word. Fable re-ran: 6 passed in 1.8 s. Handoff lines are solid, the fix-and-retest line is dashed, and a node state comes from its queue. |
-| J04 | planned | 0 | | queue inspector and Trace selector |
+| J04 | ready | 0 | | queue inspector and Trace selector |
 | J05 | planned | 0 | | Runs view and LinkRunDialog |
 | J06 | planned | 0 | | page assembly and Focus |
 | J-T1 | planned | 0 | | specs (Grok) |
