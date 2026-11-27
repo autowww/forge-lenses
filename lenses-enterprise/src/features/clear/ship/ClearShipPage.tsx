@@ -5,6 +5,7 @@ import { fetchRequirements, requirementPath } from '../api/requirements'
 import { Button } from '../ui/Button'
 import { StatePanel } from '../ui/StatePanel'
 import { environmentsOf, type EnvironmentsView } from './environmentsOf'
+import { flowsOf, type FlowsView } from './flowsOf'
 import { pipelineRows, type PipelineRow } from './pipelineRows'
 import '../styles/clear-page.css'
 
@@ -80,6 +81,82 @@ function EnvironmentsPanel({
         <li key={card.id}>
           <h2>{card.id}</h2>
           {card.status !== '' ? <p>{card.status}</p> : null}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function FlowsPanel() {
+  const [phase, setPhase] = useState<Phase>('loading')
+  const [view, setView] = useState<FlowsView | null>(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let cancelled = false
+    setPhase('loading')
+    setView(null)
+
+    apiGetJson<unknown>('/api/deploy/flows', { signal: controller.signal })
+      .then((body) => {
+        if (cancelled) return
+        const parsed = flowsOf(body)
+        if (parsed == null) {
+          setView(null)
+          setPhase('error')
+          return
+        }
+        setView(parsed)
+        setPhase('ready')
+      })
+      .catch((error: unknown) => {
+        if (cancelled || isAbort(error)) return
+        setView(null)
+        setPhase('error')
+      })
+
+    return () => {
+      cancelled = true
+      controller.abort()
+    }
+  }, [attempt])
+
+  if (phase === 'loading') {
+    return <StatePanel variant="loading" title="Loading flows" />
+  }
+  if (phase === 'error' || view == null) {
+    return (
+      <StatePanel
+        variant="error"
+        title="The flows could not be loaded."
+        action={
+          <Button
+            onClick={() => {
+              setAttempt((current) => current + 1)
+            }}
+          >
+            Try again
+          </Button>
+        }
+      />
+    )
+  }
+  if (view.kind === 'disabled') {
+    return <p>Flows are turned off for this workspace.</p>
+  }
+  if (view.kind === 'unconfigured') {
+    return <p>Flows are not configured for this workspace.</p>
+  }
+  if (view.flows.length === 0) {
+    return <p>No flows.</p>
+  }
+  return (
+    <ul>
+      {view.flows.map((flow) => (
+        <li key={flow.id}>
+          <h2>{flow.id}</h2>
+          {flow.name !== '' && flow.name !== flow.id ? <p>{flow.name}</p> : null}
         </li>
       ))}
     </ul>
@@ -204,7 +281,8 @@ export function ClearShipPage() {
       <ShipSections panel={panel} />
       {/* The pipeline is not on this page yet. */}
       {panel === 'pipeline' ? <PipelinePanel /> : null}
-      {panel === 'flows' ? <p>Flows are not on this page yet.</p> : null}
+      {/* Flows are not on this page yet. */}
+      {panel === 'flows' ? <FlowsPanel /> : null}
       {panel === 'environments' ? (
         <EnvironmentsPanel
           phase={phase}

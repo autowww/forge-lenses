@@ -100,10 +100,33 @@ describe('ClearShipPage', () => {
     expect(await screen.findByText('No requirement is in the pipeline.')).toBeTruthy()
 
     cleanup()
+    apiGetJsonMock.mockResolvedValue({ ok: true, flows: [] })
     renderAt('/ship/flows')
 
-    expect(screen.getByText('Flows are not on this page yet.')).toBeTruthy()
-    expect(apiGetJsonMock).not.toHaveBeenCalled()
+    expect(await screen.findByText('No flows.')).toBeTruthy()
+  })
+
+  it('test_the_flows_panel_lists_a_flow', async () => {
+    apiGetJsonMock.mockResolvedValue({
+      ok: true,
+      flows: [{ id: 'roll', name: 'Roll out', path: '/secret/flow.json' }],
+    })
+
+    renderAt('/ship/flows')
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'roll' })).toBeTruthy()
+    expect(screen.getByText('Roll out')).toBeTruthy()
+    expect(document.body.textContent ?? '').not.toContain('/secret')
+    expect(screen.getByRole('heading', { level: 1, name: 'Ship' })).toBeTruthy()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('test_unconfigured_flows_are_stated', async () => {
+    apiGetJsonMock.mockResolvedValue({ ok: false, error: 'fleet_not_configured' })
+
+    renderAt('/ship/flows')
+
+    expect(await screen.findByText('Flows are not configured for this workspace.')).toBeTruthy()
   })
 
   it('test_a_pipeline_row_names_its_requirement', async () => {
