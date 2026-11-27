@@ -1,0 +1,1 @@
+import{n as e}from"./projects-DNhL4NTc.js";export{e as ProjectDetailPage};

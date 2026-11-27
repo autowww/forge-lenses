@@ -1,0 +1,1 @@
+import{mt as e}from"./pages-COqnEU2b.js";export{e as DocManagementHubPage};
