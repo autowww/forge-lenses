@@ -147,8 +147,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | J03 | green | 1 | 84bb15b | Grok 4.7 High. Two J02 expectations now name edges and the state word. Fable re-ran: 6 passed in 1.8 s. Handoff lines are solid, the fix-and-retest line is dashed, and a node state comes from its queue. |
 | J04 | green | 1 | 876c581 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 9 passed in 4.3 s. A step click lists its queue and handoff. Trace follows the requirement when it moves. |
 | J05 | green | 2 | 60be0b3 | Grok 4.7 High. The first check still rejected `unlinked_runs` on the model. Fable named that one assertion. Second check: 13 passed in 3.9 s. An unlinked run is listed, and a link posts only after confirm. |
-| J06 | ready | 0 | | page assembly and Focus |
-| J-T1 | planned | 0 | | specs (Grok) |
+| J06 | green | 1 | 9d449d5 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 6 passed in 2.9 s. The agents route shows the process map, the unlinked runs, and Focus when the clear UI is on. |
+| J-T1 | ready | 0 | | specs (Grok) |
 | J-T2 | planned | 0 | | run and findings (Grok) |
 | J-T3 | planned | 0 | | remediation (Fable) |
 | J-T4 | planned | 0 | | re-test (Grok) |

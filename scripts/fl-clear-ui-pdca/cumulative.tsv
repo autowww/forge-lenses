@@ -261,3 +261,7 @@ J05	lenses-enterprise/src/features/clear/api/processMap.ts	function runsOf
 J05	lenses-enterprise/src/features/clear/agents/RunsView.tsx	Link this run
 J05	lenses-enterprise/src/features/clear/agents/RunsView.test.tsx	test_link_posts_only_after_confirm
 J05	lenses-enterprise/src/features/clear/agents/RunsView.test.tsx	test_link_is_disabled_without_a_requirement
+J06	lenses-enterprise/src/features/clear/agents/useAgentsProcess.ts	lc-timer-ok: polls the server so Trace follows a requirement that moved
+J06	lenses-enterprise/src/features/clear/agents/AgentsProcessPage.tsx	<h1 className="lc-page-head__title">Agents</h1>
+J06	lenses-enterprise/src/App.tsx	AgentsProcessPage
+J06	lenses-enterprise/src/features/clear/agents/AgentsProcessPage.test.tsx	test_the_agents_route_uses_this_page_when_the_flag_is_on
