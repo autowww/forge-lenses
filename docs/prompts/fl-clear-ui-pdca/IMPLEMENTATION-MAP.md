@@ -72,6 +72,14 @@ Import order of the package, with no cycle: `keys` ← `ledger` ← `approvals` 
 | The record reads the ledger twice in one request (state, then approvals), and the list reads it once per requirement in `charged` or `verify`. | A few small file reads per request. | Measured at G6 with the record's polling |
 | An empty `openspec/changes/<slug>/` that the board matches to an Epic has no `proposal.md`. Found while refusing `plan/request` on that folder (E02). | `GET /api/requirements/{key}` raises `FileNotFoundError`, which the pipeline turns into `500 mutation_failed`. `plan/request` answers `409 change_exists` before that read. | A read-path guard when the next route touches the hub, or at P11 |
 
+### Known gaps after the actions (P5)
+
+| Gap | Effect | Handled in |
+|---|---|---|
+| The decision lock is per requirement. Two requirements can link the same orphan run at the same moment: both read an empty `epic_id`, both append `run.linked`, and both records then show that run. One after the other is refused (`409 run_already_linked`), and that case is tested. | A run can be claimed twice only under that overlap. | A lock keyed by the run slug, taken after the requirement lock. `actions.py` is at the 700-line band, so the lock waits for the next backend leaf that is allowed to touch it, and before P8's link dialog is the only writer. |
+| `assign`, `fix` and `docs/refresh` start their work on a daemon thread after the answer is stored. The handbook script can run for up to 1800 seconds as the Studio user. A failed invoke leaves the run pending. | The HTTP answer does not include the script's outcome. The returned docs record stays stale on purpose. | Kept. The same client check as every other mutation. P7 must not hold a lock across a release run. |
+| `actions.py` is at the footprint band. E08 packed one function onto fewer lines to stay inside it. | Another route added there fails the footprint check. | P7 release lives in its own module. |
+
 ## Frontend
 
 Everything new under `lenses-enterprise/src/features/clear/`. Edited existing files: `util/lensesStudioFlags.ts` (B01), `components/Layout.tsx` (B03), `App.tsx` (B06, C07 and later page assemblies), `pages/ShipPage.tsx` (B06), `nav/destUxRoutes.ts` (J05; B06 calls it and leaves it unchanged).

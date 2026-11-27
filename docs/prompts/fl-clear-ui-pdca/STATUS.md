@@ -106,7 +106,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E-T2 | green | 1 | | Grok 4.7 High: actions spec 9 passed, 4 failed (8.8 s); ledger-guards 19 passed, 4 failed (13.7 s). Eight findings in `findings/E.md`. |
 | E-T3 | green | 1 | 3432bd0, edce306 | Reset restores the built repositories and the run directory, and keeps beta's uncommitted marker. D-S16 now expects create's empty body to be 400 missing_repository. |
 | E-T4 | green | 1 | | Grok 4.7 High: actions spec 13 passed in 7.7 s. Ledger-guards 22 passed, D-S16 failed because `plan/approve` with `{}` is `400`. Fable corrected that assertion and re-ran D-S16: 1 passed in 1.2 s. No open finding. |
-| G5 | planned | 0 | | gate |
+| G5 | green | 1 | | Security review. Eight findings, none open. One residual: two requirements can link one orphan run only if they overlap. Recommendation: Proceed. `gates/G5.md`. |
 
 ## P6 Requirement record (frontend)
 
