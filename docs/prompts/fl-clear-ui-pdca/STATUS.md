@@ -128,7 +128,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| H01 | ready | 0 | | release state machine |
+| H01 | green | 1 | ae283d9 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 11 passed in 0.06 s. A complete status stays verifying until a deploy or promote event reports success. |
 | H02 | planned | 0 | | release endpoint |
 | H03 | planned | 0 | | process node state from ledger events |
 | H04 | planned | 0 | | GET /api/agents/process |

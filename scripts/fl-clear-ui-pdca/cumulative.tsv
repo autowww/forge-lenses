@@ -223,3 +223,7 @@ F06	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	Re
 F06	lenses-enterprise/src/features/clear/api/requirementActions.ts	function dualWikiOf
 F06	lenses-enterprise/src/features/clear/requirement/ReviewSection.test.tsx	test_evidence_posts_only_after_confirm
 F06	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	Record evidence
+H01	lenses/requirements/release.py	def derive_release_state
+H01	lenses/requirements/release.py	RELEASE_STATES
+H01	tests/test_requirements_release_state.py	test_a_complete_status_without_an_orchestrator_event_is_not_complete
+H01	tests/test_requirements_release_state.py	test_a_rollback_event_is_rolled_back
