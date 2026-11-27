@@ -1162,7 +1162,7 @@ class LensesHandler(BaseHTTPRequestHandler):
         )
         self.send_header(
             "Access-Control-Allow-Headers",
-            "Content-Type, Accept, Cookie",
+            "Content-Type, Accept, Cookie, Idempotency-Key",
         )
         self.send_header("Access-Control-Max-Age", "86400")
         self.send_header("Vary", "Origin")

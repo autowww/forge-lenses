@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "route_count": 161,
+  "route_count": 191,
   "families": {
     "/api/access": {
       "GET": 1,
@@ -64,6 +64,10 @@
     "/api/delivery": {
       "GET": 2
     },
+    "/api/deploy": {
+      "GET": 1,
+      "POST": 1
+    },
     "/api/devsecops": {
       "GET": 2
     },
@@ -74,15 +78,26 @@
       "GET": 4,
       "POST": 1
     },
+    "/api/docklet": {
+      "GET": 2
+    },
     "/api/docs-health": {
       "GET": 3
     },
+    "/api/environments": {
+      "GET": 1,
+      "POST": 1
+    },
+    "/api/epic-classifier": {
+      "POST": 1
+    },
     "/api/epic-hub": {
-      "GET": 1
+      "GET": 1,
+      "POST": 1
     },
     "/api/epic-spec-board": {
       "GET": 1,
-      "POST": 2
+      "POST": 4
     },
     "/api/evidence": {
       "GET": 1
@@ -121,6 +136,10 @@
       "GET": 1,
       "POST": 1
     },
+    "/api/lifecycle": {
+      "GET": 1,
+      "POST": 2
+    },
     "/api/llm": {
       "GET": 7,
       "POST": 5
@@ -151,8 +170,15 @@
     "/api/quality": {
       "GET": 2
     },
+    "/api/ready": {
+      "GET": 1
+    },
     "/api/repo-workflow": {
       "GET": 2
+    },
+    "/api/requirements": {
+      "GET": 3,
+      "POST": 10
     },
     "/api/review-packs": {
       "GET": 1,
@@ -215,6 +241,10 @@
     },
     "/api/wbs-management": {
       "GET": 1
+    },
+    "/api/wikijs": {
+      "GET": 2,
+      "POST": 1
     },
     "/api/workflow-context": {
       "GET": 1
@@ -376,6 +406,18 @@
     },
     {
       "method": "GET",
+      "signature": "/api/docklet",
+      "family": "/api/docklet",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
+      "signature": "/api/docklet/feeds/rollouts",
+      "family": "/api/docklet",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
       "signature": "/api/docs-health/live-sessions",
       "family": "/api/docs-health",
       "audience": "docs-health"
@@ -438,6 +480,12 @@
       "method": "GET",
       "signature": "/api/governance/scopes",
       "family": "/api/governance",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
+      "signature": "/api/lifecycle/stop-readiness",
+      "family": "/api/lifecycle",
       "audience": "general"
     },
     {
@@ -550,6 +598,12 @@
     },
     {
       "method": "GET",
+      "signature": "/api/ready",
+      "family": "/api/ready",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
       "signature": "/api/repo-workflow/enabled",
       "family": "/api/repo-workflow",
       "audience": "general"
@@ -558,6 +612,18 @@
       "method": "GET",
       "signature": "/api/repo-workflow/overview",
       "family": "/api/repo-workflow",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
+      "signature": "/api/requirements",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
+      "signature": "/api/requirements/<key>",
+      "family": "/api/requirements",
       "audience": "general"
     },
     {
@@ -664,6 +730,12 @@
     },
     {
       "method": "GET",
+      "signature": "/api/wikijs/health",
+      "family": "/api/wikijs",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
       "signature": "/api/workflow-context",
       "family": "/api/workflow-context",
       "audience": "general"
@@ -736,6 +808,12 @@
     },
     {
       "method": "GET",
+      "signature": "PREFIX:/api/deploy",
+      "family": "/api/deploy",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
       "signature": "PREFIX:/api/doc-hydration/review-packs",
       "family": "/api/doc-hydration",
       "audience": "general"
@@ -744,6 +822,12 @@
       "method": "GET",
       "signature": "PREFIX:/api/doc-management/session",
       "family": "/api/doc-management",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
+      "signature": "PREFIX:/api/environments",
+      "family": "/api/environments",
       "audience": "general"
     },
     {
@@ -802,6 +886,12 @@
     },
     {
       "method": "GET",
+      "signature": "PREFIX:/api/requirements",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
       "signature": "PREFIX:/api/review-packs",
       "family": "/api/review-packs",
       "audience": "general"
@@ -816,6 +906,12 @@
       "method": "GET",
       "signature": "PREFIX:/api/virtual-camera/preview",
       "family": "/api/virtual-camera",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
+      "signature": "PREFIX:/api/wikijs",
+      "family": "/api/wikijs",
       "audience": "general"
     },
     {
@@ -940,7 +1036,31 @@
     },
     {
       "method": "POST",
+      "signature": "/api/epic-classifier/intake",
+      "family": "/api/epic-classifier",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/epic-hub/dialog",
+      "family": "/api/epic-hub",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/epic-spec-board/apply-run",
+      "family": "/api/epic-spec-board",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
       "signature": "/api/epic-spec-board/dual-wiki-refresh",
+      "family": "/api/epic-spec-board",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/epic-spec-board/propose-dev",
       "family": "/api/epic-spec-board",
       "audience": "general"
     },
@@ -1000,6 +1120,18 @@
     },
     {
       "method": "POST",
+      "signature": "/api/lifecycle/prepare-stop",
+      "family": "/api/lifecycle",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/lifecycle/resume",
+      "family": "/api/lifecycle",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
       "signature": "/api/llm/chat",
       "family": "/api/llm",
       "audience": "general"
@@ -1032,6 +1164,60 @@
       "method": "POST",
       "signature": "/api/orchestration/seed-demo",
       "family": "/api/orchestration",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/assign",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/docs/refresh",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/element/event",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/evidence/approve",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/fix",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/plan/approve",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/plan/request",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/runs/link",
+      "family": "/api/requirements",
       "audience": "general"
     },
     {
@@ -1150,6 +1336,18 @@
     },
     {
       "method": "POST",
+      "signature": "PREFIX:/api/deploy",
+      "family": "/api/deploy",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "PREFIX:/api/environments",
+      "family": "/api/environments",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
       "signature": "PREFIX:/api/execution-sessions",
       "family": "/api/execution-sessions",
       "audience": "general"
@@ -1180,8 +1378,20 @@
     },
     {
       "method": "POST",
+      "signature": "PREFIX:/api/requirements",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
       "signature": "PREFIX:/api/virtual-camera",
       "family": "/api/virtual-camera",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "PREFIX:/api/wikijs",
+      "family": "/api/wikijs",
       "audience": "general"
     },
     {

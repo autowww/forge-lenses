@@ -202,6 +202,80 @@
         }
       }
     },
+    "/PREFIX-/api/deploy": {
+      "get": {
+        "summary": "PREFIX:/api/deploy",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "PREFIX:/api/deploy",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/doc-hydration/review-packs": {
+      "get": {
+        "summary": "PREFIX:/api/doc-hydration/review-packs",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/doc-management/session": {
+      "get": {
+        "summary": "PREFIX:/api/doc-management/session",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/environments": {
+      "get": {
+        "summary": "PREFIX:/api/environments",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "PREFIX:/api/environments",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/PREFIX-/api/evidence": {
       "get": {
         "summary": "PREFIX:/api/evidence",
@@ -239,6 +313,30 @@
         }
       }
     },
+    "/PREFIX-/api/foundry": {
+      "get": {
+        "summary": "PREFIX:/api/foundry",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "PREFIX:/api/foundry",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/PREFIX-/api/handoffs": {
       "get": {
         "summary": "PREFIX:/api/handoffs",
@@ -253,6 +351,19 @@
       },
       "post": {
         "summary": "PREFIX:/api/handoffs",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/jobs/overview": {
+      "get": {
+        "summary": "PREFIX:/api/jobs/overview",
         "responses": {
           "200": {
             "description": "Success (schema varies by handler \u2014 see handbook)."
@@ -337,9 +448,107 @@
         }
       }
     },
+    "/PREFIX-/api/requirements": {
+      "get": {
+        "summary": "PREFIX:/api/requirements",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "PREFIX:/api/requirements",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/PREFIX-/api/review-packs": {
       "get": {
         "summary": "PREFIX:/api/review-packs",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/virtual-camera": {
+      "get": {
+        "summary": "PREFIX:/api/virtual-camera",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "PREFIX:/api/virtual-camera",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/virtual-camera/preview": {
+      "get": {
+        "summary": "PREFIX:/api/virtual-camera/preview",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/virtual-camera/profiles": {
+      "put": {
+        "summary": "PREFIX:/api/virtual-camera/profiles",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/PREFIX-/api/wikijs": {
+      "get": {
+        "summary": "PREFIX:/api/wikijs",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "PREFIX:/api/wikijs",
         "responses": {
           "200": {
             "description": "Success (schema varies by handler \u2014 see handbook)."
@@ -428,6 +637,30 @@
         }
       }
     },
+    "/api/auth/loopback-dev-login": {
+      "get": {
+        "summary": "/api/auth/loopback-dev-login",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "/api/auth/loopback-dev-login",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/auth/oidc/callback": {
       "get": {
         "summary": "/api/auth/oidc/callback",
@@ -470,6 +703,32 @@
     "/api/auth/status": {
       "get": {
         "summary": "/api/auth/status",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/autonomy-maturity/enabled": {
+      "get": {
+        "summary": "/api/autonomy-maturity/enabled",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/autonomy-maturity/overview": {
+      "get": {
+        "summary": "/api/autonomy-maturity/overview",
         "responses": {
           "200": {
             "description": "Success (schema varies by handler \u2014 see handbook)."
@@ -805,6 +1064,97 @@
         }
       }
     },
+    "/api/doc-hydration/review-packs": {
+      "get": {
+        "summary": "/api/doc-hydration/review-packs",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/doc-management": {
+      "post": {
+        "summary": "/api/doc-management",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/doc-management/catalog": {
+      "get": {
+        "summary": "/api/doc-management/catalog",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/doc-management/session-events": {
+      "get": {
+        "summary": "/api/doc-management/session-events",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/doc-management/sessions": {
+      "get": {
+        "summary": "/api/doc-management/sessions",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/docklet": {
+      "get": {
+        "summary": "/api/docklet",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/docklet/feeds/rollouts": {
+      "get": {
+        "summary": "/api/docklet/feeds/rollouts",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/docs-health/live-sessions": {
       "get": {
         "summary": "/api/docs-health/live-sessions",
@@ -834,6 +1184,110 @@
     "/api/docs-health/work-items": {
       "get": {
         "summary": "/api/docs-health/work-items",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-classifier/intake": {
+      "post": {
+        "summary": "/api/epic-classifier/intake",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-hub": {
+      "get": {
+        "summary": "/api/epic-hub",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-hub/dialog": {
+      "post": {
+        "summary": "/api/epic-hub/dialog",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-spec-board": {
+      "get": {
+        "summary": "/api/epic-spec-board",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-spec-board/apply-run": {
+      "post": {
+        "summary": "/api/epic-spec-board/apply-run",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-spec-board/dual-wiki-refresh": {
+      "post": {
+        "summary": "/api/epic-spec-board/dual-wiki-refresh",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-spec-board/propose-dev": {
+      "post": {
+        "summary": "/api/epic-spec-board/propose-dev",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/epic-spec-board/transition": {
+      "post": {
+        "summary": "/api/epic-spec-board/transition",
         "responses": {
           "200": {
             "description": "Success (schema varies by handler \u2014 see handbook)."
@@ -1011,6 +1465,58 @@
         }
       }
     },
+    "/api/jobs/overview": {
+      "post": {
+        "summary": "/api/jobs/overview",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/lifecycle/prepare-stop": {
+      "post": {
+        "summary": "/api/lifecycle/prepare-stop",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/lifecycle/resume": {
+      "post": {
+        "summary": "/api/lifecycle/resume",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/lifecycle/stop-readiness": {
+      "get": {
+        "summary": "/api/lifecycle/stop-readiness",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/llm/chat": {
       "post": {
         "summary": "/api/llm/chat",
@@ -1165,6 +1671,19 @@
         }
       }
     },
+    "/api/nested-roadmap-config": {
+      "get": {
+        "summary": "/api/nested-roadmap-config",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/ops-delivery/enabled": {
       "get": {
         "summary": "/api/ops-delivery/enabled",
@@ -1308,6 +1827,19 @@
         }
       }
     },
+    "/api/ready": {
+      "get": {
+        "summary": "/api/ready",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/repo-workflow/enabled": {
       "get": {
         "summary": "/api/repo-workflow/enabled",
@@ -1324,6 +1856,147 @@
     "/api/repo-workflow/overview": {
       "get": {
         "summary": "/api/repo-workflow/overview",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements": {
+      "get": {
+        "summary": "/api/requirements",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "/api/requirements",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key": {
+      "get": {
+        "summary": "/api/requirements/<key>",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/assign": {
+      "post": {
+        "summary": "/api/requirements/<key>/assign",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/docs/refresh": {
+      "post": {
+        "summary": "/api/requirements/<key>/docs/refresh",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/element/event": {
+      "post": {
+        "summary": "/api/requirements/<key>/element/event",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/evidence/approve": {
+      "post": {
+        "summary": "/api/requirements/<key>/evidence/approve",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/fix": {
+      "post": {
+        "summary": "/api/requirements/<key>/fix",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/plan/approve": {
+      "post": {
+        "summary": "/api/requirements/<key>/plan/approve",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/plan/request": {
+      "post": {
+        "summary": "/api/requirements/<key>/plan/request",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/requirements/-key-/runs/link": {
+      "post": {
+        "summary": "/api/requirements/<key>/runs/link",
         "responses": {
           "200": {
             "description": "Success (schema varies by handler \u2014 see handbook)."
@@ -1562,6 +2235,56 @@
         }
       }
     },
+    "/api/sticker-board-share": {
+      "get": {
+        "summary": "/api/sticker-board-share",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      },
+      "post": {
+        "summary": "/api/sticker-board-share",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/sticker-board-share/config": {
+      "get": {
+        "summary": "/api/sticker-board-share/config",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
+    "/api/sticker-board-share/join": {
+      "post": {
+        "summary": "/api/sticker-board-share/join",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/story-hub": {
       "get": {
         "summary": "/api/story-hub",
@@ -1666,6 +2389,19 @@
         }
       }
     },
+    "/api/wikijs/health": {
+      "get": {
+        "summary": "/api/wikijs/health",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/workflow-context": {
       "get": {
         "summary": "/api/workflow-context",
@@ -1719,6 +2455,6 @@
       }
     }
   },
-  "x-lenses-route-count": 133,
+  "x-lenses-route-count": 191,
   "x-lenses-route-catalog-version": 1
 }

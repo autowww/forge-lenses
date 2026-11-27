@@ -45,6 +45,8 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | `/api/doc-management` | general | `/api/doc-management/catalog` |
 | GET | `/api/doc-management` | general | `/api/doc-management/session-events` |
 | GET | `/api/doc-management` | general | `/api/doc-management/sessions` |
+| GET | `/api/docklet` | general | `/api/docklet` |
+| GET | `/api/docklet` | general | `/api/docklet/feeds/rollouts` |
 | GET | `/api/docs-health` | docs-health | `/api/docs-health/live-sessions` |
 | GET | `/api/docs-health` | docs-health | `/api/docs-health/summary` |
 | GET | `/api/docs-health` | docs-health | `/api/docs-health/work-items` |
@@ -56,6 +58,7 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | `/api/forgesdlc-blog` | general | `/api/forgesdlc-blog/content` |
 | GET | `/api/governance` | general | `/api/governance/audit` |
 | GET | `/api/governance` | general | `/api/governance/scopes` |
+| GET | `/api/lifecycle` | general | `/api/lifecycle/stop-readiness` |
 | GET | `/api/llm` | general | `/api/llm/diagnostics` |
 | GET | `/api/llm` | general | `/api/llm/model-catalog-notifications` |
 | GET | `/api/llm` | general | `/api/llm/ollama-status` |
@@ -74,8 +77,11 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | `/api/plan-spine` | general | `/api/plan-spine` |
 | GET | `/api/quality` | general | `/api/quality/enabled` |
 | GET | `/api/quality` | general | `/api/quality/overview` |
+| GET | `/api/ready` | general | `/api/ready` |
 | GET | `/api/repo-workflow` | general | `/api/repo-workflow/enabled` |
 | GET | `/api/repo-workflow` | general | `/api/repo-workflow/overview` |
+| GET | `/api/requirements` | general | `/api/requirements` |
+| GET | `/api/requirements` | general | `/api/requirements/<key>` |
 | GET | `/api/roadmap-outline` | general | `/api/roadmap-outline` |
 | GET | `/api/roadmap-section` | general | `/api/roadmap-section` |
 | GET | `/api/roadmaps-matrix` | general | `/api/roadmaps-matrix` |
@@ -93,6 +99,7 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | `/api/tutorials-index` | general | `/api/tutorials-index` |
 | GET | `/api/wbs-file` | general | `/api/wbs-file` |
 | GET | `/api/wbs-management` | general | `/api/wbs-management` |
+| GET | `/api/wikijs` | general | `/api/wikijs/health` |
 | GET | `/api/workflow-context` | general | `/api/workflow-context` |
 | GET | `/api/workspace-md-file` | general | `/api/workspace-md-file` |
 | GET | `/api/workspace-md-index` | general | `/api/workspace-md-index` |
@@ -105,8 +112,10 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | `/api/bridge` | general | `PREFIX:/api/bridge` |
 | GET | `/api/ceremonies` | general | `PREFIX:/api/ceremonies` |
 | GET | `/api/decisions` | general | `PREFIX:/api/decisions` |
+| GET | `/api/deploy` | general | `PREFIX:/api/deploy` |
 | GET | `/api/doc-hydration` | general | `PREFIX:/api/doc-hydration/review-packs` |
 | GET | `/api/doc-management` | general | `PREFIX:/api/doc-management/session` |
+| GET | `/api/environments` | general | `PREFIX:/api/environments` |
 | GET | `/api/evidence` | general | `PREFIX:/api/evidence` |
 | GET | `/api/execution-sessions` | general | `PREFIX:/api/execution-sessions` |
 | GET | `/api/foundry` | general | `PREFIX:/api/foundry` |
@@ -116,9 +125,11 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | `/api/methodology` | general | `PREFIX:/api/methodology` |
 | GET | `/api/outcomes` | general | `PREFIX:/api/outcomes` |
 | GET | `/api/pdlc` | general | `PREFIX:/api/pdlc/bridge` |
+| GET | `/api/requirements` | general | `PREFIX:/api/requirements` |
 | GET | `/api/review-packs` | general | `PREFIX:/api/review-packs` |
 | GET | `/api/virtual-camera` | general | `PREFIX:/api/virtual-camera` |
 | GET | `/api/virtual-camera` | general | `PREFIX:/api/virtual-camera/preview` |
+| GET | `/api/wikijs` | general | `PREFIX:/api/wikijs` |
 | POST | `/api/access` | general | `/api/access/set-member` |
 | POST | `/api/actions` | general | `/api/actions/run` |
 | POST | `/api/assay-packets` | general | `/api/assay-packets` |
@@ -139,7 +150,11 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | POST | `/api/blueprints` | wizard | `/api/blueprints/wizard/telemetry` |
 | POST | `/api/bridge` | general | `/api/bridge/links` |
 | POST | `/api/doc-management` | general | `/api/doc-management` |
+| POST | `/api/epic-classifier` | general | `/api/epic-classifier/intake` |
+| POST | `/api/epic-hub` | general | `/api/epic-hub/dialog` |
+| POST | `/api/epic-spec-board` | general | `/api/epic-spec-board/apply-run` |
 | POST | `/api/epic-spec-board` | general | `/api/epic-spec-board/dual-wiki-refresh` |
+| POST | `/api/epic-spec-board` | general | `/api/epic-spec-board/propose-dev` |
 | POST | `/api/epic-spec-board` | general | `/api/epic-spec-board/transition` |
 | POST | `/api/fleet` | general | `/api/fleet/connect-forge-llm` |
 | POST | `/api/fleet` | general | `/api/fleet/discover` |
@@ -149,12 +164,23 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | POST | `/api/fleet` | general | `/api/fleet/test-fleet` |
 | POST | `/api/forgesdlc-blog` | general | `/api/forgesdlc-blog/sync` |
 | POST | `/api/jobs` | general | `/api/jobs/overview` |
+| POST | `/api/lifecycle` | general | `/api/lifecycle/prepare-stop` |
+| POST | `/api/lifecycle` | general | `/api/lifecycle/resume` |
 | POST | `/api/llm` | general | `/api/llm/chat` |
 | POST | `/api/llm` | general | `/api/llm/ollama-action` |
 | POST | `/api/llm` | general | `/api/llm/provider-probe` |
 | POST | `/api/llm` | general | `/api/llm/routing-preview-draft` |
 | POST | `/api/llm` | general | `/api/llm/settings` |
 | POST | `/api/orchestration` | general | `/api/orchestration/seed-demo` |
+| POST | `/api/requirements` | general | `/api/requirements` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/assign` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/docs/refresh` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/element/event` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/evidence/approve` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/fix` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/plan/approve` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/plan/request` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/runs/link` |
 | POST | `/api/review-packs` | general | `/api/review-packs` |
 | POST | `/api/sdlc-copilot` | general | `/api/sdlc-copilot/chat` |
 | POST | `/api/sdlc-copilot` | general | `/api/sdlc-copilot/chat-async` |
@@ -174,12 +200,16 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | POST | `/api/blueprints` | wizard | `PREFIX:/api/blueprints/wizard/session` |
 | POST | `/api/ceremonies` | general | `PREFIX:/api/ceremonies` |
 | POST | `/api/decisions` | general | `PREFIX:/api/decisions` |
+| POST | `/api/deploy` | general | `PREFIX:/api/deploy` |
+| POST | `/api/environments` | general | `PREFIX:/api/environments` |
 | POST | `/api/execution-sessions` | general | `PREFIX:/api/execution-sessions` |
 | POST | `/api/foundry` | general | `PREFIX:/api/foundry` |
 | POST | `/api/handoffs` | general | `PREFIX:/api/handoffs` |
 | POST | `/api/launches` | general | `PREFIX:/api/launches` |
 | POST | `/api/outcomes` | general | `PREFIX:/api/outcomes` |
+| POST | `/api/requirements` | general | `PREFIX:/api/requirements` |
 | POST | `/api/virtual-camera` | general | `PREFIX:/api/virtual-camera` |
+| POST | `/api/wikijs` | general | `PREFIX:/api/wikijs` |
 | PUT | `/api/blueprints` | wizard | `PREFIX:/api/blueprints/wizard/session` |
 | PUT | `/api/virtual-camera` | general | `PREFIX:/api/virtual-camera/profiles` |
 
@@ -401,6 +431,18 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | general | `/api/delivery/enabled` |
 | GET | general | `/api/delivery/overview` |
 
+### `/api/deploy` — 2 route(s)
+
+| Method | Count |
+|--------|-------|
+| GET | 1 |
+| POST | 1 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| GET | general | `PREFIX:/api/deploy` |
+| POST | general | `PREFIX:/api/deploy` |
+
 ### `/api/devsecops` — 2 route(s)
 
 | Method | Count |
@@ -438,6 +480,17 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | general | `PREFIX:/api/doc-management/session` |
 | POST | general | `/api/doc-management` |
 
+### `/api/docklet` — 2 route(s)
+
+| Method | Count |
+|--------|-------|
+| GET | 2 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| GET | general | `/api/docklet` |
+| GET | general | `/api/docklet/feeds/rollouts` |
+
 ### `/api/docs-health` — 3 route(s)
 
 | Method | Count |
@@ -450,27 +503,53 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | docs-health | `/api/docs-health/summary` |
 | GET | docs-health | `/api/docs-health/work-items` |
 
-### `/api/epic-hub` — 1 route(s)
+### `/api/environments` — 2 route(s)
 
 | Method | Count |
 |--------|-------|
 | GET | 1 |
+| POST | 1 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| GET | general | `PREFIX:/api/environments` |
+| POST | general | `PREFIX:/api/environments` |
+
+### `/api/epic-classifier` — 1 route(s)
+
+| Method | Count |
+|--------|-------|
+| POST | 1 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| POST | general | `/api/epic-classifier/intake` |
+
+### `/api/epic-hub` — 2 route(s)
+
+| Method | Count |
+|--------|-------|
+| GET | 1 |
+| POST | 1 |
 
 | Method | Audience | Signature |
 |--------|----------|-----------|
 | GET | general | `/api/epic-hub` |
+| POST | general | `/api/epic-hub/dialog` |
 
-### `/api/epic-spec-board` — 3 route(s)
+### `/api/epic-spec-board` — 5 route(s)
 
 | Method | Count |
 |--------|-------|
 | GET | 1 |
-| POST | 2 |
+| POST | 4 |
 
 | Method | Audience | Signature |
 |--------|----------|-----------|
 | GET | general | `/api/epic-spec-board` |
+| POST | general | `/api/epic-spec-board/apply-run` |
 | POST | general | `/api/epic-spec-board/dual-wiki-refresh` |
+| POST | general | `/api/epic-spec-board/propose-dev` |
 | POST | general | `/api/epic-spec-board/transition` |
 
 ### `/api/evidence` — 1 route(s)
@@ -594,6 +673,19 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | general | `PREFIX:/api/launches` |
 | POST | general | `PREFIX:/api/launches` |
 
+### `/api/lifecycle` — 3 route(s)
+
+| Method | Count |
+|--------|-------|
+| GET | 1 |
+| POST | 2 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| GET | general | `/api/lifecycle/stop-readiness` |
+| POST | general | `/api/lifecycle/prepare-stop` |
+| POST | general | `/api/lifecycle/resume` |
+
 ### `/api/llm` — 12 route(s)
 
 | Method | Count |
@@ -706,6 +798,16 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | general | `/api/quality/enabled` |
 | GET | general | `/api/quality/overview` |
 
+### `/api/ready` — 1 route(s)
+
+| Method | Count |
+|--------|-------|
+| GET | 1 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| GET | general | `/api/ready` |
+
 ### `/api/repo-workflow` — 2 route(s)
 
 | Method | Count |
@@ -716,6 +818,29 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 |--------|----------|-----------|
 | GET | general | `/api/repo-workflow/enabled` |
 | GET | general | `/api/repo-workflow/overview` |
+
+### `/api/requirements` — 13 route(s)
+
+| Method | Count |
+|--------|-------|
+| GET | 3 |
+| POST | 10 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| GET | general | `/api/requirements` |
+| GET | general | `/api/requirements/<key>` |
+| GET | general | `PREFIX:/api/requirements` |
+| POST | general | `/api/requirements` |
+| POST | general | `/api/requirements/<key>/assign` |
+| POST | general | `/api/requirements/<key>/docs/refresh` |
+| POST | general | `/api/requirements/<key>/element/event` |
+| POST | general | `/api/requirements/<key>/evidence/approve` |
+| POST | general | `/api/requirements/<key>/fix` |
+| POST | general | `/api/requirements/<key>/plan/approve` |
+| POST | general | `/api/requirements/<key>/plan/request` |
+| POST | general | `/api/requirements/<key>/runs/link` |
+| POST | general | `PREFIX:/api/requirements` |
 
 ### `/api/review-packs` — 2 route(s)
 
@@ -921,6 +1046,19 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | Method | Audience | Signature |
 |--------|----------|-----------|
 | GET | general | `/api/wbs-management` |
+
+### `/api/wikijs` — 3 route(s)
+
+| Method | Count |
+|--------|-------|
+| GET | 2 |
+| POST | 1 |
+
+| Method | Audience | Signature |
+|--------|----------|-----------|
+| GET | general | `/api/wikijs/health` |
+| GET | general | `PREFIX:/api/wikijs` |
+| POST | general | `PREFIX:/api/wikijs` |
 
 ### `/api/workflow-context` — 1 route(s)
 

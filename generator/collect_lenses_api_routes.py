@@ -51,6 +51,25 @@ def _wizard_session_post_specs() -> list[tuple[str, str]]:
     return out
 
 
+def _requirements_route_specs() -> list[tuple[str, str]]:
+    """Explicit requirements routes, not only the ``PREFIX:/api/requirements`` umbrella."""
+    import sys
+
+    root = str(REPO_ROOT)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from lenses.requirements.mutations import _ROUTES
+
+    out: list[tuple[str, str]] = [
+        ("GET", "/api/requirements"),
+        ("GET", "/api/requirements/<key>"),
+        ("POST", "/api/requirements"),
+    ]
+    for route in sorted(_ROUTES):
+        out.append(("POST", f"/api/requirements/<key>/{route}"))
+    return out
+
+
 def _partition_do_methods(py: str) -> list[tuple[str, str]]:
     matches = [(m.start(), m.end(), m.group(1)) for m in _METHOD_DEF.finditer(py)]
     out: list[tuple[str, str]] = []
@@ -92,6 +111,9 @@ def collect_api_route_signatures(serve_py: Path | None = None) -> list["ApiRoute
             add(verb, f"PREFIX:{pre}")
 
     for method, sig in _wizard_session_post_specs():
+        add(method, sig)
+
+    for method, sig in _requirements_route_specs():
         add(method, sig)
 
     specs = sorted(
