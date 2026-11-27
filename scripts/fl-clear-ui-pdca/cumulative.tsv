@@ -117,3 +117,7 @@ D02	lenses/requirements/approvals.py	def approve_plan\(
 D02	lenses/requirements/approvals.py	"stale_revision"
 D02	tests/test_requirements_approvals.py	def test_stale_revision_is_reported_before_the_state
 D02	tests/test_requirements_approvals.py	def test_a_disabled_action_is_refused_with_its_reason
+D03	lenses/requirements/approvals.py	def approve_evidence\(
+D03	lenses/requirements/approvals.py	"stale_evidence"
+D03	tests/test_requirements_approvals.py	def test_a_run_that_did_not_pass_is_refused
+D03	tests/test_requirements_approvals.py	def test_another_run_or_commit_is_refused_with_the_current_ones

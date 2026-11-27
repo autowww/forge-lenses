@@ -75,8 +75,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 |---|---|---|---|---|
 | D01 | green | 1 | c07b9f4 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 13 passed in 1.8 s, gate ok; diff read. |
 | D02 | green | 1 | dd3ac18 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 10 passed in 2.1 s, gate ok; diff read. |
-| D03 | ready | 0 | | evidence approval bound to run and commit |
-| D04 | planned | 0 | | Idempotency-Key store |
+| D03 | green | 1 | b52119b | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 21 passed in 4.0 s (the ten D02 tests unchanged), gate ok; diff read. |
+| D04 | ready | 0 | | Idempotency-Key store |
 | D05 | planned | 0 | | role guard and can_mutate |
 | D06 | planned | 0 | | approval validity in the read model |
 | D07 | planned | 0 | | task checkboxes are not part of the plan revision (added at G3) |
