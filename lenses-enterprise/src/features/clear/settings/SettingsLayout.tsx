@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { OptionalEntries } from './OptionalEntries'
 
 const SECTIONS = [
   { id: 'models', label: 'Models', to: '/settings/models' },
@@ -31,6 +32,7 @@ export function SettingsLayout({
         </ul>
       </nav>
       {children}
+      {section === 'features' ? <OptionalEntries /> : null}
     </>
   )
 }
