@@ -1,4 +1,4 @@
-"""Request a plan, approve it, assign an agent, and request a fix.
+"""Request a plan, approve it, assign an agent, request a fix, and refresh docs.
 
 There is no planner. The plan is the requirement's outcome and criteria,
 written into the Epic's change folder. Approval records the decision and,
@@ -30,6 +30,8 @@ _STALE_DETAIL = "The requirement or its plan changed since this page was loaded.
 _NOT_WAITING = "This requirement is not waiting for a plan."
 _NOT_READY = "This requirement is not ready for an agent."
 _NOT_FIXABLE = "This requirement is not waiting for a fix."
+_NOT_DOCS = "This requirement is not waiting for a documentation refresh."
+_SCRIPT_MISSING = "The documentation refresh script is not on this machine."
 _CHANGE_EXISTS = "This requirement already has a change folder."
 _CHARGE_MISSING = "This repository has no charge file."
 _WIKI_ROW = "| docs/guide.md | none | no handbook side |"
@@ -228,6 +230,89 @@ def start_workcell(workspace_root: Path, change_slug: str) -> None:
     ).start()
 
 
+def request_docs_refresh(
+    workspace_root: Path,
+    record: dict[str, Any],
+    body: dict[str, Any],
+    *,
+    actor: str,
+    idempotency_key: str,
+) -> None:
+    """Record a documentation refresh and start it. The route returns while it runs."""
+    _require_revisions(
+        record,
+        body.get("requirement_revision"),
+        body.get("plan_revision"),
+    )
+    _require_docs_refresh(record)
+    if refresh_script_path(workspace_root) is None:
+        raise ActionRefused(409, "refresh_script_missing", _SCRIPT_MISSING)
+    change_slug = str(record["change_slug"])
+    append_event(
+        workspace_root,
+        str(record["key"]),
+        type="docs.refresh_requested",
+        actor=actor,
+        requirement_revision=str(record["requirement_revision"]),
+        plan_revision=str(record["plan_revision"]),
+        idempotency_key=idempotency_key,
+        payload={"change_slug": change_slug, "shells": _checked_shells(record)},
+    )
+    start_docs_refresh(
+        workspace_root,
+        str(record["repo"]),
+        str(record["wbs_rel"]),
+        str(record["epic_id"]),
+        change_slug,
+    )
+
+
+def refresh_script_path(workspace_root: Path) -> Path | None:
+    """The first ``refresh-dual-wiki.sh`` that is a file, or ``None``.
+
+    The same three places ``run_dual_wiki_refresh`` checks, in the same order.
+    This file sits one package deeper than ``epic_spec_board.py``, so the
+    repository script is ``parents[2]`` rather than ``parent.parent``.
+    """
+    wr = Path(workspace_root).resolve()
+    script = wr / "scripts" / "refresh-dual-wiki.sh"
+    if script.is_file():
+        return script
+    repo_script = Path(__file__).resolve().parents[2] / "scripts" / "refresh-dual-wiki.sh"
+    if repo_script.is_file():
+        return repo_script
+    alt = Path.home() / "Code" / "scripts" / "refresh-dual-wiki.sh"
+    if alt.is_file():
+        return alt
+    return None
+
+
+def start_docs_refresh(
+    workspace_root: Path,
+    repo: str,
+    wbs_rel: str,
+    epic_id: str,
+    change_slug: str,
+) -> None:
+    """Start a daemon thread that refreshes the handbooks, then return."""
+
+    def _run() -> None:
+        try:
+            from lenses.epic_spec_board import run_dual_wiki_refresh
+
+            run_dual_wiki_refresh(
+                Path(workspace_root),
+                repo_hint=repo,
+                wbs_rel=wbs_rel,
+                epic_id=epic_id,
+                change_slug=change_slug,
+            )
+        except Exception:
+            return
+
+    threading.Thread(target=_run, daemon=True).start()
+
+
 def invoke_written_request(workspace_root: Path, change_slug: str) -> None:
     """Run the request already on disk and copy its result into the run directory.
 
@@ -375,6 +460,31 @@ def _require_fix(record: dict[str, Any]) -> None:
     reason = action["blocked_reason"]
     detail = reason if isinstance(reason, str) and reason != "" else _NOT_FIXABLE
     raise ActionRefused(409, "action_not_available", detail, {"next_action": action})
+
+
+def _require_docs_refresh(record: dict[str, Any]) -> None:
+    action = record["next_action"]
+    if action["id"] == "docs.refresh" and action["enabled"] is True:
+        return
+    reason = action["blocked_reason"]
+    detail = reason if isinstance(reason, str) and reason != "" else _NOT_DOCS
+    raise ActionRefused(409, "action_not_available", detail, {"next_action": action})
+
+
+def _checked_shells(record: dict[str, Any]) -> list[str]:
+    """Handbook shells on the record that were actually checked, in that order."""
+    dual = record.get("dual_wiki")
+    sides = dual.get("sides") if isinstance(dual, dict) else None
+    if not isinstance(sides, list):
+        return []
+    shells: list[str] = []
+    for side in sides:
+        if not isinstance(side, dict):
+            continue
+        shell = side.get("handbook_shell")
+        if isinstance(shell, str) and shell != "none":
+            shells.append(shell)
+    return shells
 
 
 def _change_dir(workspace_root: Path, record: dict[str, Any]) -> tuple[Path, str]:
