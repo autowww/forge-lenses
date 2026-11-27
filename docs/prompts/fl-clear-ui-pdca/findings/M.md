@@ -1,6 +1,6 @@
 # Findings — P11 — Hardening
 
-Run: 2026-11-27 to 2026-11-28, 10 commands, passed 40, failed 1.
+Run: 2026-11-27 to 2026-11-28, 12 commands, passed 74, failed 1.
 
 - `/home/lzvyahin/.nvm/versions/node/v22.22.2/bin/npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/hardening.browser.spec.ts --project=desktop-light` from `lenses-enterprise/` → passed 3, failed 0, 10.0s
 - `/home/lzvyahin/.nvm/versions/node/v22.22.2/bin/npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/hardening.browser.spec.ts --project=desktop-dark` from `lenses-enterprise/` → passed 3, failed 0, 10.1s
@@ -13,6 +13,7 @@ Run: 2026-11-27 to 2026-11-28, 10 commands, passed 40, failed 1.
 - `/home/lzvyahin/.nvm/versions/node/v22.22.2/bin/npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/settings.browser.spec.ts --project=mobile-light` from `lenses-enterprise/` → passed 4, failed 0, 22.4s
 - `/home/lzvyahin/.nvm/versions/node/v22.22.2/bin/npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/shell.spec.ts --project=mobile-dark` from `lenses-enterprise/` → passed 16, failed 1, 1.8m
 - `/home/lzvyahin/.nvm/versions/node/v22.22.2/bin/npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/shell.spec.ts --project=mobile-dark` from `lenses-enterprise/` → passed 17, failed 0, 1.3m
+- `/home/lzvyahin/.nvm/versions/node/v22.22.2/bin/npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/shell.spec.ts --project=desktop-light` from `lenses-enterprise/` → passed 17, failed 0, 1.2m
 
 | id | scenario | severity | status | class | fix commit | re-test |
 |---|---|---|---|---|---|---|

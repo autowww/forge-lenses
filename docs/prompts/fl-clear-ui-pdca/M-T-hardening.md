@@ -110,4 +110,5 @@ Appended by Fable: round number, findings triaged, fix commits, the spec files t
 - Round 9: `settings.browser.spec.ts --project=mobile-light` passed 4, failed 0, 22.4s. No findings.
 - Round 10: `shell.spec.ts --project=mobile-dark` passed 16, failed 1, 1.8m. F-M-001 blocker, B-S12. Spec defect: the clear ship page uses `Ship sections` links. Fix `a0d79b6`.
 - Round 11: re-test `shell.spec.ts --project=mobile-dark` passed 17, failed 0, 1.3m. F-M-001 fixed.
-- Next command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/shell.spec.ts --project=desktop-light`
+- Round 12: `shell.spec.ts --project=desktop-light` passed 17, failed 0, 1.2m. No new findings.
+- Next command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/shell.spec.ts --project=desktop-dark`
