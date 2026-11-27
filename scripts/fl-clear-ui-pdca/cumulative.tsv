@@ -121,3 +121,7 @@ D03	lenses/requirements/approvals.py	def approve_evidence\(
 D03	lenses/requirements/approvals.py	"stale_evidence"
 D03	tests/test_requirements_approvals.py	def test_a_run_that_did_not_pass_is_refused
 D03	tests/test_requirements_approvals.py	def test_another_run_or_commit_is_refused_with_the_current_ones
+D04	lenses/requirements/idempotency.py	def run_once\(
+D04	lenses/requirements/idempotency.py	"idempotency_key_reused"
+D04	tests/test_requirements_idempotency.py	def test_concurrent_calls_with_one_key_run_the_action_once
+D04	tests/test_requirements_idempotency.py	def test_the_key_is_not_written_to_disk

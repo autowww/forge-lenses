@@ -63,7 +63,8 @@ D05 role guard and can_mutate
 D06 approval validity in the read model
 D07 task checkboxes are not part of the plan revision
 D08 a changed plan returns a charged requirement to approval
-D09 mutation pipeline and the evidence approval route
+D09 the list and the record answer per caller
+D10 mutation pipeline and the evidence approval route
 D-T1
 D-T2
 D-T3

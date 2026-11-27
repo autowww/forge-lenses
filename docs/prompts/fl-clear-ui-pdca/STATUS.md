@@ -76,12 +76,13 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | D01 | green | 1 | c07b9f4 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 13 passed in 1.8 s, gate ok; diff read. |
 | D02 | green | 1 | dd3ac18 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 10 passed in 2.1 s, gate ok; diff read. |
 | D03 | green | 1 | b52119b | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 21 passed in 4.0 s (the ten D02 tests unchanged), gate ok; diff read. |
-| D04 | ready | 0 | | Idempotency-Key store |
-| D05 | planned | 0 | | role guard and can_mutate |
+| D04 | green | 1 | a34bdaa | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 16 passed in 0.2 s, gate ok; diff read. |
+| D05 | ready | 0 | | role guard: access per repository for one caller (`access.py`); the GET wiring is D09 |
 | D06 | planned | 0 | | approval validity in the read model |
 | D07 | planned | 0 | | task checkboxes are not part of the plan revision (added at G3) |
 | D08 | planned | 0 | | a changed plan returns a charged requirement to approval (added at G3) |
-| D09 | planned | 0 | | mutation pipeline and the evidence approval route (added at G3) |
+| D09 | planned | 0 | | the list and the record answer per caller, `can_mutate` per repository (split from D05 when its leaf was written: seven files) |
+| D10 | planned | 0 | | mutation pipeline and the evidence approval route (added at G3) |
 | D-T1 | planned | 0 | | specs (Grok) |
 | D-T2 | planned | 0 | | run and findings (Grok) |
 | D-T3 | planned | 0 | | remediation (Fable) |
@@ -97,7 +98,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E03 | planned | 0 | | assign |
 | E04 | planned | 0 | | request fix |
 | E05 | planned | 0 | | refresh docs |
-| E06 | planned | 0 | | approve evidence — delivered by D09 (amendment of 2026-11-27); set to n/a when D09 is green |
+| E06 | planned | 0 | | approve evidence — delivered by D10 (amendment of 2026-11-27); set to n/a when D10 is green |
 | E07 | planned | 0 | | link run |
 | E08 | planned | 0 | | Element prepare and copy events |
 | E09 | planned | 0 | | API route catalog |
