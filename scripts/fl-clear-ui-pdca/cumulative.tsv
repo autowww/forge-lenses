@@ -270,3 +270,7 @@ K01	lenses-enterprise/src/features/clear/repos/ReposPage.tsx	The repository has 
 K01	lenses-enterprise/src/features/clear/repos/ReposPage.tsx	<h1 className="lc-page-head__title">Repos</h1>
 K01	lenses-enterprise/src/features/clear/repos/ReposPage.test.tsx	test_a_dirty_repository_is_flagged
 K01	lenses-enterprise/src/App.tsx	ReposPage
+K02	lenses-enterprise/src/features/clear/repos/RepoDetailPage.tsx	Uncommitted changes
+K02	lenses-enterprise/src/features/clear/repos/RepoDetailPage.tsx	Review the working tree in the repository before starting another run.
+K02	lenses-enterprise/src/features/clear/repos/RepoDetailPage.test.tsx	test_a_dirty_repository_opens_its_dialog
+K02	lenses-enterprise/src/App.tsx	RepoDetailPage
