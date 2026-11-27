@@ -663,8 +663,12 @@ test.describe('ledger and guards', () => {
 
   test('D-S16 routes and keys are refused', async ({ request }) => {
     const texts: string[] = []
+    const create = await postText(request, '/api/requirements', {}, { key: idempotencyKey('d-s16') })
+    expect(create.status).toBe(400)
+    expect(create.body.error).toBe('missing_repository')
+    expect(create.body._raw).toBeUndefined()
+    texts.push(create.text)
     for (const apiPath of [
-      '/api/requirements',
       '/api/requirements/alpha%3AM1E7',
       '/api/requirements/alpha%3AM1E7/plan/approve',
       '/api/requirements/alpha%3AM1E7/evidence/approve/x',
