@@ -177,7 +177,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | L02 | green | 1 | 267e0ac | Grok 4.7 High: 5 passed in 3.7 s. Ctrl+K or Meta+K opens search. An empty field asks for text. A requirement links to itself. |
 | L03 | green | 1 | 98f1995 | Grok 4.7 High: 2 passed in 2.6 s. Guide links Requirements, Agents, Repos, and Ship. It offers no sample. |
 | L04 | green | 1 | 015fb59 | Grok 4.7 High: 6 passed in 2.5 s. An enabled surface links from Features. A disabled surface stays off the primary nav. |
-| L-T1 | planned | 0 | | specs (Grok) |
+| L-T1 | ready | 0 | | specs (Grok) |
 | L-T2 | planned | 0 | | run and findings (Grok) |
 | L-T3 | planned | 0 | | remediation (Fable) |
 | L-T4 | planned | 0 | | re-test (Grok) |
