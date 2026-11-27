@@ -50,7 +50,7 @@ New package `lenses/requirements/`. `lenses/serve.py` (about 6,700 lines) gets t
 | Runs are keyed by change slug only (`.lenses-local/epic-runs/<slug>/`), so two repositories with the same slug share a run. | `lenses/epic_apply/runner.py` `epic_run_dir` | E07 (`runs.py`): validate the run's repository against the requirement's; negative scenario in the P5 stage |
 | Dual-wiki freshness falls back to handbook shells under `~/Code` when a proposal has no `## Dual wiki` table, so staleness can depend on the machine. | `lenses/dual_wiki.py` `_resolve_workspace_paths` | Fixtures always declare the table; E05 reports which shell was checked |
 | `openspec validate` runs when the CLI is on `PATH` and a file check is used otherwise, so a change's column can differ between environments. | `lenses/epic_spec_board.py` `_openspec_validate_ok` | Tests pin the file check (`tests/clear_ui_ws.py`); the fixture service runs with a minimal `PATH` |
-| `do_GET` hands `handle_deploy_get` the path without its query string. To be verified at G6. | `lenses/serve.py` `/api/deploy` hook | Its own leaf before P7 if confirmed |
+| `do_GET` routes on a path without its query string. Verified at the start of P7: `serve.py` passes `query=parsed.query` into `handle_deploy_get`, and that function reads the argument. `/api/deploy/state?project=…` is not stuck on `project_required`. | `lenses/serve.py` `/api/deploy` hook | Closed. No leaf. |
 
 ### Known gaps after the ledger and guards (P4)
 

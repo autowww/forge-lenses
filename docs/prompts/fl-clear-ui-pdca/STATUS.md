@@ -128,7 +128,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| H01 | planned | 0 | | release state machine |
+| H01 | ready | 0 | | release state machine |
 | H02 | planned | 0 | | release endpoint |
 | H03 | planned | 0 | | process node state from ledger events |
 | H04 | planned | 0 | | GET /api/agents/process |
