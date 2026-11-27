@@ -100,7 +100,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E05 | green | 1 | 023b3cd | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 3 passed in 1.0 s. The refresh starts on a daemon thread; the answer stays stale. |
 | E06 | n/a | 0 | a92f08e | approve evidence — delivered by D10 (amendment of 2026-11-27) |
 | E07 | green | 1 | 3d8a801 | Grok 4.7 High, one attempt. Accepted: the second link uses a new idempotency key, because the same key is a replay. Fable re-ran: 8 passed in 1.8 s, and the list tests stayed 18 passed. The result file is not opened. |
-| E08 | ready | 0 | | Element prepare and copy events. Leaf `E08-element-event.md`. |
+| E08 | green | 1 | da4674b | Grok 4.7 High, one attempt. Accepted: the function is packed onto fewer lines so `actions.py` stays inside the footprint band. Fable re-ran: 5 passed in 1.4 s. Sent and acknowledged are refused, and the phase stays in review. |
 | E09 | planned | 0 | | API route catalog |
 | E-T1 | planned | 0 | | specs (Grok) |
 | E-T2 | planned | 0 | | run and findings (Grok) |

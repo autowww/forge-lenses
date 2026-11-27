@@ -109,4 +109,4 @@ OPEN QUESTIONS:
 
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
-- (none)
+- Attempt 1, accepted. `record_element_event` is packed onto fewer lines so `actions.py` stays inside the 700-line footprint band. The behavior matches the contract.
