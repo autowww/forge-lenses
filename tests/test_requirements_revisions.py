@@ -217,3 +217,106 @@ def test_revisions_for_reads_files(tmp_path: Path) -> None:
         "requirement_revision": "",
         "plan_revision": "",
     }
+
+
+def _plan(tmp_path: Path, tasks: str, *, name: str = "change") -> str:
+    change = tmp_path / name
+    change.mkdir()
+    (change / "tasks.md").write_text(tasks, encoding="utf-8")
+    return plan_revision(change)
+
+
+def test_ticking_a_task_does_not_change_the_plan_revision(tmp_path: Path) -> None:
+    unticked = "- [ ] 1.1 Add the route\n- [ ] 1.2 Test it\n"
+    ticked = "- [x] 1.1 Add the route\n- [ ] 1.2 Test it\n"
+    assert _plan(tmp_path, unticked, name="unticked") == _plan(
+        tmp_path, ticked, name="ticked"
+    )
+
+
+def test_an_upper_case_tick_is_the_same(tmp_path: Path) -> None:
+    assert _plan(tmp_path, "- [X] 1.1 Add the route\n", name="ticked") == _plan(
+        tmp_path, "- [ ] 1.1 Add the route\n", name="unticked"
+    )
+
+
+def test_every_list_marker_is_a_checkbox(tmp_path: Path) -> None:
+    for index, marker in enumerate(("-", "*", "+", "1.", "2)")):
+        unticked = f"{marker} [ ] Task\n"
+        ticked = f"{marker} [x] Task\n"
+        assert _plan(tmp_path, unticked, name=f"unticked-{index}") == _plan(
+            tmp_path, ticked, name=f"ticked-{index}"
+        )
+
+
+def test_an_indented_checkbox_is_a_checkbox(tmp_path: Path) -> None:
+    for index, indent in enumerate(("  ", "\t")):
+        assert _plan(tmp_path, f"{indent}- [x] Task\n", name=f"ticked-{index}") == _plan(
+            tmp_path, f"{indent}- [ ] Task\n", name=f"unticked-{index}"
+        )
+
+
+def test_a_checkbox_at_the_end_of_a_line_is_a_checkbox(tmp_path: Path) -> None:
+    assert _plan(tmp_path, "- [x]\n", name="ticked") == _plan(
+        tmp_path, "- [ ]\n", name="unticked"
+    )
+
+
+def test_rewording_a_task_changes_the_plan_revision(tmp_path: Path) -> None:
+    assert _plan(tmp_path, "- [ ] Add the route\n", name="original") != _plan(
+        tmp_path, "- [ ] Add the handler\n", name="reworded"
+    )
+
+
+def test_adding_a_task_changes_the_plan_revision(tmp_path: Path) -> None:
+    assert _plan(tmp_path, "- [ ] Add the route\n", name="original") != _plan(
+        tmp_path, "- [ ] Add the route\n- [ ] Test it\n", name="added"
+    )
+
+
+def test_reordering_tasks_changes_the_plan_revision(tmp_path: Path) -> None:
+    assert _plan(
+        tmp_path, "- [ ] Add the route\n- [ ] Test it\n", name="original"
+    ) != _plan(tmp_path, "- [ ] Test it\n- [ ] Add the route\n", name="reordered")
+
+
+def test_text_that_looks_like_a_tick_inside_a_line_is_kept(tmp_path: Path) -> None:
+    assert _plan(tmp_path, "- [ ] Write [x] in the cell\n", name="cell-x") != _plan(
+        tmp_path, "- [ ] Write [ ] in the cell\n", name="cell-blank"
+    )
+    assert _plan(tmp_path, "Note [x] here\n", name="note-x") != _plan(
+        tmp_path, "Note [ ] here\n", name="note-blank"
+    )
+    assert _plan(tmp_path, "- [x]done\n", name="nospace-x") != _plan(
+        tmp_path, "- [ ]done\n", name="nospace-blank"
+    )
+
+
+def test_the_rule_is_for_the_root_tasks_file_only(tmp_path: Path) -> None:
+    for name, body in (
+        ("specs-ticked", "- [x] Task\n"),
+        ("specs-unticked", "- [ ] Task\n"),
+    ):
+        path = tmp_path / name / "specs" / "api" / "tasks.md"
+        path.parent.mkdir(parents=True)
+        path.write_text(body, encoding="utf-8")
+    assert plan_revision(tmp_path / "specs-ticked") != plan_revision(
+        tmp_path / "specs-unticked"
+    )
+
+    for name, body in (
+        ("design-ticked", "- [x] Task\n"),
+        ("design-unticked", "- [ ] Task\n"),
+    ):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "design.md").write_text(body, encoding="utf-8")
+    assert plan_revision(tmp_path / "design-ticked") != plan_revision(
+        tmp_path / "design-unticked"
+    )
+
+
+def test_line_endings_and_ticks_together(tmp_path: Path) -> None:
+    assert _plan(tmp_path, "- [x] One\r\n- [ ] Two\r\n", name="crlf") == _plan(
+        tmp_path, "- [ ] One\n- [x] Two\n", name="lf"
+    )

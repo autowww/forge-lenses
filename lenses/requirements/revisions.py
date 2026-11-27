@@ -3,6 +3,10 @@
 A revision changes only when the bytes it covers change. Line endings are
 normalised to ``\\n`` before hashing, and each part is length-framed so two
 different inputs cannot collide by concatenation.
+
+One exception: in the change folder's root ``tasks.md``, a ticked checkbox
+hashes as an unticked one. The agent ticks tasks while it builds, and that is
+progress, not a change of the plan.
 """
 
 from __future__ import annotations
@@ -17,6 +21,12 @@ REVISION_LENGTH = 16
 
 _PLAN_ROOT_FILES = ("design.md", "tasks.md")
 
+# A checkbox at the start of a line: indent, list marker, whitespace, then the box.
+_TASK_TICK = re.compile(
+    rb"^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[xX]\](?=[ \t]|$)",
+    re.MULTILINE,
+)
+
 
 def _normalize_text(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
@@ -24,6 +34,11 @@ def _normalize_text(text: str) -> str:
 
 def _normalize_bytes(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
+def _untick_tasks(data: bytes) -> bytes:
+    """Return normalised tasks.md bytes with ticked checkboxes written as unticked."""
+    return _TASK_TICK.sub(rb"\1[ ]", data)
 
 
 def _epic_heading(title: str, epic_id: str, level: int) -> bool:
@@ -98,7 +113,10 @@ def _plan_parts(change_dir: Path) -> list[tuple[str, bytes]]:
     for name in _PLAN_ROOT_FILES:
         path = change_dir / name
         if path.is_file():
-            parts.append((name, _normalize_bytes(path.read_bytes())))
+            data = _normalize_bytes(path.read_bytes())
+            if name == "tasks.md":
+                data = _untick_tasks(data)
+            parts.append((name, data))
     parts.sort(key=lambda item: item[0])
     return parts
 
