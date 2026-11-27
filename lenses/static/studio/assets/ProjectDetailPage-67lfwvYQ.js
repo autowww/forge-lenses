@@ -1,0 +1,1 @@
+import{n as e}from"./projects-DUDhUp0t.js";export{e as ProjectDetailPage};

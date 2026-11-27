@@ -1,0 +1,1 @@
+import{n as e}from"./pages-BUEjKhlc.js";export{e as WikiPage};
