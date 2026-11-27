@@ -99,7 +99,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E04 | green | 1 | b964126 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 2 passed in 0.6 s. The failed result is moved aside unchanged and the charge stays in progress. |
 | E05 | green | 1 | 023b3cd | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 3 passed in 1.0 s. The refresh starts on a daemon thread; the answer stays stale. |
 | E06 | n/a | 0 | a92f08e | approve evidence — delivered by D10 (amendment of 2026-11-27) |
-| E07 | ready | 0 | | link run. Leaf `E07-link-run.md`. |
+| E07 | green | 1 | 3d8a801 | Grok 4.7 High, one attempt. Accepted: the second link uses a new idempotency key, because the same key is a replay. Fable re-ran: 8 passed in 1.8 s, and the list tests stayed 18 passed. The result file is not opened. |
 | E08 | planned | 0 | | Element prepare and copy events |
 | E09 | planned | 0 | | API route catalog |
 | E-T1 | planned | 0 | | specs (Grok) |

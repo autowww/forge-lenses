@@ -119,4 +119,4 @@ OPEN QUESTIONS:
 
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
-- (none)
+- Attempt 1, accepted. The second link uses a new idempotency key. Repeating the first key is a replay and answers 200 before the route runs. The refusal is the second decision, and the test asserts one `run.linked` event.
