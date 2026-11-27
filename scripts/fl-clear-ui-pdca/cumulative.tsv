@@ -288,3 +288,7 @@ K05	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_the_fl
 L01	lenses-enterprise/src/features/clear/settings/SettingsLayout.tsx	Settings sections
 L01	lenses-enterprise/src/features/clear/settings/SettingsLayout.test.tsx	test_the_nav_marks_the_current_section
 L01	lenses-enterprise/src/App.tsx	SettingsLayout
+L02	lenses-enterprise/src/features/clear/search/searchHits.ts	export function searchHits
+L02	lenses-enterprise/src/features/clear/search/GlobalSearch.tsx	Type a requirement, repository, or page.
+L02	lenses-enterprise/src/features/clear/search/GlobalSearch.test.tsx	test_search_opens_from_the_keyboard
+L02	lenses-enterprise/src/features/clear/shell/TopBar.tsx	GlobalSearch
