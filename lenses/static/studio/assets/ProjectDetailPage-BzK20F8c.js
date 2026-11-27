@@ -1,1 +1,0 @@
-import{n as e}from"./projects-BZxc4E4b.js";export{e as ProjectDetailPage};

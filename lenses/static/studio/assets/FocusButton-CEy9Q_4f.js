@@ -1,0 +1,1 @@
+import{F as e}from"./copilot-DEPK8xHL.js";import{n as t}from"./layout-CRZ3i4FX.js";import{n}from"./clear-page-DSzyORsV.js";var r=e();function i(){let{focused:e,setFocused:i}=t(),a=e?`Exit focus`:`Focus`;return(0,r.jsx)(n,{compact:!0,"data-focused":e?`true`:`false`,onClick:()=>{i(!e)},children:a})}export{i as t};
