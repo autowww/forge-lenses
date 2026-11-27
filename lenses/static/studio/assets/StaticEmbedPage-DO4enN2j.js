@@ -1,1 +1,0 @@
-import{m as e}from"./pages-KOjTIXDa.js";export{e as StaticEmbedPage};

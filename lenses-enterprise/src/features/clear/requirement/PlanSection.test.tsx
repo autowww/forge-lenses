@@ -75,6 +75,10 @@ function ready(specExcerpt: string): RequirementState {
       run: null,
       outcome: '',
       spec_excerpt: specExcerpt,
+      validate_ok: false,
+      validate_summary: '',
+      element_url: '',
+      dual_wiki: { stale: false, sides: [] },
       sections: SECTION_ROWS.map(([id, label]) => ({
         id,
         label,

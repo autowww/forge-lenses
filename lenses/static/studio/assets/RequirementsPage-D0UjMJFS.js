@@ -1,1 +1,0 @@
-import{y as e}from"./pages-KOjTIXDa.js";export{e as RequirementsPage};

@@ -27,6 +27,16 @@ function sampleRecord() {
     requirement_revision: 'aa',
     plan_revision: 'bb',
     can_mutate: true,
+    title: 'Ship the ledger',
+    outcome: '',
+    spec_excerpt: '',
+    validate_ok: false,
+    validate_summary: '',
+    epic_id: 'M1E3',
+    state_label: 'Awaiting approval',
+    element_url: '',
+    dual_wiki: { stale: false, sides: [] },
+    sections: [],
     run: null,
   }
 }

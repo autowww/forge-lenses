@@ -74,7 +74,11 @@ export function Splash({
     >
       <div className="le-splash__panel">
         <p className="le-splash__eyebrow">Forge Lenses</p>
-        <h1 className="le-splash__logo">Studio</h1>
+        {hidden ? (
+          <p className="le-splash__logo">Studio</p>
+        ) : (
+          <h1 className="le-splash__logo">Studio</h1>
+        )}
         {!error && <div className="le-splash__spinner" aria-hidden />}
         <h2 className="le-splash__title" id="le-splash-title" role={error ? 'alert' : undefined}>
           {error ? error : s.title}

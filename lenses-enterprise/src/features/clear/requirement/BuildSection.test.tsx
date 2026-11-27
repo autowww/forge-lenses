@@ -91,6 +91,7 @@ function ready(
       can_mutate: true,
       run: null,
       element_url: '',
+      dual_wiki: { stale: false, sides: [] },
       sections: SECTION_ROWS.map(([id, label]) => ({
         id,
         label,

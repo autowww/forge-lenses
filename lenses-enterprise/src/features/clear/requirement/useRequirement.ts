@@ -21,7 +21,7 @@ function messageFrom(err: unknown): string {
   return GENERIC_ERROR
 }
 
-function isEmptyKey(key: string | null): boolean {
+function isEmptyKey(key: string | null): key is null | '' {
   return key === null || key === ''
 }
 

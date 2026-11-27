@@ -1,0 +1,1 @@
+import{i as e}from"./foundry-GIHGg-vq.js";export{e as FoundryPage};

@@ -1,0 +1,1 @@
+import{t as e}from"./jspdf-Cjw4HiKS.js";export{e as default,e as jsPDF};
