@@ -169,3 +169,8 @@ E04	lenses/requirements/actions.py	def request_fix\(
 E04	lenses/requirements/mutations.py	"fix": request_fix
 E04	tests/test_requirements_fix.py	def test_requesting_a_fix_keeps_the_failed_result
 E04	tests/test_requirements_fix.py	def test_a_dirty_repository_is_not_fixed
+E05	lenses/requirements/actions.py	def request_docs_refresh\(
+E05	lenses/requirements/actions.py	def refresh_script_path\(
+E05	lenses/requirements/mutations.py	"docs/refresh": request_docs_refresh
+E05	tests/test_requirements_docs_refresh.py	def test_refreshing_docs_records_the_request_and_stays_stale
+E05	tests/test_requirements_docs_refresh.py	def test_a_missing_refresh_script_writes_nothing
