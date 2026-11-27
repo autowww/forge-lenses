@@ -249,3 +249,7 @@ J02	lenses-enterprise/src/features/clear/api/processMap.ts	export function proce
 J02	lenses-enterprise/src/features/clear/agents/ProcessMap.tsx	<h2>Process</h2>
 J02	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_process_of_drops_a_node_on_an_unknown_lane
 J02	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_the_map_lists_each_lane_and_its_nodes
+J03	lenses-enterprise/src/features/clear/api/processMap.ts	function edgesOf
+J03	lenses-enterprise/src/features/clear/agents/ProcessMap.tsx	strokeDasharray
+J03	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	Fix & retest
+J03	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_a_node_state_comes_from_its_queue

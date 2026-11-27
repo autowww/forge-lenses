@@ -111,3 +111,4 @@ OPEN QUESTIONS:
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
 - (none)
+- Attempt 1. The two J02 expectations had to name `edges` and the state word, because this leaf adds both. Fable added `edges: []` on the two render fixtures that omitted it, and took `request_path` off the render edge so the model matches `ProcessEdge`. The parser test still rejects `request_path`. 6 passed in 1.8 s.
