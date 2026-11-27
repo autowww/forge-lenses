@@ -245,3 +245,7 @@ J01	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	Re
 J01	lenses-enterprise/src/features/clear/api/requirementActions.ts	export function releaseOf
 J01	lenses-enterprise/src/features/clear/requirement/ReleaseSection.test.tsx	test_release_of_drops_anything_except_state_run_and_commit
 J01	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	test_release_posts_only_after_confirm
+J02	lenses-enterprise/src/features/clear/api/processMap.ts	export function processOf
+J02	lenses-enterprise/src/features/clear/agents/ProcessMap.tsx	<h2>Process</h2>
+J02	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_process_of_drops_a_node_on_an_unknown_lane
+J02	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_the_map_lists_each_lane_and_its_nodes
