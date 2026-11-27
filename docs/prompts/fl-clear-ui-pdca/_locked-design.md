@@ -232,6 +232,11 @@ Effects on the phase mapping:
 
 Answers from step 6 on are stored under the key. P4 routes one action through it, `POST /api/requirements/{key}/evidence/approve`; P5 adds the others.
 
+- Steps 1 to 4 write nothing.
+- The fingerprint uses the canonical path `/api/requirements/<repo>:<EPIC>/<route>`, so an encoded or lower-case key is the same request.
+- A stored refusal is replayed like a success. A client uses a new key for each attempt a person makes, and the same key only to retry a request whose answer it did not receive.
+- An unexpected exception is `500 mutation_failed` with the exception's type name; nothing is stored.
+
 ## Production invariants
 
 Each has at least one automated negative test by gate G11 (matrix in leaf M05).
