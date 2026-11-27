@@ -42,10 +42,12 @@ When the next action is `evidence.approve` and that button is enabled, the click
 - `lenses-enterprise/src/features/clear/requirement/ReviewSection.test.tsx` — new
 - `lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx` — edit, the evidence section and the evidence dialog
 - `lenses-enterprise/src/features/clear/api/requirementActions.ts` — edit, copy `dual_wiki`
+- `lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx` — edit, the one evidence assertion named in the Adjust log
 
 ## Denylist
 
-- Any file not in the allowlist, including `RequirementWorkspace.test.tsx`, `BuildSection.tsx`, and `http.ts`.
+- Any file not in the allowlist, including `BuildSection.tsx` and `http.ts`.
+- Any assertion in `RequirementWorkspace.test.tsx` other than the one named in the Adjust log.
 - Rendering `in_repo`, `request_path`, a filesystem path, or a home directory.
 - Invented test counts, criteria totals, or handbook URLs.
 - A second refresh or approve button inside the section.
@@ -127,4 +129,4 @@ OPEN QUESTIONS:
 
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
-- (none)
+- Attempt 1. The check failed in `RequirementWorkspace.test.tsx` `test_approving_evidence_sends_the_run_and_the_commit`: Approve evidence now opens the dialog, and that file did not install the dialog stand-in, so `showModal` threw. Fable updates only that test: call `installDialogStandIn()` once in the file, click `Approve evidence`, assert no post yet, then click `Record evidence` and keep the existing route and body assertions.

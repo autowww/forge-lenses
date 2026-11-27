@@ -117,7 +117,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | F03 | green | 1 | e698a67 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 55 passed in 3.2 s. Define shows the outcome and the criteria as text, and Ask reports that it is not available. |
 | F04 | green | 1 | f98467c | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 25 passed in 2.2 s. The plan section shows the spec as text and names the revisions an approval binds. |
 | F05 | green | 1 | 9b0fdf5 | Grok 4.7 High, one attempt. Accepted: line counts were read with git diff --numstat, which did not change files. Fable re-ran: 29 passed in 2.0 s. Build shows the run, records one prepare or copy, and assign posts only after confirm. |
-| F06 | ready | 0 | | Review section. Leaf `F06-review-section.md`. |
+| F06 | green | 1 | ca74320 | Grok 4.7 High. The first check failed because the old evidence test still expected an immediate post. Fable updated that one test to confirm in the dialog. Fable re-ran: 31 passed in 1.9 s. Review names the run and the documentation, and evidence posts only after confirm. |
 | F-T1 | planned | 0 | | specs (Grok) |
 | F-T2 | planned | 0 | | run and findings (Grok) |
 | F-T3 | planned | 0 | | remediation (Fable) |

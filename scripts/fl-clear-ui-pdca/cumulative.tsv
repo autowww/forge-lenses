@@ -217,3 +217,9 @@ F05	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	el
 F05	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	Start the run
 F05	lenses-enterprise/src/features/clear/api/requirementActions.ts	function runOf
 F05	lenses-enterprise/src/features/clear/requirement/BuildSection.test.tsx	test_assign_posts_only_after_confirm
+F06	lenses-enterprise/src/features/clear/requirement/ReviewSection.tsx	export function ReviewSection
+F06	lenses-enterprise/src/features/clear/requirement/ReviewSection.tsx	Evidence arrives with the run.
+F06	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	Record evidence
+F06	lenses-enterprise/src/features/clear/api/requirementActions.ts	function dualWikiOf
+F06	lenses-enterprise/src/features/clear/requirement/ReviewSection.test.tsx	test_evidence_posts_only_after_confirm
+F06	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	Record evidence
