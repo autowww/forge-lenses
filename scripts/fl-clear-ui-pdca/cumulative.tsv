@@ -199,3 +199,9 @@ F02	lenses-enterprise/src/features/clear/api/requirementActions.ts	function sect
 F02	lenses-enterprise/src/App.tsx	lensesClearUiEnabled\(\) \? <RequirementWorkspace
 F02	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	test_an_enabled_action_posts_once
 F02	lenses-enterprise/src/features/clear/styles/clear-record.css	lc-record-nav__link\[aria-current="page"\]
+F03	lenses-enterprise/src/features/clear/requirement/DefineSection.tsx	export function DefineSection
+F03	lenses-enterprise/src/features/clear/requirement/DefineSection.tsx	Ask is not available for this requirement yet.
+F03	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	DefineSection outcome=\{record.outcome\}
+F03	lenses-enterprise/src/features/clear/api/requirementActions.ts	outcome: textField\(body.outcome\)
+F03	lenses-enterprise/src/features/clear/requirement/DefineSection.test.tsx	test_ask_is_an_error_and_is_not_sent
+F03	lenses-enterprise/src/features/clear/styles/clear-record.css	\.lc-criteria
