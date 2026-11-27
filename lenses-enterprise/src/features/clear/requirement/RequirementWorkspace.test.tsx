@@ -131,7 +131,7 @@ describe('RequirementWorkspace', () => {
     ])
     expect(links[1]).toHaveAttribute('href', '/requirements/alpha%3AM1E3/plan')
     expect(screen.getByRole('heading', { level: 2, name: 'Plan' })).toBeTruthy()
-    expect(screen.getByText('This section is not built yet.')).toBeTruthy()
+    expect(screen.getByText('This requirement has no plan text on its record.')).toBeTruthy()
   })
 
   it('test_an_address_without_a_section_opens_the_current_one', async () => {

@@ -5,6 +5,7 @@ import { requirementPath, SECTION_IDS, type SectionId } from '../api/requirement
 import { Button } from '../ui/Button'
 import { StatePanel } from '../ui/StatePanel'
 import { DefineSection } from './DefineSection'
+import { PlanSection } from './PlanSection'
 import { useRequirement } from './useRequirement'
 import '../styles/clear-page.css'
 import '../styles/clear-record.css'
@@ -188,6 +189,15 @@ export function RequirementWorkspace() {
         <h2>{open?.label}</h2>
         {urlSection === 'overview' ? (
           <DefineSection outcome={record.outcome} />
+        ) : urlSection === 'plan' ? (
+          <PlanSection
+            state={record.state}
+            spec={record.spec_excerpt ?? ''}
+            validateOk={record.validate_ok === true}
+            validateSummary={record.validate_summary ?? ''}
+            requirementRevision={record.requirement_revision}
+            planRevision={record.plan_revision}
+          />
         ) : (
           <p>{NOT_BUILT}</p>
         )}

@@ -20,6 +20,9 @@ export type RequirementRecord = {
   key: string
   title: string
   outcome: string
+  spec_excerpt: string
+  validate_ok: boolean
+  validate_summary: string
   epic_id: string
   state_label: string
   state: string
@@ -70,6 +73,9 @@ export async function fetchRequirement(key: string, signal?: AbortSignal): Promi
     key: body.key,
     title: textField(body.title),
     outcome: textField(body.outcome),
+    spec_excerpt: textField(body.spec_excerpt),
+    validate_ok: body.validate_ok === true,
+    validate_summary: textField(body.validate_summary),
     epic_id: textField(body.epic_id),
     state_label: textField(body.state_label),
     state: body.state as RequirementRecord['state'],
