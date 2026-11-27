@@ -151,3 +151,7 @@ D10	lenses/requirements/mutations.py	"Idempotent-Replay": "true"
 D10	lenses/serve.py	idempotency_key=self\.headers\.get\("Idempotency-Key"\)
 D10	tests/test_requirements_mutations.py	def test_the_ledger_is_the_last_word
 D10	tests/test_requirements_mutations.py	def test_http_a_viewer_is_403
+E01	lenses/requirements/create.py	def create_requirement\(
+E01	lenses/requirements/mutations.py	def _answer_create\(
+E01	tests/test_requirements_create.py	def test_creating_a_requirement_appends_the_next_epic
+E01	tests/test_requirements_create.py	def test_two_creates_at_once_get_different_epic_ids

@@ -93,7 +93,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| E01 | ready | 0 | | create requirement. Leaf `E01-create-requirement.md`. |
+| E01 | green | 1 | 2470950 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 48 passed in 17.8 s, gate ok; `create.py` and the create branch read. |
 | E02 | planned | 0 | | request plan and approve plan |
 | E03 | planned | 0 | | assign |
 | E04 | planned | 0 | | request fix |
