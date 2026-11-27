@@ -173,7 +173,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| L01 | planned | 0 | | SettingsLayout and Setup |
+| L01 | ready | 0 | | SettingsLayout and Setup |
 | L02 | planned | 0 | | global search |
 | L03 | planned | 0 | | Guide |
 | L04 | planned | 0 | | feature-gated optional entries |
