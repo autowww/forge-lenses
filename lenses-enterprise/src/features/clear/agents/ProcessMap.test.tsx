@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ProcessMap } from './ProcessMap'
 import { processOf } from '../api/processMap'
@@ -20,6 +20,39 @@ const KEPT_QUEUE_ITEM = {
   epic_id: 'M1E1',
   retries: 0,
   failed: false,
+}
+
+const ONBOARDING = {
+  key: 'alpha:M1E1',
+  title: 'Capture the onboarding outcome',
+  repo: 'alpha',
+  epic_id: 'M1E1',
+  retries: 0,
+  failed: false,
+  request_path: '/secret/queue.json',
+}
+
+function onboardingModel(defineQueue: (typeof ONBOARDING)[], executeQueue: (typeof ONBOARDING)[]) {
+  return {
+    lanes: [{ id: 'people', label: 'People' }],
+    nodes: [
+      { id: 'define', label: 'Define outcome', lane: 'people', queue: defineQueue },
+      { id: 'execute', label: 'Implement & run', lane: 'people', queue: executeQueue },
+    ],
+    edges: [{ from: 'define', to: 'execute', type: 'handoff' as const }],
+  }
+}
+
+function queueRegion(): HTMLElement {
+  return screen.getByRole('region', { name: 'Queue' })
+}
+
+function chooseTrace(label: string) {
+  const select = screen.getByRole('combobox', { name: 'Trace' })
+  if (!(select instanceof HTMLSelectElement)) throw new Error('expected Trace to be a select')
+  const option = [...select.options].find((item) => item.text === label)
+  if (!option) throw new Error(`no Trace option ${label}`)
+  fireEvent.change(select, { target: { value: option.value } })
 }
 
 function laneItems(label: string): string[] {
@@ -228,5 +261,55 @@ describe('ProcessMap', () => {
     )
 
     expect(laneItems('People')).toEqual(['Execute Failed', 'Assign Retried', 'Plan Current', 'Define Idle'])
+  })
+
+  it('test_selecting_a_node_opens_its_queue', () => {
+    render(<ProcessMap model={onboardingModel([ONBOARDING], [])} />)
+    const define = screen.getByRole('button', { name: 'Define outcome' })
+    expect(queueRegion()).toHaveTextContent(/^Select a step to see its queue\.$/)
+
+    fireEvent.click(define)
+    expect(queueRegion()).toHaveTextContent('Define outcome')
+    expect(queueRegion()).toHaveTextContent('Capture the onboarding outcome alpha:M1E1')
+    expect(queueRegion()).toHaveTextContent('Hands off to Implement & run.')
+    expect(queueRegion()).not.toHaveTextContent('No requirements are at this step.')
+    expect(define).toBePressed()
+    const text = document.body.textContent ?? ''
+    expect(text).not.toContain('/secret')
+    expect(text).not.toContain('request_path')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Implement & run' }))
+    expect(queueRegion()).toHaveTextContent('No requirements are at this step.')
+    expect(queueRegion()).toHaveTextContent('This step has no handoff.')
+    expect(queueRegion()).not.toHaveTextContent('Capture the onboarding outcome')
+  })
+
+  it('test_trace_follows_the_requirement', () => {
+    const { rerender } = render(<ProcessMap model={onboardingModel([ONBOARDING], [])} />)
+    chooseTrace('Capture the onboarding outcome')
+    expect(queueRegion()).toHaveTextContent('Define outcome')
+    expect(queueRegion()).toHaveTextContent('Capture the onboarding outcome alpha:M1E1')
+    expect(screen.getByRole('button', { name: 'Define outcome' })).toBePressed()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Implement & run' }))
+    expect(queueRegion()).toHaveTextContent('Define outcome')
+    expect(queueRegion()).toHaveTextContent('Capture the onboarding outcome alpha:M1E1')
+
+    rerender(<ProcessMap model={onboardingModel([], [ONBOARDING])} />)
+    expect(queueRegion()).toHaveTextContent('Implement & run')
+    expect(queueRegion()).toHaveTextContent('Capture the onboarding outcome alpha:M1E1')
+    expect(queueRegion()).toHaveTextContent('This step has no handoff.')
+    expect(screen.getByRole('button', { name: 'Implement & run' })).toBePressed()
+    expect(screen.getByRole('button', { name: 'Define outcome' })).not.toBePressed()
+  })
+
+  it('test_a_missing_trace_is_not_on_the_map', () => {
+    const { rerender } = render(<ProcessMap model={onboardingModel([ONBOARDING], [])} />)
+    chooseTrace('Capture the onboarding outcome')
+    rerender(<ProcessMap model={onboardingModel([], [])} />)
+    expect(queueRegion()).toHaveTextContent(/^This requirement is not on the map\.$/)
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).not.toBePressed()
+    }
   })
 })
