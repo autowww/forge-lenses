@@ -144,7 +144,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 |---|---|---|---|---|
 | J01 | green | 1 | 9701f24 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 15 passed in 3.9 s. The release section names the eight states, and a release posts only after confirm. |
 | J02 | green | 1 | 128ad37 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 3 passed in 3.2 s. The map lists the three lanes and their nodes, and a path on a queue item is not copied. |
-| J03 | planned | 0 | | SVG edges and node states |
+| J03 | ready | 0 | | SVG edges and node states |
 | J04 | planned | 0 | | queue inspector and Trace selector |
 | J05 | planned | 0 | | Runs view and LinkRunDialog |
 | J06 | planned | 0 | | page assembly and Focus |
