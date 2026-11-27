@@ -99,8 +99,8 @@ describe('ProcessMap', () => {
         },
       ],
       edges: [],
+      unlinked_runs: [],
     })
-    expect(model).not.toHaveProperty('unlinked_runs')
     expect(model.nodes[0]?.queue[0]).not.toHaveProperty('request_path')
   })
 

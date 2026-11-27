@@ -26,10 +26,19 @@ export type ProcessEdge = {
   label?: string
 }
 
+export type UnlinkedRun = {
+  run_slug: string
+  run_id: string
+  verdict: string
+  repo: string
+  commit: string
+}
+
 export type ProcessModel = {
   lanes: ProcessLane[]
   nodes: ProcessNode[]
   edges: ProcessEdge[]
+  unlinked_runs?: UnlinkedRun[]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -69,6 +78,24 @@ function queueOf(value: unknown): ProcessQueueItem[] {
 
 function isEdgeType(value: unknown): value is ProcessEdge['type'] {
   return value === 'handoff' || value === 'retry'
+}
+
+function runsOf(value: unknown): UnlinkedRun[] {
+  if (!isRecord(value) || !Array.isArray(value.unlinked_runs)) return []
+  const runs: UnlinkedRun[] = []
+  for (const item of value.unlinked_runs) {
+    if (!isRecord(item)) continue
+    const runSlug = nonEmpty(item.run_slug)
+    if (runSlug === null) continue
+    runs.push({
+      run_slug: runSlug,
+      run_id: text(item.run_id),
+      verdict: text(item.verdict),
+      repo: text(item.repo),
+      commit: text(item.commit),
+    })
+  }
+  return runs
 }
 
 function edgesOf(value: unknown, nodeIds: ReadonlySet<string>): ProcessEdge[] {
@@ -117,5 +144,5 @@ export function processOf(value: unknown): ProcessModel {
     }
   }
   const nodeIds = new Set(nodes.map((node) => node.id))
-  return { lanes, nodes, edges: edgesOf(value, nodeIds) }
+  return { lanes, nodes, edges: edgesOf(value, nodeIds), unlinked_runs: runsOf(value) }
 }
