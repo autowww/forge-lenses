@@ -227,3 +227,7 @@ H01	lenses/requirements/release.py	def derive_release_state
 H01	lenses/requirements/release.py	RELEASE_STATES
 H01	tests/test_requirements_release_state.py	test_a_complete_status_without_an_orchestrator_event_is_not_complete
 H01	tests/test_requirements_release_state.py	test_a_rollback_event_is_rolled_back
+H02	lenses/requirements/release.py	def request_release
+H02	lenses/requirements/mutations.py	"release": request_release
+H02	lenses/requirements/record.py	release_snapshot\(events\)
+H02	tests/test_requirements_release.py	test_evidence_for_another_commit_is_refused
