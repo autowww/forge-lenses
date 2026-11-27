@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 from lenses.requirements.access import REASON_SIGN_IN, AccessFor
 from lenses.requirements.approvals import ActionRefused, approve_evidence
+from lenses.requirements.create import create_requirement
 from lenses.requirements.idempotency import (
     IdempotencyRefused,
     check_key,
@@ -93,6 +94,15 @@ def _answer(
     deploy_enabled: bool,
 ) -> tuple[int, dict[str, Any], bool]:
     """``(status, body, replay)`` for one request. Sends nothing."""
+    if post_path == _PREFIX:
+        return _answer_create(
+            workspace_root=workspace_root,
+            body=body,
+            idempotency_key=idempotency_key,
+            access_for=access_for,
+            client_allowed=client_allowed,
+            deploy_enabled=deploy_enabled,
+        )
     matched = _match(post_path)
     if matched is None:
         return 404, _NOT_FOUND, False
@@ -145,6 +155,81 @@ def _answer(
 
     status, payload, replayed = run_once(workspace_root, checked, digest, action)
     return status, payload, replayed or from_ledger
+
+
+def _answer_create(
+    *,
+    workspace_root: Path,
+    body: dict[str, Any],
+    idempotency_key: str | None,
+    access_for: AccessFor,
+    client_allowed: bool,
+    deploy_enabled: bool,
+) -> tuple[int, dict[str, Any], bool]:
+    """``POST /api/requirements``. Sends nothing. Steps 1 to 4 store nothing."""
+    if not client_allowed:
+        return 403, _CLIENT, False
+    repo = _repository_name(body)
+    if repo is None:
+        return (
+            400,
+            {
+                "ok": False,
+                "error": "missing_repository",
+                "detail": "Name the repository this requirement belongs to.",
+            },
+            False,
+        )
+    access = access_for(repo)
+    if not _discovered(workspace_root, repo) or not access.can_read:
+        return (
+            404,
+            {
+                "ok": False,
+                "error": "requirement_not_found",
+                "detail": f"No requirements repository is named {repo}.",
+            },
+            False,
+        )
+    if not access.can_mutate:
+        return 403, _SIGN_IN if access.reason == REASON_SIGN_IN else _READ_ONLY, False
+    checked = check_key(idempotency_key)
+    digest = fingerprint(access.actor, _PREFIX, body)
+    from_ledger = False
+
+    def action() -> tuple[int, dict[str, Any]]:
+        nonlocal from_ledger
+        with _decision_lock("create:" + repo):
+            try:
+                key, from_ledger = create_requirement(
+                    workspace_root,
+                    repo=repo,
+                    body=body,
+                    actor=access.actor,
+                    idempotency_key=checked,
+                )
+            except ActionRefused as refused:
+                return refused.status, refused.as_body()
+            record = build_requirement_record(
+                workspace_root,
+                key,
+                deploy_enabled=deploy_enabled,
+                access_for=access_for,
+            )
+        return 200, record
+
+    status, payload, replayed = run_once(workspace_root, checked, digest, action)
+    return status, payload, replayed or from_ledger
+
+
+def _repository_name(body: dict[str, Any]) -> str | None:
+    repo = body.get("repo")
+    if not isinstance(repo, str):
+        return None
+    name = repo.strip()
+    if name == "":
+        return None
+    return name
 
 
 def _perform(

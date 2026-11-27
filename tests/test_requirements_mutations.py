@@ -125,7 +125,6 @@ def test_other_paths_are_not_handled(ws: Path) -> None:
 
 def test_an_unknown_route_is_404(ws: Path) -> None:
     paths = (
-        "/api/requirements",
         "/api/requirements/alpha:M1E7",
         "/api/requirements/alpha:M1E7/evidence",
         "/api/requirements/alpha:M1E7/evidence/approve/more",
