@@ -142,6 +142,28 @@ function expectTokens(props: Map<string, string>, table: ReadonlyArray<readonly 
   for (const [name, expected] of table) expect(norm(props.get(name))).toBe(expected)
 }
 
+// WCAG 2 relative luminance for an sRGB hex colour read from the stylesheet.
+function srgbChannel(byte: number): number {
+  const s = byte / 255
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+}
+
+function relativeLuminance(color: string): number {
+  const hex = color.trim().replace(/^#/, '')
+  const expanded = hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex
+  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) throw new Error(`expected a hex colour, got ${color}`)
+  const [r, g, b] = [0, 2, 4].map((start) => srgbChannel(Number.parseInt(expanded.slice(start, start + 2), 16)))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const fg = relativeLuminance(foreground)
+  const bg = relativeLuminance(background)
+  const lighter = Math.max(fg, bg)
+  const darker = Math.min(fg, bg)
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
 describe('clear-ui.css', () => {
   it('every selector is scoped to an lc class', () => {
     const parts = styleRules(loadCss()).flatMap((rule) => selectorParts(rule.selector))
@@ -195,6 +217,43 @@ describe('clear-ui.css', () => {
     )
     expect(rule).toBeDefined()
     expect(norm(rule?.body)).toContain('color: inherit')
+  })
+
+  // The site theme sets a fixed colour on a, a:hover, strong, and code. `:where` keeps these
+  // rules at the weight of one class so a component class still wins.
+  it('test_links_strong_and_code_follow_the_clear_palette', () => {
+    const rules = styleRules(loadCss())
+    const expectBody = (selector: string, properties: readonly string[]) => {
+      const rule = rules.find((candidate) => candidate.selector.replace(/\s+/g, ' ') === selector)
+      expect(rule).toBeDefined()
+      const body = norm(rule?.body)
+      for (const property of properties) expect(body).toContain(property)
+    }
+    expectBody('.lc-root :where(a)', ['color: inherit'])
+    expectBody('.lc-root :where(a:hover)', ['color: inherit'])
+    expectBody('.lc-root :where(strong)', ['color: inherit'])
+    expectBody('.lc-root :where(code)', ['color: inherit', 'background: transparent'])
+  })
+
+  it('test_muted_text_meets_contrast_on_both_themes', () => {
+    const rules = styleRules(loadCss())
+    const themes: ReadonlyArray<(selector: string) => boolean> = [
+      (selector) => selector.trim() === '.lc-root',
+      (selector) => /^\.lc-root\[data-lc-theme=(['"])dark\1\]$/.test(selector.replace(/\s+/g, '')),
+    ]
+    for (const match of themes) {
+      const props = propsMatching(rules, match)
+      const muted = props.get('--lc-muted')
+      const surface = props.get('--lc-surface')
+      const text = props.get('--lc-text')
+      const bg = props.get('--lc-bg')
+      expect(muted).toMatch(/^#/)
+      expect(surface).toMatch(/^#/)
+      expect(text).toMatch(/^#/)
+      expect(bg).toMatch(/^#/)
+      expect(contrastRatio(muted ?? '', surface ?? '')).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(text ?? '', bg ?? '')).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('a selector list is split at its top-level commas only', () => {

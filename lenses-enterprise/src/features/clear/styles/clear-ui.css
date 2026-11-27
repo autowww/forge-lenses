@@ -77,6 +77,28 @@
   color: inherit;
 }
 
+/*
+ * The same theme colours a bare link, its hover, strong text, and code from that palette.
+ * Inside the clear UI they take the colour of the text around them. `:where` stays lighter
+ * than a component class, so a class on the element still wins.
+ */
+.lc-root :where(a) {
+  color: inherit;
+}
+
+.lc-root :where(a:hover) {
+  color: inherit;
+}
+
+.lc-root :where(strong) {
+  color: inherit;
+}
+
+.lc-root :where(code) {
+  color: inherit;
+  background: transparent;
+}
+
 .lc-root button:focus-visible,
 .lc-root a:focus-visible,
 .lc-root input:focus-visible,
