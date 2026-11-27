@@ -8,6 +8,7 @@ import { StatePanel } from '../ui/StatePanel'
 import { BuildSection } from './BuildSection'
 import { DefineSection } from './DefineSection'
 import { PlanSection } from './PlanSection'
+import { ReviewSection } from './ReviewSection'
 import { useRequirement } from './useRequirement'
 import '../styles/clear-page.css'
 import '../styles/clear-record.css'
@@ -77,6 +78,7 @@ export function RequirementWorkspace() {
   const [refusal, setRefusal] = useState('')
   const [recorded, setRecorded] = useState('')
   const [assignOpen, setAssignOpen] = useState(false)
+  const [evidenceOpen, setEvidenceOpen] = useState(false)
 
   if (status === 'loading' || (status === 'ready' && data === null)) {
     return (
@@ -166,12 +168,22 @@ export function RequirementWorkspace() {
       setAssignOpen(true)
       return
     }
+    if (action.id === 'evidence.approve') {
+      if (stale || !record.can_mutate || !action.enabled || postingRef.current) return
+      setEvidenceOpen(true)
+      return
+    }
     submit()
   }
 
   function confirmAssign() {
     submit()
     setAssignOpen(false)
+  }
+
+  function confirmEvidence() {
+    submit()
+    setEvidenceOpen(false)
   }
 
   function handoff(kind: 'prepared' | 'copied') {
@@ -263,6 +275,8 @@ export function RequirementWorkspace() {
             posting={posting}
             onHandoff={handoff}
           />
+        ) : urlSection === 'evidence' ? (
+          <ReviewSection run={record.run} wiki={record.dual_wiki} />
         ) : (
           <p>{NOT_BUILT}</p>
         )}
@@ -284,6 +298,20 @@ export function RequirementWorkspace() {
             <Button onClick={() => setAssignOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={confirmAssign}>
               Start the run
+            </Button>
+          </>
+        }
+      />
+      <Dialog
+        open={evidenceOpen}
+        onClose={() => setEvidenceOpen(false)}
+        title="Record evidence"
+        description={`This records evidence for ${record.run?.run_id ?? ''} at ${record.run?.commit ?? ''}.`}
+        footer={
+          <>
+            <Button onClick={() => setEvidenceOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={confirmEvidence}>
+              Record evidence
             </Button>
           </>
         }

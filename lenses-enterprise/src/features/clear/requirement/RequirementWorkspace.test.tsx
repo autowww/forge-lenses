@@ -15,8 +15,11 @@ vi.mock('../api/requirementActions', () => ({
 }))
 
 import { postRequirementAction } from '../api/requirementActions'
+import { installDialogStandIn } from '../ui/testing/dialogStandIn'
 import { useRequirement } from './useRequirement'
 import { RequirementWorkspace } from './RequirementWorkspace'
+
+installDialogStandIn()
 
 const useRequirementMock = vi.mocked(useRequirement)
 const postRequirementActionMock = vi.mocked(postRequirementAction)
@@ -200,6 +203,8 @@ describe('RequirementWorkspace', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Approve evidence' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Record evidence' }))
 
     await waitFor(() => {
       expect(postRequirementActionMock).toHaveBeenCalledTimes(1)

@@ -9,6 +9,16 @@ export type RequirementRun = {
   request_path: string
 }
 
+export type DualWikiSide = {
+  handbook_shell: string
+  fresh: boolean
+}
+
+export type DualWiki = {
+  stale: boolean
+  sides: DualWikiSide[]
+}
+
 export type RequirementSection = {
   id: string
   label: string
@@ -34,6 +44,7 @@ export type RequirementRecord = {
   can_mutate: boolean
   element_url: string
   run: RequirementRun | null
+  dual_wiki: DualWiki
   sections: RequirementSection[]
 }
 
@@ -61,6 +72,22 @@ function runOf(value: unknown): RequirementRun | null {
     commit: textField(value.commit),
     request_path: textField(value.request_path),
   }
+}
+
+const SHELL_NAME = /^[a-z0-9_-]{1,32}$/
+
+function dualWikiOf(value: unknown): DualWiki {
+  if (!isRecord(value)) return { stale: false, sides: [] }
+  const sides: DualWikiSide[] = []
+  if (Array.isArray(value.sides)) {
+    for (const item of value.sides) {
+      if (!isRecord(item)) continue
+      const shell = item.handbook_shell
+      if (typeof shell !== 'string' || shell === 'none' || !SHELL_NAME.test(shell)) continue
+      sides.push({ handbook_shell: shell, fresh: item.fresh === true })
+    }
+  }
+  return { stale: value.stale === true, sides }
 }
 
 function sectionsOf(value: unknown): RequirementSection[] {
@@ -99,6 +126,7 @@ export async function fetchRequirement(key: string, signal?: AbortSignal): Promi
     can_mutate: body.can_mutate === true,
     element_url: textField(body.element_url),
     run: runOf(body.run),
+    dual_wiki: dualWikiOf(body.dual_wiki),
     sections: sectionsOf(body.sections),
   }
 }
