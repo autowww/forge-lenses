@@ -189,7 +189,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 |---|---|---|---|---|
 | M01 | green | 1 | 2ca61b8 | 2 passed in 1.7s. A pointer press focuses an enabled button. A disabled button does not. |
 | M02 | green | 1 | 977efee | 38 passed. Filter labels stay on one line below 700 px. The flow says to swipe below 1100 px. |
-| M03 | ready | 0 | | dark mode, contrast, reduced motion |
+| M03 | green | 1 | 39a7504 | 12 passed. Bare links, strong text, and code inherit the clear colour. Muted text is at least 4.5:1 on both themes. |
 | M04 | planned | 0 | | keyboard-only journey spec |
 | M05 | planned | 0 | | invariant matrix and no-fixture guard |
 | M-T1 | planned | 0 | | specs (Grok) |

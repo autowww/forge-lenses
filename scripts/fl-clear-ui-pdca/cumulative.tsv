@@ -306,3 +306,5 @@ M02	lenses-enterprise/src/features/clear/styles/clear-flow.css	lc-flow-pan-hint
 M02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.tsx	Swipe sideways to see the later phases.
 M02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.test.tsx	test_the_flow_says_to_swipe_on_a_narrow_screen
 M02	lenses-enterprise/src/features/clear/requirements/RequirementsToolbar.test.tsx	test_filter_labels_stay_on_one_line
+M03	lenses-enterprise/src/features/clear/styles/clear-ui.css	\.lc-root :where\(a\)
+M03	lenses-enterprise/src/features/clear/styles/clear-ui.test.ts	test_links_strong_and_code_follow_the_clear_palette
