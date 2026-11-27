@@ -139,4 +139,4 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- Round 1 (2026-11-27): T2 passed 22 of 23, and the read-model spec 21 of 21 after it. F-D-001 (D-S22, five approvals at once were recorded three times): product defect, fixed in `70dac46` with a unit test. Fable added two findings of its own: F-D-002 (an answer could be sent twice when sending failed), fixed in `597ad78`; F-D-003 (a remote client without a name could approve as `anonymous`), fixed in `b4d09b1`. Neither can be reproduced from the fixture, so their evidence is unit tests. The fixture service was restarted after the fixes. Re-run for T4, in this order: `e2e/clear-ui/ledger-guards.api.spec.ts`, then `e2e/clear-ui/read-model.api.spec.ts`, both with `--project=api`. No spec change.

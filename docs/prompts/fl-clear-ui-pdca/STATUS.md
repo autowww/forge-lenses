@@ -83,10 +83,10 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | D08 | green | 1 | 50e718d | Grok 4.7 High, one attempt. Deviation in evidence only: collection stopped on the ImportError, so the red output does not show the two phase tests' TypeError. Fable re-ran: 67 passed in 6.7 s, gate ok; diff read. Added at G3. |
 | D09 | green | 1 | 7ddc568 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 63 passed in 9.4 s, gate ok; diff read. One existing assertion changed by contract (`errors[].error` is the type name). Known gap: a caller without a session on an enforced workspace gets an empty list with no hint to sign in (UI, P10). Split from D05 when its leaf was written (seven files). |
 | D10 | green | 1 | a92f08e | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 68 passed in 14.1 s (the executor's run took 25.3 s: one test called `monkeypatch.undo()`, which also dropped the fixture's validator patch and ran the real one; Fable replaced it with a restore of the one name), gate ok; module and diff read. Added at G3. For the reviews at G4: the handler sends inside its `try`, so a failed send is followed by a second send. |
-| D-T1 | ready | 0 | | specs (Grok). Stage file `D-T-ledger-guards.md`. Fable prepared the fixture first: two sessions for the fixture Studio (`--sessions`), and helpers for POST, access policy, file edits and reset. |
-| D-T2 | planned | 0 | | run and findings (Grok) |
-| D-T3 | planned | 0 | | remediation (Fable) |
-| D-T4 | planned | 0 | | re-test (Grok) |
+| D-T1 | green | 1 | 9f9b5d3 | Grok 4.7 High: `ledger-guards.api.spec.ts`, 23 tests, one per scenario D-S01 to D-S23; type check passed; Fable read the spec. Stage file `D-T-ledger-guards.md`. Fable prepared the fixture first: two sessions for the fixture Studio (`--sessions`), and helpers for POST, access policy, file edits and reset. |
+| D-T2 | green | 1 | | Grok 4.7 High: ledger-guards 22 passed, 1 failed in 4.1 s; read-model 21 passed in 3.2 s after it. One finding, F-D-001 (major). `findings/D.md`. |
+| D-T3 | green | 1 | b4d09b1 | Fable: F-D-001 `70dac46` (one decision at a time per requirement), F-D-002 `597ad78` (answer sent once; Fable's read), F-D-003 `b4d09b1` (no decision without a name; security review). Each unit test run once without its fix. 77 passed in 14.0 s for mutations, access and per-caller. |
+| D-T4 | ready | 0 | | re-test (Grok) |
 | G4 | planned | 0 | | gate |
 
 ## P5 Actions (backend)
