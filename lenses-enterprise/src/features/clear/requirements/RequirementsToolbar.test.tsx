@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { RepoSummary } from '../api/requirements'
@@ -36,6 +39,46 @@ function optionTexts(select: HTMLElement): string[] {
 function optionValues(select: HTMLElement): string[] {
   if (!(select instanceof HTMLSelectElement)) throw new Error('expected a select')
   return [...select.options].map((option) => option.value)
+}
+
+function mediaBlocks(css: string, width: number): string[] {
+  const pattern = new RegExp(`@media\\s*\\(\\s*max-width\\s*:\\s*${width}px\\s*\\)\\s*\\{`, 'g')
+  const blocks: string[] = []
+  for (const match of css.matchAll(pattern)) {
+    const open = match.index + match[0].length
+    let depth = 1
+    let index = open
+    while (index < css.length && depth > 0) {
+      const char = css.charAt(index)
+      if (char === '{') depth += 1
+      else if (char === '}') depth -= 1
+      index += 1
+    }
+    blocks.push(css.slice(open, index - 1))
+  }
+  return blocks
+}
+
+function ruleBodies(css: string, selector: string): string[] {
+  const bodies: string[] = []
+  let index = 0
+  while (index < css.length) {
+    const open = css.indexOf('{', index)
+    if (open === -1) break
+    const prelude = css.slice(index, open)
+    let depth = 1
+    let cursor = open + 1
+    while (cursor < css.length && depth > 0) {
+      const char = css.charAt(cursor)
+      if (char === '{') depth += 1
+      else if (char === '}') depth -= 1
+      cursor += 1
+    }
+    const selectors = prelude.split(',').map((part) => part.trim())
+    if (selectors.includes(selector)) bodies.push(css.slice(open + 1, cursor - 1))
+    index = cursor
+  }
+  return bodies
 }
 
 describe('RequirementsToolbar', () => {
@@ -263,5 +306,15 @@ describe('RequirementsToolbar', () => {
     for (const element of combos) {
       expect(element.tagName).toBe('SELECT')
     }
+  })
+
+  it('test_filter_labels_stay_on_one_line', () => {
+    const cssPath = join(dirname(fileURLToPath(import.meta.url)), '../styles/clear-requirements.css')
+    const css = readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const bodies = mediaBlocks(css, 700).flatMap((block) => ruleBodies(block, '.lc-filter-tabs button'))
+    expect(bodies.length).toBeGreaterThan(0)
+    const body = bodies.join('\n')
+    expect(body).toMatch(/white-space:\s*nowrap\b/)
+    expect(body).toMatch(/flex:\s*0\s+0\s+auto\b/)
   })
 })

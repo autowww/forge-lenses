@@ -349,11 +349,13 @@
   .lc-filter-tabs {
     flex-basis: 100%;
     width: 100%;
+    position: relative;
+    overflow-x: auto;
   }
 
   .lc-filter-tabs button {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   .lc-req-toolbar__options {

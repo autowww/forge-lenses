@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -17,6 +20,71 @@ function itemByKey(key: string): RequirementItem {
 
 function renderInRouter(ui: ReactNode) {
   return render(<MemoryRouter>{ui}</MemoryRouter>)
+}
+
+function mediaBlocks(css: string, width: number): string[] {
+  const pattern = new RegExp(`@media\\s*\\(\\s*max-width\\s*:\\s*${width}px\\s*\\)\\s*\\{`, 'g')
+  const blocks: string[] = []
+  for (const match of css.matchAll(pattern)) {
+    const open = match.index + match[0].length
+    let depth = 1
+    let index = open
+    while (index < css.length && depth > 0) {
+      const char = css.charAt(index)
+      if (char === '{') depth += 1
+      else if (char === '}') depth -= 1
+      index += 1
+    }
+    blocks.push(css.slice(open, index - 1))
+  }
+  return blocks
+}
+
+function withoutMedia(css: string): string {
+  let result = ''
+  let index = 0
+  while (index < css.length) {
+    const at = css.slice(index).search(/@media\b/)
+    if (at === -1) {
+      result += css.slice(index)
+      break
+    }
+    const start = index + at
+    result += css.slice(index, start)
+    const open = css.indexOf('{', start)
+    let depth = 1
+    let cursor = open + 1
+    while (cursor < css.length && depth > 0) {
+      const char = css.charAt(cursor)
+      if (char === '{') depth += 1
+      else if (char === '}') depth -= 1
+      cursor += 1
+    }
+    index = cursor
+  }
+  return result
+}
+
+function ruleBodies(css: string, selector: string): string[] {
+  const bodies: string[] = []
+  let index = 0
+  while (index < css.length) {
+    const open = css.indexOf('{', index)
+    if (open === -1) break
+    const prelude = css.slice(index, open)
+    let depth = 1
+    let cursor = open + 1
+    while (cursor < css.length && depth > 0) {
+      const char = css.charAt(cursor)
+      if (char === '{') depth += 1
+      else if (char === '}') depth -= 1
+      cursor += 1
+    }
+    const selectors = prelude.split(',').map((part) => part.trim())
+    if (selectors.includes(selector)) bodies.push(css.slice(open + 1, cursor - 1))
+    index = cursor
+  }
+  return bodies
 }
 
 function renderFlow(props: {
@@ -446,5 +514,29 @@ describe('RequirementFlow', () => {
     for (const card of betaCards) {
       expect(card.querySelector('.lc-flow-card__repo')).toHaveTextContent('beta')
     }
+  })
+
+  it('test_the_flow_says_to_swipe_on_a_narrow_screen', () => {
+    const list = sampleList()
+    renderFlow({ phases: list.phases, items: [itemByKey('alpha:M1E1')] })
+    const region = screen.getByRole('region', { name: 'Requirements flow' })
+    const hint = region.querySelector('p.lc-flow-pan-hint')
+    const grid = region.querySelector('.lc-flow-grid')
+    expect(hint?.textContent).toBe('Swipe sideways to see the later phases.')
+    expect(region).toHaveTextContent('Swipe sideways to see the later phases.')
+    expect(hint).not.toBeNull()
+    expect(grid).not.toBeNull()
+    if (hint && grid) {
+      expect(hint.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+
+    const cssPath = join(dirname(fileURLToPath(import.meta.url)), '../styles/clear-flow.css')
+    const css = readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const outside = ruleBodies(withoutMedia(css), '.lc-flow-pan-hint').join('\n')
+    expect(outside).toMatch(/display:\s*none\b/)
+    const narrow = mediaBlocks(css, 1100)
+      .flatMap((block) => ruleBodies(block, '.lc-flow-pan-hint'))
+      .join('\n')
+    expect(narrow).toMatch(/display:\s*block\b/)
   })
 })

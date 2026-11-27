@@ -88,6 +88,7 @@ export function RequirementFlow({
 
   return (
     <div className="lc-flow-scroll" role="region" aria-label="Requirements flow" tabIndex={0}>
+      <p className="lc-flow-pan-hint">Swipe sideways to see the later phases.</p>
       <div className={gridClass}>
         <div className="lc-flow-head">
           {grouping === 'none' ? null : <div className="lc-flow-corner" aria-hidden="true" />}
