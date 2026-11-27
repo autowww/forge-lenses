@@ -70,6 +70,7 @@ Import order of the package, with no cycle: `keys` ← `ledger` ← `approvals` 
 | In the review column a valid evidence approval decides before stale docs are looked at. | A requirement whose docs went stale after approval shows as ready to release. | P7 release guard checks docs freshness itself |
 | A charge made before this program has no plan approval in the ledger and stays `ready`. | Old charges are not sent back to approval. | Accepted; revisit at G12 with the operator's real workspace |
 | The record reads the ledger twice in one request (state, then approvals), and the list reads it once per requirement in `charged` or `verify`. | A few small file reads per request. | Measured at G6 with the record's polling |
+| An empty `openspec/changes/<slug>/` that the board matches to an Epic has no `proposal.md`. Found while refusing `plan/request` on that folder (E02). | `GET /api/requirements/{key}` raises `FileNotFoundError`, which the pipeline turns into `500 mutation_failed`. `plan/request` answers `409 change_exists` before that read. | A read-path guard when the next route touches the hub, or at P11 |
 
 ## Frontend
 

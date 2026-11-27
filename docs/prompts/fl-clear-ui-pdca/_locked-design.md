@@ -285,7 +285,7 @@ The same key and the same body return that one requirement, with `Idempotent-Rep
 
 ### Request a plan and approve it (E02)
 
-`POST /api/requirements/{key}/plan/request`. The body carries the two revisions. The requirement is a draft whose next action `plan.request` is enabled; otherwise `409 action_not_available`. The change folder is `openspec/changes/epic-<epic id in lower case>/`. When that folder already exists the answer is `409 change_exists` and nothing is written.
+`POST /api/requirements/{key}/plan/request`. The body carries the two revisions. A draft's plan revision is the empty string, and that empty string is current; a plan revision that is not a string is `400 missing_revision`. The requirement is a draft whose next action `plan.request` is enabled; otherwise `409 action_not_available`. The change folder is `openspec/changes/epic-<epic id in lower case>/`. When that folder already exists the answer is `409 change_exists` and nothing is written.
 
 There is no planner process in Lenses. The plan written by this route is the requirement itself: `proposal.md` (the title, the Epic id, the outcome, the criteria, and a Dual wiki row whose handbook shell is `none`), `specs/capability/spec.md` (one requirement per criterion) and `tasks.md` (one unticked task per criterion). The file check then reads the change as valid, so the requirement moves to `awaiting_approval`. A change that has a proposal and no spec stays `planning`; that is how a plan written by hand, or the fixture's `alpha:M1E2`, still appears. One event `plan.requested` with `{change_slug}`, bound to the revisions from after the write.
 

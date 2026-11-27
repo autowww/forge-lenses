@@ -94,7 +94,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
 | E01 | green | 1 | 2470950 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 48 passed in 17.8 s, gate ok; `create.py` and the create branch read. |
-| E02 | ready | 0 | | request plan and approve plan. Leaf `E02-plan-request-and-approve.md`. |
+| E02 | green | 1 | 25fd8d8 | Grok 4.7 High, one attempt. Two accepted deviations, recorded in the leaf: a draft's empty plan revision is current, and an empty change folder is refused before the hub reads a missing proposal. Fable re-ran: 46 passed in 5.8 s (actions, next action, and the list), gate ok. |
 | E03 | planned | 0 | | assign |
 | E04 | planned | 0 | | request fix |
 | E05 | planned | 0 | | refresh docs |

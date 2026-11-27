@@ -155,3 +155,8 @@ E01	lenses/requirements/create.py	def create_requirement\(
 E01	lenses/requirements/mutations.py	def _answer_create\(
 E01	tests/test_requirements_create.py	def test_creating_a_requirement_appends_the_next_epic
 E01	tests/test_requirements_create.py	def test_two_creates_at_once_get_different_epic_ids
+E02	lenses/requirements/actions.py	def request_plan\(
+E02	lenses/requirements/actions.py	def approve_current_plan\(
+E02	lenses/requirements/phase.py	run_verdict: str \| None = None
+E02	lenses/requirements/read_model.py	run_verdict="" if summary is None else str\(summary\["verdict"\]\)
+E02	tests/test_requirements_actions.py	def test_approving_again_after_a_plan_change_does_not_move_the_charge

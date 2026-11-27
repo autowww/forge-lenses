@@ -127,4 +127,4 @@ OPEN QUESTIONS:
 
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
-- (none)
+- Attempt 1, accepted. A draft's plan revision is the empty string, so `request_plan` treats that empty string as current. An empty `openspec/changes/epic-<id>/` makes the hub raise `FileNotFoundError` on `proposal.md`; `plan/request` answers `409 change_exists` before the record is built. A folder that already has a proposal still checks the next action first. Fable re-ran the actions, the next-action tests and the list: 46 passed in 5.8 s.
