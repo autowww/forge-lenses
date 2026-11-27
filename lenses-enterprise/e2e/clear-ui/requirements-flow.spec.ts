@@ -15,6 +15,7 @@ const PAN_BELOW_PX = 1050
 const PHASES = ['define', 'plan', 'build', 'review', 'release'] as const
 
 const DARK_SURFACE = 'rgb(17, 24, 39)'
+const DARK_TEXT = 'rgb(248, 250, 252)'
 const LIGHT_CARD = 'rgb(255, 255, 255)'
 
 type NextAction = {
@@ -583,6 +584,19 @@ test.describe('requirements flow', () => {
       expect(clearTheme).toBe('light')
       expect(cardBackground).toBe(LIGHT_CARD)
     }
+
+    // Headings follow the theme: the page title and a card title have the colour of the page's
+    // text, which is light on a dark project (F-C-005).
+    const textColour = await page.locator('.lc-root').evaluate((element) => getComputedStyle(element).color)
+    const titleColour = await page
+      .getByRole('heading', { level: 1, name: 'Requirements', exact: true })
+      .evaluate((element) => getComputedStyle(element).color)
+    const cardTitleColour = await card
+      .locator('.lc-flow-card__title button')
+      .evaluate((element) => getComputedStyle(element).color)
+    expect(titleColour).toBe(textColour)
+    expect(cardTitleColour).toBe(textColour)
+    if (clearTheme === 'dark') expect(textColour).toBe(DARK_TEXT)
 
     const badge = card.locator('.lc-badge')
     await expect(badge).toBeVisible()

@@ -102,3 +102,10 @@ C09	lenses-enterprise/src/features/clear/requirement/legacyRecordScope.ts	^expor
 C09	lenses-enterprise/src/features/clear/requirement/useLegacyKeyScope.ts	^export function useLegacyKeyScope
 C09	lenses-enterprise/src/pages/RequirementPage.tsx	useLegacyKeyScope\(keyForm \? routeId : null\)
 C09	lenses-enterprise/src/pages/RequirementPage.key.test.tsx	an old-form address works as before and asks for no record
+C-T3	lenses-enterprise/src/features/clear/styles/featureStyles.test.ts	a region that scrolls sideways is positioned
+C-T3	lenses-enterprise/src/features/clear/ui/Dialog.tsx	returnFocusTo \?\? openerRef\.current
+C-T3	lenses-enterprise/src/features/clear/requirements/RequirementsFlowPage.test.tsx	opened from a phase queue returns focus to the phase header
+C-T3	lenses-enterprise/src/features/clear/ui/testing/dialogStandIn.ts	modal !== null && !modal\.contains\(this\)
+C-T3	lenses-enterprise/src/features/clear/styles/clear-ui.css	^\.lc-root :where\(h1, h2, h3, h4, h5, h6\)
+C-T3	lenses-enterprise/src/components/MarkdownBody.tsx	topHeadingLevel
+C-T3	lenses-enterprise/e2e/clear-ui/requirements-flow.spec.ts	expect\(cardTitleColour\)\.toBe\(textColour\)

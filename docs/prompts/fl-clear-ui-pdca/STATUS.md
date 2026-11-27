@@ -63,11 +63,11 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | C07 | green | 1 | 04016a3 | toolbar and view state in the URL. The executor found a false positive in Fable's stylesheet check (a modifier class before `::before` read as a custom property); Fable fixed the check (with a test of the reader) and restored the plain selectors. Default swimlanes are None; UX review at G3 may revisit. |
 | C08 | green | 1 | 6c4480b | page assembly with data states behind the flag. Whole-project type check clean (48 s). To examine in the browser stage: where focus lands after closing a quick inspect that was opened from a phase queue. |
 | C09 | green | 1 | bcef9d3 | old record page opens key and section URLs (added at G2: until P6 the record page is the old one, which could not open a key URL). The scope comes from `GET /api/requirements/<key>`, not from a path convention. Whole-project type check clean. |
-| C-T1 | ready | 0 | | specs (Grok) |
-| C-T2 | planned | 0 | | run and findings (Grok) |
-| C-T3 | planned | 0 | | remediation (Fable) |
-| C-T4 | planned | 0 | | re-test (Grok) |
-| G3 | planned | 0 | | gate |
+| C-T1 | green | 1 | | Three spec files written by Grok (11, 10 and 8 tests); every scenario C-S01 to C-S47 has a test. Fable restored the path-and-query comparison in the two P2 specs first. |
+| C-T2 | green | 1 | | Fourteen commands, 181 tests: 129 passed, 52 failed, 4 findings (3 major, 1 minor); 44 of the failures were one defect. The two `shell.spec.ts` commands ran 1.1 and 1.2 min, over the stage's guideline; no stop signal. |
+| C-T3 | green | 2 | d1ee639, 4bfcd86, ec9a610, 50430a8 | Round 1: three product fixes with unit tests (sideways page scroll, focus after queue to inspect, second `h1` on the old record page) and one scenario correction (drag). Round 2: one product fix for a defect no test had caught, found by Fable in the G3 screenshots (titles dark on dark); C-S11 extended. Bundle rebuilt and fixture restarted after each round. |
+| C-T4 | green | 2 | | Round 1: ten commands, 117 passed, 0 failed; Fable re-ran the flow spec on `mobile-light` independently, 11 passed. Round 2: five commands, 51 passed, 0 failed. `legacy-routes.spec.ts` was not re-run after the fixes (64 of 64 in T2). |
+| G3 | green | 1 | | `gates/G3.md`. Full vitest and Python suites not run by the agent; operator commands are in the gate file. |
 
 ## P4 Ledger and guards (backend)
 

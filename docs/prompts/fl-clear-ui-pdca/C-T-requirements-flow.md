@@ -43,7 +43,7 @@ Flow (`requirements-flow.spec.ts`; run on `desktop-light`, `desktop-dark`, `tabl
 - **C-S08** — The List view is a real table: after a click on List the table "Requirements" has one body row per requirement, in the API's order, each with the title, state label and the same action link as its card had; there is no flow region and no legend. At 700 px and below, the column header row is not visible and the first body row's Phase cell shows the label "Phase" before its value (its `::before` content); above 700 px the header row is visible.
 - **C-S09** — The page never scrolls sideways and the flow pans inside its region: `expectNoHorizontalOverflow` passes in the flow view without lanes, with Repository lanes, and in the List view. At widths below 1050 px the region's `scrollWidth` is greater than its `clientWidth` and its `scrollLeft` can be set to a positive value; the Release header can be scrolled into view inside it.
 - **C-S10** — (negative) Nothing moves by dragging: no element on the page has `draggable="true"`; after a pointer drag of the first card from its place to the Release column (mouse down, several moves, mouse up), the card is still in its original cell, it is still there after a reload, and no request with a method other than GET was sent from the start of the drag onwards. (The shell's blog provider posts `/api/forgesdlc-blog/sync` once whenever the application loads; that request is not caused by dragging and is not counted.)
-- **C-S11** — Dark is dark here too: on a dark project the computed background of a card is `rgb(17, 24, 39)` and of the region is the same; on a light project a card's background is `rgb(255, 255, 255)`. The state badge text is visible in both.
+- **C-S11** — Dark is dark here too: on a dark project the computed background of a card is `rgb(17, 24, 39)` and of the region is the same; on a light project a card's background is `rgb(255, 255, 255)`. The state badge text is visible in both. Headings follow the theme: the page's `h1` and a card's title have the same computed colour as `.lc-root`, which on a dark project is `rgb(248, 250, 252)`.
 
 Dialogs and navigation (`requirements-dialogs.spec.ts`; run on `desktop-light` and `mobile-light`):
 
@@ -156,3 +156,11 @@ Appended by Fable: round number, findings triaged, fix commits, the spec files t
     4. `shell.spec.ts` on `desktop-light`, `mobile-light`.
   - Not re-run: `legacy-routes.spec.ts` (64 of 64 passed in T2; the fixes change no routing, and the Markdown renderer behaves as before wherever it is not given a heading level).
   - C-S09 never reached its pan check on tablet or mobile in T2. If it fails there now, that is a new finding, not a re-test result of F-C-001.
+  - Result: 10 commands, 117 passed, 0 failed.
+- **Round 2** (2026-11-27) — one finding from Fable's UX review at gate G3, F-C-005 (titles dark on dark in the dark theme), which no test had caught.
+  - Product fix: `50430a8`. Scenario C-S11 above and its test now compare title colours with the page's text colour.
+  - Bundle rebuilt and fixture restarted after the fix.
+  - Re-run, one command each, from `lenses-enterprise/`:
+    1. `requirements-flow.spec.ts` on `desktop-light`, `desktop-dark`, `mobile-dark`.
+    2. `requirements-dialogs.spec.ts` on `desktop-light` (the fix also changes dialog titles and one dialog heading's selector).
+    3. `requirements-states.spec.ts` on `desktop-light` (state-panel titles).
