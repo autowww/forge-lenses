@@ -125,3 +125,7 @@ D04	lenses/requirements/idempotency.py	def run_once\(
 D04	lenses/requirements/idempotency.py	"idempotency_key_reused"
 D04	tests/test_requirements_idempotency.py	def test_concurrent_calls_with_one_key_run_the_action_once
 D04	tests/test_requirements_idempotency.py	def test_the_key_is_not_written_to_disk
+D05	lenses/requirements/access.py	def resolve_access\(
+D05	lenses/requirements/access.py	def open_access\(
+D05	tests/test_requirements_access.py	def test_a_viewer_reads_and_cannot_mutate
+D05	tests/test_requirements_access.py	def test_a_member_of_one_repository_cannot_read_another

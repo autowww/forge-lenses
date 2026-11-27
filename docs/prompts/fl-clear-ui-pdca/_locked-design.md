@@ -199,7 +199,7 @@ Validity, computed on every read and never stored:
 - An evidence approval is valid while both revisions equal the current ones, the current run has the same `run_id` and `commit`, and the run's verdict is `pass`.
 - An approval that is no longer valid stays in the ledger and in `approvals`, with `valid: false` and a sentence in `invalid_reason`.
 
-The record's `approvals` are `{kind: "plan"|"evidence", seq, ts, actor, requirement_revision, plan_revision, run_id, commit, valid, invalid_reason}`, oldest first. Its `events` are the ledger's events, oldest first.
+The record's `approvals` are `{kind: "plan"|"evidence", seq, ts, actor, requirement_revision, plan_revision, run_id, commit, valid, invalid_reason}`, oldest first. Its `events` are the ledger's events, oldest first, each without its `idempotency_key`.
 
 Effects on the phase mapping:
 
