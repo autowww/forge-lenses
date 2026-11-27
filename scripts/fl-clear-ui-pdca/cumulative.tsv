@@ -160,3 +160,8 @@ E02	lenses/requirements/actions.py	def approve_current_plan\(
 E02	lenses/requirements/phase.py	run_verdict: str \| None = None
 E02	lenses/requirements/read_model.py	run_verdict="" if summary is None else str\(summary\["verdict"\]\)
 E02	tests/test_requirements_actions.py	def test_approving_again_after_a_plan_change_does_not_move_the_charge
+E03	lenses/requirements/actions.py	def assign_agent\(
+E03	lenses/requirements/actions.py	def start_workcell\(
+E03	lenses/requirements/mutations.py	"assign": assign_agent
+E03	tests/test_requirements_assign.py	def test_assigning_starts_a_pending_run
+E03	tests/test_requirements_assign.py	def test_assigning_again_does_not_start_another_run
