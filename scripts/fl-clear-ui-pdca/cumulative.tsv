@@ -165,3 +165,7 @@ E03	lenses/requirements/actions.py	def start_workcell\(
 E03	lenses/requirements/mutations.py	"assign": assign_agent
 E03	tests/test_requirements_assign.py	def test_assigning_starts_a_pending_run
 E03	tests/test_requirements_assign.py	def test_assigning_again_does_not_start_another_run
+E04	lenses/requirements/actions.py	def request_fix\(
+E04	lenses/requirements/mutations.py	"fix": request_fix
+E04	tests/test_requirements_fix.py	def test_requesting_a_fix_keeps_the_failed_result
+E04	tests/test_requirements_fix.py	def test_a_dirty_repository_is_not_fixed
