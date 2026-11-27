@@ -446,6 +446,28 @@ def test_requests_at_once_with_different_keys_approve_once(ws: Path) -> None:
     assert len(read_events(ws, "alpha:M1E7")) == 1
 
 
+def test_an_answer_is_sent_once_even_when_sending_fails(ws: Path) -> None:
+    """F-D-002: a connection that closes while the answer is written gets no second answer."""
+    calls: list[int] = []
+
+    def send(status: int, payload: dict, extra_headers: dict | None = None) -> None:
+        calls.append(status)
+        raise BrokenPipeError("client went away")
+
+    with pytest.raises(BrokenPipeError):
+        handle_requirements_post(
+            workspace_root=ws,
+            post_path=APPROVE,
+            body=_evidence(ws),
+            idempotency_key="idem-key-0001",
+            access_for=open_access(),
+            client_allowed=True,
+            send_json=send,
+        )
+    assert calls == [200]
+    assert len(read_events(ws, "alpha:M1E7")) == 1
+
+
 @pytest.fixture()
 def requirements_http_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     use_file_check_validate(monkeypatch)

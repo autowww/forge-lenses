@@ -50,24 +50,30 @@ def handle_requirements_post(
 ) -> bool:
     if post_path != _PREFIX and not post_path.startswith(_PREFIX + "/"):
         return False
+    # The answer is worked out first and sent once, outside the try: a connection
+    # that closes while the answer is written must not be sent a second answer.
     try:
-        _answer(
+        status, payload, replay = _answer(
             workspace_root=workspace_root,
             post_path=post_path,
             body=body,
             idempotency_key=idempotency_key,
             access_for=access_for,
             client_allowed=client_allowed,
-            send_json=send_json,
             deploy_enabled=deploy_enabled,
         )
     except IdempotencyRefused as refused:
-        send_json(refused.status, refused.as_body())
+        status, payload, replay = refused.status, refused.as_body(), False
     except Exception as exc:
-        send_json(
+        status, payload, replay = (
             500,
             {"ok": False, "error": "mutation_failed", "detail": type(exc).__name__},
+            False,
         )
+    if replay:
+        send_json(status, payload, extra_headers={"Idempotent-Replay": "true"})
+    else:
+        send_json(status, payload)
     return True
 
 
@@ -79,43 +85,40 @@ def _answer(
     idempotency_key: str | None,
     access_for: AccessFor,
     client_allowed: bool,
-    send_json: SendJson,
     deploy_enabled: bool,
-) -> None:
+) -> tuple[int, dict[str, Any], bool]:
+    """``(status, body, replay)`` for one request. Sends nothing."""
     matched = _match(post_path)
     if matched is None:
-        send_json(404, _NOT_FOUND)
-        return
+        return 404, _NOT_FOUND, False
     raw_key, route = matched
     try:
         repo, epic_id = split_key(raw_key)
     except ValueError:
-        send_json(
+        return (
             400,
             {
                 "ok": False,
                 "error": "invalid_key",
                 "detail": f"Invalid requirement key {raw_key!r}.",
             },
+            False,
         )
-        return
     if not client_allowed:
-        send_json(403, _CLIENT)
-        return
+        return 403, _CLIENT, False
     access = access_for(repo)
     if not _discovered(workspace_root, repo) or not access.can_read:
-        send_json(
+        return (
             404,
             {
                 "ok": False,
                 "error": "requirement_not_found",
                 "detail": f"No requirements repository is named {repo}.",
             },
+            False,
         )
-        return
     if not access.can_mutate:
-        send_json(403, _READ_ONLY)
-        return
+        return 403, _READ_ONLY, False
     checked = check_key(idempotency_key)
     canonical = f"{_PREFIX}/{repo}:{epic_id}/{route}"
     digest = fingerprint(access.actor, canonical, body)
@@ -136,10 +139,7 @@ def _answer(
         return status, payload
 
     status, payload, replayed = run_once(workspace_root, checked, digest, action)
-    if replayed or from_ledger:
-        send_json(status, payload, extra_headers={"Idempotent-Replay": "true"})
-        return
-    send_json(status, payload)
+    return status, payload, replayed or from_ledger
 
 
 def _perform(
