@@ -105,7 +105,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E-T1 | green | 1 | 1413358 | Grok 4.7 High: `actions.api.spec.ts`, 13 tests, one per scenario E-S01 to E-S13. No `e2e/clear-ui/tsconfig.json`, so the type check was not run. Fable read the spec. |
 | E-T2 | green | 1 | | Grok 4.7 High: actions spec 9 passed, 4 failed (8.8 s); ledger-guards 19 passed, 4 failed (13.7 s). Eight findings in `findings/E.md`. |
 | E-T3 | green | 1 | 3432bd0, edce306 | Reset restores the built repositories and the run directory, and keeps beta's uncommitted marker. D-S16 now expects create's empty body to be 400 missing_repository. |
-| E-T4 | planned | 0 | | re-test (Grok) |
+| E-T4 | green | 1 | | Grok 4.7 High: actions spec 13 passed in 7.7 s. Ledger-guards 22 passed, D-S16 failed because `plan/approve` with `{}` is `400`. Fable corrected that assertion and re-ran D-S16: 1 passed in 1.2 s. No open finding. |
 | G5 | planned | 0 | | gate |
 
 ## P6 Requirement record (frontend)
