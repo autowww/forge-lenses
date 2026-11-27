@@ -117,4 +117,4 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- Round 1 (2026-11-27): T2 actions spec 9 passed, 4 failed; ledger-guards 19 passed, 4 failed. F-E-001 through F-E-005, F-E-007 and F-E-008 are one fixture defect: reset did not restore repository files or the run directory. Fixed in `3432bd0`. F-E-006 is a spec defect: `POST /api/requirements` with `{}` is `400 missing_repository` now that the route exists. Corrected in `edce306`. Restart the fixture service before T4 so the run-directory snapshot is taken from a clean workspace. Re-run, in order: `e2e/clear-ui/actions.api.spec.ts`, then `e2e/clear-ui/ledger-guards.api.spec.ts`, both with `--project=api`.

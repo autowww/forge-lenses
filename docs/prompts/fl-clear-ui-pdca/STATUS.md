@@ -103,8 +103,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E08 | green | 1 | da4674b | Grok 4.7 High, one attempt. Accepted: the function is packed onto fewer lines so `actions.py` stays inside the footprint band. Fable re-ran: 5 passed in 1.4 s. Sent and acknowledged are refused, and the phase stays in review. |
 | E09 | green | 1 | 4aceaf4 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 6 passed in 1.0 s. The catalog lists every requirements route, and the dev preflight allows Idempotency-Key. |
 | E-T1 | green | 1 | 1413358 | Grok 4.7 High: `actions.api.spec.ts`, 13 tests, one per scenario E-S01 to E-S13. No `e2e/clear-ui/tsconfig.json`, so the type check was not run. Fable read the spec. |
-| E-T2 | planned | 0 | | run and findings (Grok) |
-| E-T3 | planned | 0 | | remediation (Fable) |
+| E-T2 | green | 1 | | Grok 4.7 High: actions spec 9 passed, 4 failed (8.8 s); ledger-guards 19 passed, 4 failed (13.7 s). Eight findings in `findings/E.md`. |
+| E-T3 | green | 1 | 3432bd0, edce306 | Reset restores the built repositories and the run directory, and keeps beta's uncommitted marker. D-S16 now expects create's empty body to be 400 missing_repository. |
 | E-T4 | planned | 0 | | re-test (Grok) |
 | G5 | planned | 0 | | gate |
 
