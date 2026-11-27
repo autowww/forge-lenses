@@ -112,7 +112,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| F01 | ready | 0 | | useRequirement and action client. Leaf `F01-requirement-client.md`. |
+| F01 | green | 1 | 004e406 | Grok 4.7 High, one attempt. Accepted: the idempotency test returns a new Response per fetch, because one body can be read only once. Fable re-ran: 8 passed in 2.8 s. The client loads one record and posts a fresh idempotency key. |
 | F02 | planned | 0 | | RequirementWorkspace, lifecycle navigation, NextAction |
 | F03 | planned | 0 | | Define section |
 | F04 | planned | 0 | | Plan section |
