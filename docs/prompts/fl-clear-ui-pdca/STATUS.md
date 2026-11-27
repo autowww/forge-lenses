@@ -97,7 +97,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E02 | green | 1 | 25fd8d8 | Grok 4.7 High, one attempt. Two accepted deviations, recorded in the leaf: a draft's empty plan revision is current, and an empty change folder is refused before the hub reads a missing proposal. Fable re-ran: 46 passed in 5.8 s (actions, next action, and the list), gate ok. |
 | E03 | green | 1 | a381e0b | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 4 passed in 1.4 s, gate ok. The starter is a daemon thread and does not rewrite the request. |
 | E04 | green | 1 | b964126 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 2 passed in 0.6 s. The failed result is moved aside unchanged and the charge stays in progress. |
-| E05 | planned | 0 | | refresh docs |
+| E05 | ready | 0 | | refresh docs. Leaf `E05-docs-refresh.md`. |
 | E06 | n/a | 0 | a92f08e | approve evidence — delivered by D10 (amendment of 2026-11-27) |
 | E07 | planned | 0 | | link run |
 | E08 | planned | 0 | | Element prepare and copy events |
