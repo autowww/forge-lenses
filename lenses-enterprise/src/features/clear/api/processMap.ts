@@ -1,0 +1,91 @@
+export type ProcessLane = {
+  id: string
+  label: string
+}
+
+export type ProcessQueueItem = {
+  key: string
+  title: string
+  repo: string
+  epic_id: string
+  retries: number
+  failed: boolean
+}
+
+export type ProcessNode = {
+  id: string
+  label: string
+  lane: string
+  queue: ProcessQueueItem[]
+}
+
+export type ProcessModel = {
+  lanes: ProcessLane[]
+  nodes: ProcessNode[]
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function nonEmpty(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null
+}
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function finiteNumber(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0
+}
+
+function queueOf(value: unknown): ProcessQueueItem[] {
+  if (!Array.isArray(value)) return []
+  const items: ProcessQueueItem[] = []
+  for (const item of value) {
+    if (!isRecord(item)) continue
+    const key = nonEmpty(item.key)
+    if (key === null) continue
+    items.push({
+      key,
+      title: text(item.title),
+      repo: text(item.repo),
+      epic_id: text(item.epic_id),
+      retries: finiteNumber(item.retries),
+      failed: item.failed === true,
+    })
+  }
+  return items
+}
+
+export function processOf(value: unknown): ProcessModel {
+  const lanes: ProcessLane[] = []
+  const laneIds = new Set<string>()
+  if (isRecord(value) && Array.isArray(value.lanes)) {
+    for (const item of value.lanes) {
+      if (!isRecord(item)) continue
+      const id = nonEmpty(item.id)
+      const label = nonEmpty(item.label)
+      if (id === null || label === null) continue
+      lanes.push({ id, label })
+      laneIds.add(id)
+    }
+  }
+  const nodes: ProcessNode[] = []
+  if (isRecord(value) && Array.isArray(value.nodes)) {
+    for (const item of value.nodes) {
+      if (!isRecord(item)) continue
+      const id = nonEmpty(item.id)
+      const lane = nonEmpty(item.lane)
+      if (id === null || lane === null || !laneIds.has(lane)) continue
+      nodes.push({
+        id,
+        label: nonEmpty(item.label) ?? id,
+        lane,
+        queue: queueOf(item.queue),
+      })
+    }
+  }
+  return { lanes, nodes }
+}
