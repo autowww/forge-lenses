@@ -116,7 +116,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | F02 | green | 1 | 1367dac | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 51 passed in 3.6 s. The page names the requirement, marks only the open section, and one click posts one action. |
 | F03 | green | 1 | e698a67 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 55 passed in 3.2 s. Define shows the outcome and the criteria as text, and Ask reports that it is not available. |
 | F04 | green | 1 | f98467c | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 25 passed in 2.2 s. The plan section shows the spec as text and names the revisions an approval binds. |
-| F05 | planned | 0 | | Build section |
+| F05 | ready | 0 | | Build section. Leaf `F05-build-section.md`. |
 | F06 | planned | 0 | | Review section |
 | F-T1 | planned | 0 | | specs (Grok) |
 | F-T2 | planned | 0 | | run and findings (Grok) |
