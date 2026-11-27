@@ -193,3 +193,9 @@ F01	lenses-enterprise/src/features/clear/api/requirementActions.ts	export functi
 F01	lenses-enterprise/src/features/clear/requirement/useRequirement.ts	export function useRequirement
 F01	lenses-enterprise/src/features/clear/api/requirementActions.test.ts	test_an_action_sends_a_new_idempotency_key
 F01	lenses-enterprise/src/features/clear/requirement/useRequirement.test.tsx	test_a_failed_refresh_keeps_the_record_and_marks_it_stale
+F02	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	export function RequirementWorkspace
+F02	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.tsx	aria-current=\{section.id === urlSection
+F02	lenses-enterprise/src/features/clear/api/requirementActions.ts	function sectionsOf
+F02	lenses-enterprise/src/App.tsx	lensesClearUiEnabled\(\) \? <RequirementWorkspace
+F02	lenses-enterprise/src/features/clear/requirement/RequirementWorkspace.test.tsx	test_an_enabled_action_posts_once
+F02	lenses-enterprise/src/features/clear/styles/clear-record.css	lc-record-nav__link\[aria-current="page"\]
