@@ -105,4 +105,9 @@ Appended by Fable: round number, findings triaged, fix commits, the spec files t
 - Round 4: `hardening.browser.spec.ts --project=tablet-dark` passed 3, failed 0, 10.5s. No findings.
 - Round 5: `hardening.browser.spec.ts --project=mobile-light` passed 3, failed 0, 11.3s. No findings.
 - Round 6: `hardening.browser.spec.ts --project=mobile-dark` passed 3, failed 0, 10.9s. No findings. Hardening spec is green on all six browser projects.
-- Next command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/keyboard.browser.spec.ts --project=desktop-light`
+- Round 7: `keyboard.browser.spec.ts --project=desktop-light` passed 1, failed 0, 6.7s. No findings.
+- Round 8: `keyboard.browser.spec.ts --project=mobile-light` passed 1, failed 0, 5.5s. No findings.
+- Round 9: `settings.browser.spec.ts --project=mobile-light` passed 4, failed 0, 22.4s. No findings.
+- Round 10: `shell.spec.ts --project=mobile-dark` passed 16, failed 1, 1.8m. F-M-001 blocker, B-S12. Spec defect: the clear ship page uses `Ship sections` links. Fix `a0d79b6`.
+- Round 11: re-test `shell.spec.ts --project=mobile-dark` passed 17, failed 0, 1.3m. F-M-001 fixed.
+- Next command: `npx playwright test -c playwright.clear-ui.config.ts e2e/clear-ui/shell.spec.ts --project=desktop-light`
