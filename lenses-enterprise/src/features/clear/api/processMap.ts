@@ -19,9 +19,17 @@ export type ProcessNode = {
   queue: ProcessQueueItem[]
 }
 
+export type ProcessEdge = {
+  from: string
+  to: string
+  type: 'handoff' | 'retry'
+  label?: string
+}
+
 export type ProcessModel = {
   lanes: ProcessLane[]
   nodes: ProcessNode[]
+  edges: ProcessEdge[]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -59,6 +67,27 @@ function queueOf(value: unknown): ProcessQueueItem[] {
   return items
 }
 
+function isEdgeType(value: unknown): value is ProcessEdge['type'] {
+  return value === 'handoff' || value === 'retry'
+}
+
+function edgesOf(value: unknown, nodeIds: ReadonlySet<string>): ProcessEdge[] {
+  if (!isRecord(value) || !Array.isArray(value.edges)) return []
+  const edges: ProcessEdge[] = []
+  for (const item of value.edges) {
+    if (!isRecord(item)) continue
+    const from = nonEmpty(item.from)
+    const to = nonEmpty(item.to)
+    if (from === null || to === null || !isEdgeType(item.type)) continue
+    if (!nodeIds.has(from) || !nodeIds.has(to)) continue
+    const edge: ProcessEdge = { from, to, type: item.type }
+    const label = nonEmpty(item.label)
+    if (label !== null) edge.label = label
+    edges.push(edge)
+  }
+  return edges
+}
+
 export function processOf(value: unknown): ProcessModel {
   const lanes: ProcessLane[] = []
   const laneIds = new Set<string>()
@@ -87,5 +116,6 @@ export function processOf(value: unknown): ProcessModel {
       })
     }
   }
-  return { lanes, nodes }
+  const nodeIds = new Set(nodes.map((node) => node.id))
+  return { lanes, nodes, edges: edgesOf(value, nodeIds) }
 }
