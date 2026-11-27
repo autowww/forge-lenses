@@ -158,7 +158,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| K01 | planned | 0 | | repository list |
+| K01 | ready | 0 | | repository list |
 | K02 | planned | 0 | | repository detail and working-tree dialog |
 | K03 | planned | 0 | | Ship routes and EnvironmentCard |
 | K04 | planned | 0 | | PipelineTable |
