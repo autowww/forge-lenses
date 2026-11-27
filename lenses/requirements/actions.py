@@ -1,16 +1,22 @@
-"""Request a plan from the requirement, and approve the current plan.
+"""Request a plan, approve it, and assign an agent.
 
 There is no planner. The plan is the requirement's outcome and criteria,
 written into the Epic's change folder. Approval records the decision and,
 when the requirement is still in Ready, places the Epic on the charge.
+Assign writes one workcell request and starts it without waiting for the run.
 """
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
+import threading
 from pathlib import Path
 from typing import Any
 
-from lenses.charge_mutate import upsert_epic_on_charge
+from lenses.charge_mutate import set_epic_charge_status, upsert_epic_on_charge
+from lenses.epic_apply.runner import _find_workcells_cmd, epic_run_dir, run_epic_apply
 from lenses.requirements.approvals import ActionRefused, approve_plan
 from lenses.requirements.keys import split_key
 from lenses.requirements.ledger import append_event
@@ -21,6 +27,7 @@ _MISSING_DETAIL = (
 )
 _STALE_DETAIL = "The requirement or its plan changed since this page was loaded."
 _NOT_WAITING = "This requirement is not waiting for a plan."
+_NOT_READY = "This requirement is not ready for an agent."
 _CHANGE_EXISTS = "This requirement already has a change folder."
 _CHARGE_MISSING = "This repository has no charge file."
 _WIKI_ROW = "| docs/guide.md | none | no handbook side |"
@@ -99,6 +106,149 @@ def approve_current_plan(
     )
 
 
+# One invoke at a time. The route does not hold this lock: the thread takes it after returning.
+_INVOKE_LOCK = threading.Lock()
+
+
+def assign_agent(
+    workspace_root: Path,
+    record: dict[str, Any],
+    body: dict[str, Any],
+    *,
+    actor: str,
+    idempotency_key: str,
+) -> None:
+    """Record one pending run and start it. The route returns before the CLI finishes."""
+    _require_revisions(
+        record,
+        body.get("requirement_revision"),
+        body.get("plan_revision"),
+    )
+    _require_assign(record)
+    change_slug = str(record["change_slug"])
+    repo = str(record["repo"])
+    change_dir = Path(workspace_root) / repo / "openspec" / "changes" / change_slug
+    run_epic_apply(
+        Path(workspace_root),
+        repo_hint=repo,
+        wbs_rel=str(record["wbs_rel"]),
+        epic_id=str(record["epic_id"]),
+        change_slug=change_slug,
+        openspec_dir=change_dir,
+        spec_excerpt=str(record.get("spec_excerpt") or ""),
+        invoke_workcell=False,
+    )
+    run_id = f"run-{change_slug}-1"
+    request_path = epic_run_dir(Path(workspace_root), change_slug) / "workcell-request.json"
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    request["forge_run_id"] = run_id
+    request_path.write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
+    set_epic_charge_status(
+        Path(workspace_root) / repo / "forge" / "charge.md",
+        str(record["epic_id"]),
+        "in progress",
+    )
+    append_event(
+        workspace_root,
+        str(record["key"]),
+        type="run.assigned",
+        actor=actor,
+        requirement_revision=str(record["requirement_revision"]),
+        plan_revision=str(record["plan_revision"]),
+        run_id=run_id,
+        idempotency_key=idempotency_key,
+        payload={"change_slug": change_slug},
+    )
+    start_workcell(workspace_root, change_slug)
+
+
+def start_workcell(workspace_root: Path, change_slug: str) -> None:
+    """Start a daemon thread that invokes the written request, then return."""
+    threading.Thread(
+        target=invoke_written_request,
+        args=(Path(workspace_root), change_slug),
+        daemon=True,
+    ).start()
+
+
+def invoke_written_request(workspace_root: Path, change_slug: str) -> None:
+    """Run the request already on disk and copy its result into the run directory.
+
+    Does not rewrite ``workcell-request.json``. A missing CLI leaves that file in place
+    and raises nothing.
+    """
+    with _INVOKE_LOCK:
+        try:
+            _invoke_written_request(Path(workspace_root), change_slug)
+        except Exception:
+            return
+
+
+def _invoke_written_request(workspace_root: Path, change_slug: str) -> None:
+    run_dir = epic_run_dir(workspace_root, change_slug)
+    req_path = run_dir / "workcell-request.json"
+    if not req_path.is_file():
+        return
+    found = _workcell_command(workspace_root)
+    if found is None:
+        return
+    wc_root, wc_argv, env = found
+    request = json.loads(req_path.read_text(encoding="utf-8"))
+    if not isinstance(request, dict):
+        return
+    out_dir = run_dir / "workcell-out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    workcell_name = str(request.get("workcell") or "cursor_cli")
+    cmd = wc_argv + [
+        "run",
+        "--workcell",
+        workcell_name,
+        "--request",
+        str(req_path),
+        "--out-dir",
+        str(out_dir),
+    ]
+    subprocess.run(
+        cmd,
+        cwd=str(wc_root),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=3600,
+        check=False,
+    )
+    _copy_workcell_result(out_dir, run_dir)
+
+
+def _workcell_command(workspace_root: Path) -> tuple[Path, list[str], dict[str, str]] | None:
+    """The same CLI ``run_epic_apply`` would run, or ``None`` when it is not installed."""
+    wc_root, wc_argv, env = _find_workcells_cmd(workspace_root)
+    if not wc_root or not wc_argv or not wc_argv[0]:
+        return None
+    executable = wc_argv[0]
+    present = Path(executable).exists() or executable == sys.executable
+    if not present and not (wc_root / "src" / "forge_workcells").is_dir():
+        return None
+    return wc_root, wc_argv, env
+
+
+def _copy_workcell_result(out_dir: Path, run_dir: Path) -> None:
+    result_path = out_dir / "workcell-result.json"
+    if not result_path.is_file():
+        alt = out_dir / "result.json"
+        if alt.is_file():
+            result_path = alt
+    if not result_path.is_file():
+        return
+    parsed = json.loads(result_path.read_text(encoding="utf-8"))
+    if not isinstance(parsed, dict):
+        return
+    (run_dir / "workcell-result.json").write_text(
+        json.dumps(parsed, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
 def refuse_empty_change_folder(workspace_root: Path, key: str) -> ActionRefused | None:
     """Refuse when the change folder exists but has no proposal.
 
@@ -149,6 +299,15 @@ def _require_plan_request(record: dict[str, Any]) -> None:
         return
     reason = action["blocked_reason"]
     detail = reason if isinstance(reason, str) and reason != "" else _NOT_WAITING
+    raise ActionRefused(409, "action_not_available", detail, {"next_action": action})
+
+
+def _require_assign(record: dict[str, Any]) -> None:
+    action = record["next_action"]
+    if action["id"] == "assign" and action["enabled"] is True:
+        return
+    reason = action["blocked_reason"]
+    detail = reason if isinstance(reason, str) and reason != "" else _NOT_READY
     raise ActionRefused(409, "action_not_available", detail, {"next_action": action})
 
 

@@ -11,6 +11,7 @@ from typing import Any, Callable
 from lenses.requirements.access import REASON_SIGN_IN, AccessFor
 from lenses.requirements.actions import (
     approve_current_plan,
+    assign_agent,
     refuse_empty_change_folder,
     request_plan,
 )
@@ -306,6 +307,7 @@ _ROUTES: dict[str, Callable[..., None]] = {
     "evidence/approve": _approve_evidence,
     "plan/request": request_plan,
     "plan/approve": approve_current_plan,
+    "assign": assign_agent,
 }
 
 
