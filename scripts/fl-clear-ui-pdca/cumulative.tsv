@@ -285,3 +285,6 @@ K04	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_a_pipe
 K05	lenses-enterprise/src/features/clear/ship/flowsOf.ts	export function flowsOf
 K05	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	Flows are not configured for this workspace.
 K05	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_the_flows_panel_lists_a_flow
+L01	lenses-enterprise/src/features/clear/settings/SettingsLayout.tsx	Settings sections
+L01	lenses-enterprise/src/features/clear/settings/SettingsLayout.test.tsx	test_the_nav_marks_the_current_section
+L01	lenses-enterprise/src/App.tsx	SettingsLayout
