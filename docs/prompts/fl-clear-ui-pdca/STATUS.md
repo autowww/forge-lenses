@@ -187,7 +187,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| M01 | ready | 0 | | keyboard, focus and aria |
+| M01 | green | 1 | 2ca61b8 | 2 passed in 1.7s. A pointer press focuses an enabled button. A disabled button does not. |
 | M02 | planned | 0 | | 390 px and 768 px layouts |
 | M03 | planned | 0 | | dark mode, contrast, reduced motion |
 | M04 | planned | 0 | | keyboard-only journey spec |

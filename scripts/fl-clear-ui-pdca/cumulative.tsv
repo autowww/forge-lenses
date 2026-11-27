@@ -299,3 +299,5 @@ L04	lenses-enterprise/src/features/clear/settings/optionalEntries.ts	export func
 L04	lenses-enterprise/src/features/clear/settings/OptionalEntries.tsx	No optional modules are turned on.
 L04	lenses-enterprise/src/features/clear/settings/SettingsLayout.tsx	OptionalEntries
 L04	lenses-enterprise/src/features/clear/settings/SettingsLayout.test.tsx	test_optional_modules_appear_only_when_enabled
+M01	lenses-enterprise/src/features/clear/ui/Button.tsx	event.currentTarget.focus()
+M01	lenses-enterprise/src/features/clear/ui/Button.test.tsx	test_a_pointer_press_focuses_the_button
