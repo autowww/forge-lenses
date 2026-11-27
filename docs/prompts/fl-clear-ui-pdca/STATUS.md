@@ -112,7 +112,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| F01 | planned | 0 | | useRequirement and action client |
+| F01 | ready | 0 | | useRequirement and action client. Leaf `F01-requirement-client.md`. |
 | F02 | planned | 0 | | RequirementWorkspace, lifecycle navigation, NextAction |
 | F03 | planned | 0 | | Define section |
 | F04 | planned | 0 | | Plan section |
