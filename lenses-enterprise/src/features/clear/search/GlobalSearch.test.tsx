@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { installDialogStandIn } from '../ui/testing/dialogStandIn'
@@ -54,6 +54,25 @@ describe('GlobalSearch', () => {
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true, shiftKey: true })
 
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
+  })
+
+  it('test_search_takes_the_shortcut_before_another_listener', () => {
+    fetchRequirementsMock.mockReturnValue(new Promise(() => {}) as never)
+
+    renderTopBar()
+
+    let otherListener = false
+    function onOther() {
+      otherListener = true
+    }
+    document.addEventListener('keydown', onOther)
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))
+    })
+    document.removeEventListener('keydown', onOther)
+
+    expect(otherListener).toBe(false)
+    expect(screen.getByRole('heading', { name: 'Search' })).toBeTruthy()
   })
 
   it('test_an_empty_query_asks_for_text', async () => {
