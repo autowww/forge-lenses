@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from lenses.requirements.read_model import make_key, split_key
+from lenses.requirements.keys import make_key, split_key
 
 try:
     import fcntl as _fcntl

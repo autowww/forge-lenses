@@ -14,39 +14,23 @@ from typing import Any, Iterable
 
 from lenses.epic_apply.runner import epic_run_dir, load_workcell_result
 from lenses.epic_spec_board import build_epic_spec_board_payload
+from lenses.requirements.keys import make_key, split_key
 from lenses.requirements.phase import PHASES, map_column, resolve_next_action
 from lenses.requirements.revisions import revisions_for
 from lenses.scan import git_info
 
-_EPIC_ID = re.compile(r"^M\d+E\d+$")
+__all__ = [
+    "build_requirements_list",
+    "discover_repos",
+    "make_key",
+    "requirement_item",
+    "run_summary",
+    "split_key",
+]
+
 _PASS_VERDICTS = frozenset({"pass", "passed", "ok", "success", "green"})
 _FAIL_VERDICTS = frozenset({"fail", "failed", "error", "red", "blocked"})
 _REQUEST_FILE = "workcell-request.json"
-
-
-def make_key(repo: str, epic_id: str) -> str:
-    """Requirement key ``<repo>:<EPIC_ID>``."""
-    return f"{repo}:{epic_id}"
-
-
-def split_key(key: str) -> tuple[str, str]:
-    """Return ``(repo, EPIC_ID)``. The Epic id is upper-cased.
-
-    The repository name must be non-empty, must not start with ``.``, and must
-    not contain ``/``, ``\\`` or ``:``. The Epic id must be ``M<digits>E<digits>``.
-    """
-    repo, sep, raw = str(key).partition(":")
-    epic_id = raw.upper()
-    if (
-        not sep
-        or not repo
-        or repo.startswith(".")
-        or any(char in repo for char in "/\\:")
-        or ":" in raw
-        or _EPIC_ID.fullmatch(epic_id) is None
-    ):
-        raise ValueError(f"invalid requirement key: {key!r}")
-    return repo, epic_id
 
 
 def discover_repos(workspace_root: Path) -> list[dict[str, Any]]:
