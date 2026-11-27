@@ -1,0 +1,1 @@
+import{n as e}from"./projects-Dtx87HWk.js";export{e as ProjectDetailPage};
