@@ -192,7 +192,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | M03 | green | 1 | 39a7504 | 12 passed. Bare links, strong text, and code inherit the clear colour. Muted text is at least 4.5:1 on both themes. |
 | M04 | green | 1 | da63e60 | 1 passed. The keyboard journey spec uses Tab and Enter only. |
 | M05 | green | 1 | 0579635 | 2 passed in 0.11s. Ten invariants name an existing test. The product trees do not embed the fixture. |
-| M-T1 | ready | 0 | | specs (Grok) |
+| M-T1 | green | 1 | 68cec8b | 3 tests written. Theme, swipe hint, and narrow filter labels. Playwright not run. |
 | M-T2 | planned | 0 | | run and findings (Grok) |
 | M-T3 | planned | 0 | | remediation (Fable) |
 | M-T4 | planned | 0 | | re-test (Grok) |
