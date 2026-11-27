@@ -74,6 +74,11 @@ const RepoDetailPage = lazy(() =>
 )
 const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
 const ShipPage = lazy(() => import('./pages/ShipPage').then((m) => ({ default: m.ShipPage })))
+const ClearShipPage = lazy(() =>
+  import('./features/clear/ship/ClearShipPage').then((m) => ({
+    default: m.ClearShipPage,
+  })),
+)
 const PlanMatrixPage = lazy(() =>
   import('./pages/PlanMatrixPage').then((m) => ({ default: m.PlanMatrixPage })),
 )
@@ -206,8 +211,8 @@ export default function App() {
               <Route path="agents" element={lensesClearUiEnabled() ? <AgentsProcessPage /> : <AgentsPage />} />
               <Route path="repos" element={lensesClearUiEnabled() ? <ReposPage /> : <ProjectsPage />} />
               <Route path="repos/:name" element={lensesClearUiEnabled() ? <RepoDetailPage /> : <ProjectDetailPage />} />
-              <Route path="ship" element={<ShipPage />} />
-              <Route path="ship/:panel" element={<ShipPage />} />
+              <Route path="ship" element={lensesClearUiEnabled() ? <Navigate to="/ship/environments" replace /> : <ShipPage />} />
+              <Route path="ship/:panel" element={lensesClearUiEnabled() ? <ClearShipPage /> : <ShipPage />} />
               <Route path="today" element={<TodaySquarePage />} />
               <Route path="overview/charts" element={<OverviewChartsPage />} />
               <Route path="projects" element={<Navigate to="/repos" replace />} />

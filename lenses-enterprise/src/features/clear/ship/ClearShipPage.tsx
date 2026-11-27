@@ -1,0 +1,148 @@
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { apiGetJson } from '../../../api/http'
+import { Button } from '../ui/Button'
+import { StatePanel } from '../ui/StatePanel'
+import { environmentsOf, type EnvironmentsView } from './environmentsOf'
+import '../styles/clear-page.css'
+
+const PANELS = ['environments', 'pipeline', 'flows'] as const
+
+type Panel = (typeof PANELS)[number]
+
+const SECTIONS: { panel: Panel; label: string }[] = [
+  { panel: 'environments', label: 'Environments' },
+  { panel: 'pipeline', label: 'Pipeline' },
+  { panel: 'flows', label: 'Flows' },
+]
+
+type Phase = 'loading' | 'ready' | 'error'
+
+function isPanel(value: string | undefined): value is Panel {
+  return (PANELS as readonly string[]).includes(value ?? '')
+}
+
+function isAbort(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError'
+}
+
+function ShipSections({ panel }: { panel: Panel }) {
+  return (
+    <nav aria-label="Ship sections">
+      <ul>
+        {SECTIONS.map((section) => (
+          <li key={section.panel}>
+            <Link
+              to={`/ship/${section.panel}`}
+              aria-current={section.panel === panel ? 'page' : undefined}
+            >
+              {section.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+function EnvironmentsPanel({
+  phase,
+  view,
+  onRetry,
+}: {
+  phase: Phase
+  view: EnvironmentsView | null
+  onRetry: () => void
+}) {
+  if (phase === 'loading') {
+    return <StatePanel variant="loading" title="Loading environments" />
+  }
+  if (phase === 'error' || view == null) {
+    return (
+      <StatePanel
+        variant="error"
+        title="The environments could not be loaded."
+        action={<Button onClick={onRetry}>Try again</Button>}
+      />
+    )
+  }
+  if (view.disabled) {
+    return <p>Environments are turned off for this workspace.</p>
+  }
+  if (view.environments.length === 0) {
+    return <p>No environments.</p>
+  }
+  return (
+    <ul>
+      {view.environments.map((card) => (
+        <li key={card.id}>
+          <h2>{card.id}</h2>
+          {card.status !== '' ? <p>{card.status}</p> : null}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function ClearShipPage() {
+  const { panel: rawPanel } = useParams()
+  const panel = isPanel(rawPanel) ? rawPanel : null
+  const [phase, setPhase] = useState<Phase>('loading')
+  const [view, setView] = useState<EnvironmentsView | null>(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (panel !== 'environments') return
+    const controller = new AbortController()
+    let cancelled = false
+    setPhase('loading')
+    setView(null)
+
+    apiGetJson<unknown>('/api/environments', { signal: controller.signal })
+      .then((body) => {
+        if (cancelled) return
+        const parsed = environmentsOf(body)
+        if (parsed == null) {
+          setView(null)
+          setPhase('error')
+          return
+        }
+        setView(parsed)
+        setPhase('ready')
+      })
+      .catch((error: unknown) => {
+        if (cancelled || isAbort(error)) return
+        setView(null)
+        setPhase('error')
+      })
+
+    return () => {
+      cancelled = true
+      controller.abort()
+    }
+  }, [panel, attempt])
+
+  if (panel == null) {
+    return <Navigate to="/ship/environments" replace />
+  }
+
+  return (
+    <div className="lc-page">
+      <header className="lc-page-head">
+        <h1 className="lc-page-head__title">Ship</h1>
+      </header>
+      <ShipSections panel={panel} />
+      {panel === 'pipeline' ? <p>The pipeline is not on this page yet.</p> : null}
+      {panel === 'flows' ? <p>Flows are not on this page yet.</p> : null}
+      {panel === 'environments' ? (
+        <EnvironmentsPanel
+          phase={phase}
+          view={view}
+          onRetry={() => {
+            setAttempt((current) => current + 1)
+          }}
+        />
+      ) : null}
+    </div>
+  )
+}
