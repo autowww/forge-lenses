@@ -9,6 +9,8 @@ type RequirementInspectDialogProps = {
   item: RequirementItem | null
   phases: PhaseSummary[]
   blockedBy?: string
+  /** Where focus goes on close, when the control that opened this dialog will be gone by then. */
+  returnFocusTo?: HTMLElement | null
   onClose: () => void
 }
 
@@ -16,12 +18,14 @@ export function RequirementInspectDialog({
   item,
   phases,
   blockedBy,
+  returnFocusTo = null,
   onClose,
 }: RequirementInspectDialogProps) {
   return (
     <Dialog
       open={item !== null}
       onClose={onClose}
+      returnFocusTo={returnFocusTo}
       title={item === null ? '' : item.title}
       footer={
         item === null ? undefined : (

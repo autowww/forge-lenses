@@ -166,6 +166,45 @@ describe('Dialog', () => {
     }).not.toThrow()
   })
 
+  it('focus goes where the dialog is told to return it, not to the opener', () => {
+    function Harness() {
+      const [open, setOpen] = useState(false)
+      const [target, setTarget] = useState<HTMLElement | null>(null)
+      return (
+        <>
+          <button type="button" ref={setTarget}>
+            Started here
+          </button>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open dialog
+          </button>
+          <Dialog open={open} onClose={() => setOpen(false)} title="Publish" returnFocusTo={target}>
+            Review the notes.
+          </Dialog>
+        </>
+      )
+    }
+    render(<Harness />)
+    const opener = screen.getByRole('button', { name: 'Open dialog' })
+    opener.focus()
+    fireEvent.click(opener)
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Started here' }))
+  })
+
+  it('a return target that has left the document falls back to nothing, without an error', () => {
+    const gone = document.createElement('button')
+    render(
+      <Dialog open onClose={() => {}} title="Publish" returnFocusTo={gone}>
+        Review the notes.
+      </Dialog>,
+    )
+    expect(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    }).not.toThrow()
+    expect(document.activeElement).not.toBe(gone)
+  })
+
   it('a backdrop click closes and a content click does not', () => {
     const onClose = vi.fn()
     function Harness() {

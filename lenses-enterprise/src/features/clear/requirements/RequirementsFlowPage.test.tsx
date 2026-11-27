@@ -299,6 +299,32 @@ describe('RequirementsFlowPage', () => {
     expect(screen.getByRole('link', { name: 'Open requirement' })).toBeTruthy()
   })
 
+  it('closing a quick inspect opened from a phase queue returns focus to the phase header', () => {
+    renderPage()
+    const header = document.querySelector('button[data-phase="build"]')
+    if (!(header instanceof HTMLButtonElement)) throw new Error('missing Build header')
+    header.focus()
+    fireEvent.click(header)
+    const queue = document.querySelector('.lc-queue')
+    if (!(queue instanceof HTMLElement)) throw new Error('missing queue')
+    const title = within(queue).getAllByRole('button')[0]
+    title.focus()
+    fireEvent.click(title)
+    expect(screen.getByRole('link', { name: 'Open requirement' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('link', { name: 'Open requirement' })).toBeNull()
+    expect(document.activeElement).toBe(header)
+  })
+
+  it('closing a quick inspect opened from a card returns focus to its title', () => {
+    renderPage()
+    const title = screen.getByRole('button', { name: 'Export requirement evidence' })
+    title.focus()
+    fireEvent.click(title)
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(document.activeElement).toBe(title)
+  })
+
   it('inspect still shows a requirement the filters hide', () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Export requirement evidence' }))

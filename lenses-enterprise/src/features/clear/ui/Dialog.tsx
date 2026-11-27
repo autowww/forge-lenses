@@ -8,6 +8,12 @@ type DialogProps = {
   children?: ReactNode
   footer?: ReactNode
   size?: 'default' | 'wide'
+  /**
+   * Where focus goes when the dialog closes. Without it, focus returns to the element that
+   * was focused when the dialog opened. Give it when that element will be gone by then, as
+   * when one dialog hands over to another.
+   */
+  returnFocusTo?: HTMLElement | null
 }
 
 export function Dialog({
@@ -18,6 +24,7 @@ export function Dialog({
   children,
   footer,
   size = 'default',
+  returnFocusTo = null,
 }: DialogProps) {
   const titleId = useId()
   const descriptionId = useId()
@@ -30,9 +37,9 @@ export function Dialog({
 
     const handleClose = () => {
       onClose()
-      const opener = openerRef.current
-      if (opener instanceof HTMLElement && document.contains(opener)) {
-        opener.focus()
+      const target = returnFocusTo ?? openerRef.current
+      if (target instanceof HTMLElement && document.contains(target)) {
+        target.focus()
       }
     }
 
@@ -49,7 +56,7 @@ export function Dialog({
     return () => {
       dialog.removeEventListener('close', handleClose)
     }
-  }, [open, onClose])
+  }, [open, onClose, returnFocusTo])
 
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
     if (event.target === event.currentTarget) event.currentTarget.close()

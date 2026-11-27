@@ -2,32 +2,61 @@
 import { afterAll, beforeAll } from 'vitest'
 
 // jsdom's HTMLDialogElement has an `open` attribute and nothing else. For the length of
-// a test file this gives it the two methods the clear Dialog uses: showModal sets `open`,
-// and close removes it and dispatches the `close` event a browser fires for Escape and
-// for close(). Call it once at the top level of a test file that opens a dialog.
+// a test file this gives it the behaviour of a modal dialog that the clear UI relies on:
+//
+// - showModal sets `open` and moves focus into the dialog;
+// - close removes `open` and dispatches the `close` event a browser fires for Escape and
+//   for close();
+// - while a modal dialog is open, focus() on an element outside it does nothing, as in a
+//   browser, where the rest of the page is inert. Without this a test cannot tell whether
+//   focus was returned at the right moment (F-C-003).
+//
+// Call it once at the top level of a test file that opens a dialog.
+
+const FOCUSABLE = 'button, [href], select, input, textarea, [tabindex]'
+
 export function installDialogStandIn(): void {
-  const prototype = HTMLDialogElement.prototype
-  const originalShowModal = prototype.showModal
-  const originalClose = prototype.close
+  const dialogPrototype = HTMLDialogElement.prototype
+  const elementPrototype = HTMLElement.prototype
+  const originalShowModal = dialogPrototype.showModal
+  const originalClose = dialogPrototype.close
+  const originalFocus = elementPrototype.focus
+  let modals: HTMLDialogElement[] = []
+
+  function topModal(): HTMLDialogElement | null {
+    modals = modals.filter((dialog) => dialog.isConnected && dialog.hasAttribute('open'))
+    return modals.length > 0 ? modals[modals.length - 1] : null
+  }
 
   beforeAll(() => {
-    if (typeof prototype.showModal !== 'function') {
-      prototype.showModal = function showModal(this: HTMLDialogElement) {
-        this.setAttribute('open', '')
+    dialogPrototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+      modals.push(this)
+      const first = this.querySelector(FOCUSABLE)
+      if (first instanceof HTMLElement) {
+        originalFocus.call(first)
+      } else if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur()
       }
     }
-    if (typeof prototype.close !== 'function') {
-      prototype.close = function close(this: HTMLDialogElement) {
-        this.removeAttribute('open')
-        this.dispatchEvent(new Event('close'))
-      }
+    dialogPrototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+      modals = modals.filter((dialog) => dialog !== this)
+      this.dispatchEvent(new Event('close'))
+    }
+    elementPrototype.focus = function focus(this: HTMLElement, options?: FocusOptions) {
+      const modal = topModal()
+      if (modal !== null && !modal.contains(this)) return
+      originalFocus.call(this, options)
     }
   })
 
   afterAll(() => {
-    if (typeof originalShowModal === 'function') prototype.showModal = originalShowModal
-    else Reflect.deleteProperty(prototype, 'showModal')
-    if (typeof originalClose === 'function') prototype.close = originalClose
-    else Reflect.deleteProperty(prototype, 'close')
+    modals = []
+    elementPrototype.focus = originalFocus
+    if (typeof originalShowModal === 'function') dialogPrototype.showModal = originalShowModal
+    else Reflect.deleteProperty(dialogPrototype, 'showModal')
+    if (typeof originalClose === 'function') dialogPrototype.close = originalClose
+    else Reflect.deleteProperty(dialogPrototype, 'close')
   })
 }

@@ -14,7 +14,15 @@ import { useRequirements } from './useRequirements'
 import { parseViewState, viewStateSearch, type ViewState } from './viewState'
 import '../styles/clear-page.css'
 
-type OpenDialog = null | { kind: 'inspect'; key: string } | { kind: 'phase'; phase: PhaseId }
+type OpenDialog =
+  | null
+  | { kind: 'inspect'; key: string; returnTo: HTMLElement | null }
+  | { kind: 'phase'; phase: PhaseId; opener: HTMLElement | null }
+
+function focusedElement(): HTMLElement | null {
+  const active = document.activeElement
+  return active instanceof HTMLElement && active !== document.body ? active : null
+}
 
 function unreadSentence(errors: { repo: string }[]): string {
   const names = errors.map((entry) => entry.repo).join(', ')
@@ -80,11 +88,17 @@ export function RequirementsFlowPage() {
   }
 
   function openInspect(key: string) {
-    setDialog({ kind: 'inspect', key })
+    // Opened from a phase queue, the row that was clicked goes away with the queue. Focus then
+    // returns to whatever opened the queue. Opened from the page, the dialog returns it itself.
+    setDialog((current) => ({
+      kind: 'inspect',
+      key,
+      returnTo: current?.kind === 'phase' ? current.opener : null,
+    }))
   }
 
   function openPhase(phase: PhaseId) {
-    setDialog({ kind: 'phase', phase })
+    setDialog({ kind: 'phase', phase, opener: focusedElement() })
   }
 
   function closeInspect() {
@@ -210,6 +224,7 @@ export function RequirementsFlowPage() {
         item={inspected}
         phases={data.phases}
         blockedBy={blockedBy}
+        returnFocusTo={dialog?.kind === 'inspect' ? dialog.returnTo : null}
         onClose={closeInspect}
       />
       <PhaseQueueDialog
