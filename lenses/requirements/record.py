@@ -14,7 +14,13 @@ from lenses.requirements.access import AccessFor, open_access
 from lenses.requirements.approvals import approvals_from
 from lenses.requirements.ledger import read_events
 from lenses.requirements.phase import SECTIONS, section_for_phase
-from lenses.requirements.read_model import discover_repos, requirement_item, run_summary, split_key
+from lenses.requirements.read_model import (
+    discover_repos,
+    requirement_item,
+    run_slug_for,
+    run_summary,
+    split_key,
+)
 from lenses.scan import git_info
 
 
@@ -69,7 +75,7 @@ def build_requirement_record(
         deploy_enabled=deploy_enabled,
     )
     hub = build_epic_hub_payload(root, repo_hint=name, wbs_rel=wbs_rel, epic_id=epic_id)
-    slug = str(item.get("change_slug") or "")
+    slug = run_slug_for(root, str(item["key"]), str(item.get("change_slug") or ""))
     run = run_summary(root, slug) if slug else None
     events = read_events(root, str(item["key"]))
     return {

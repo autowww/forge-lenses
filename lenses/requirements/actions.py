@@ -10,6 +10,7 @@ A fix keeps the failed result and starts a repair run on the same charge row.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -20,7 +21,7 @@ from lenses.charge_mutate import set_epic_charge_status, upsert_epic_on_charge
 from lenses.epic_apply.runner import _find_workcells_cmd, epic_run_dir, run_epic_apply
 from lenses.requirements.approvals import ActionRefused, approve_plan
 from lenses.requirements.keys import split_key
-from lenses.requirements.ledger import append_event
+from lenses.requirements.ledger import append_event, read_events
 from lenses.requirements.revisions import revisions_for, wbs_epic_section
 
 _MISSING_DETAIL = (
@@ -35,6 +36,85 @@ _SCRIPT_MISSING = "The documentation refresh script is not on this machine."
 _CHANGE_EXISTS = "This requirement already has a change folder."
 _CHARGE_MISSING = "This repository has no charge file."
 _WIKI_ROW = "| docs/guide.md | none | no handbook side |"
+_RUN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*$")
+_RUN_REQUEST = "workcell-request.json"
+_RUN_RESULT = "workcell-result.json"
+
+
+def link_run(
+    workspace_root: Path,
+    record: dict[str, Any],
+    body: dict[str, Any],
+    *,
+    actor: str,
+    idempotency_key: str,
+) -> None:
+    """Stamp this requirement onto an existing run. Any state is allowed."""
+    run_slug = body.get("run_slug")
+    if not isinstance(run_slug, str) or _RUN_NAME.fullmatch(run_slug) is None:
+        raise ActionRefused(400, "invalid_run", "Name the run with letters, digits and hyphens.")
+    change_slug = str(record.get("change_slug") or "")
+    if change_slug == "":
+        raise ActionRefused(
+            409,
+            "requirement_has_no_change",
+            "This requirement has no change to link a run to.",
+        )
+    root = Path(workspace_root)
+    run_dir = epic_run_dir(root, run_slug)
+    request_path = run_dir / _RUN_REQUEST
+    if not request_path.is_file() and not (run_dir / _RUN_RESULT).is_file():
+        raise ActionRefused(404, "run_not_found", "That run is not in this workspace.")
+    own = epic_run_dir(root, change_slug)
+    already = any(event.get("type") == "run.linked" for event in read_events(root, str(record["key"])))
+    if (own / _RUN_REQUEST).is_file() or (own / _RUN_RESULT).is_file() or already:
+        raise ActionRefused(409, "requirement_has_run", "This requirement already has a run.")
+    request: dict[str, Any] = {}
+    have_request = False
+    if request_path.is_file():
+        loaded = json.loads(request_path.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            request = loaded
+            have_request = True
+    launch = request.get("launch_pack")
+    if not isinstance(launch, dict):
+        launch = {}
+    named_repo = launch.get("repo")
+    if isinstance(named_repo, str) and named_repo != "" and named_repo != str(record["repo"]):
+        raise ActionRefused(409, "run_repo_mismatch", "That run belongs to a different repository.")
+    named_epic = launch.get("epic_id")
+    if isinstance(named_epic, str) and named_epic != "" and named_epic != str(record["epic_id"]):
+        raise ActionRefused(
+            409,
+            "run_already_linked",
+            "That run is already linked to a different requirement.",
+        )
+    if have_request:
+        pack = request.get("launch_pack")
+        if not isinstance(pack, dict):
+            pack = {}
+            request["launch_pack"] = pack
+        changed = False
+        if "repo" not in pack or pack.get("repo") == "":
+            pack["repo"] = str(record["repo"])
+            changed = True
+        if "epic_id" not in pack or pack.get("epic_id") == "":
+            pack["epic_id"] = str(record["epic_id"])
+            changed = True
+        if changed:
+            request_path.write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
+    raw_id = request.get("forge_run_id")
+    append_event(
+        root,
+        str(record["key"]),
+        type="run.linked",
+        actor=actor,
+        requirement_revision=str(record.get("requirement_revision") or ""),
+        plan_revision=str(record.get("plan_revision") or ""),
+        run_id=raw_id if isinstance(raw_id, str) else "",
+        idempotency_key=idempotency_key,
+        payload={"run_slug": run_slug},
+    )
 
 
 def request_plan(

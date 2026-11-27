@@ -31,6 +31,7 @@ __all__ = [
     "discover_repos",
     "make_key",
     "requirement_item",
+    "run_slug_for",
     "run_summary",
     "split_key",
 ]
@@ -119,6 +120,18 @@ def run_summary(workspace_root: Path, change_slug: str) -> dict[str, Any] | None
     }
 
 
+def run_slug_for(workspace_root: Path, key: str, change_slug: str) -> str:
+    """``run_slug`` of the newest ``run.linked`` event, or ``change_slug`` when there is none."""
+    slug = change_slug
+    for event in read_events(workspace_root, key):
+        if event.get("type") != "run.linked":
+            continue
+        payload = event.get("payload")
+        if isinstance(payload, dict) and isinstance(payload.get("run_slug"), str):
+            slug = payload["run_slug"]
+    return slug
+
+
 def _workspace_relative(workspace_root: Path, path: Path) -> str:
     """Path as the workspace sees it. An absolute host path never leaves the server."""
     try:
@@ -165,7 +178,8 @@ def requirement_item(
         epic_id,
         _change_dir(workspace_root, repo, card),
     )
-    summary = run_summary(workspace_root, change_slug) if change_slug else None
+    run_slug = run_slug_for(workspace_root, make_key(repo, epic_id), change_slug)
+    summary = run_summary(workspace_root, run_slug) if run_slug else None
     column_name = column.strip().lower()
     gate_failed = False
     evidence_approved = False

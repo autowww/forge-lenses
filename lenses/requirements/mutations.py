@@ -12,6 +12,7 @@ from lenses.requirements.access import REASON_SIGN_IN, AccessFor
 from lenses.requirements.actions import (
     approve_current_plan,
     assign_agent,
+    link_run,
     refuse_empty_change_folder,
     request_docs_refresh,
     request_fix,
@@ -312,6 +313,7 @@ _ROUTES: dict[str, Callable[..., None]] = {
     "assign": assign_agent,
     "fix": request_fix,
     "docs/refresh": request_docs_refresh,
+    "runs/link": link_run,
 }
 
 
