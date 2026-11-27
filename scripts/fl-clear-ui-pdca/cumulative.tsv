@@ -292,3 +292,6 @@ L02	lenses-enterprise/src/features/clear/search/searchHits.ts	export function se
 L02	lenses-enterprise/src/features/clear/search/GlobalSearch.tsx	Type a requirement, repository, or page.
 L02	lenses-enterprise/src/features/clear/search/GlobalSearch.test.tsx	test_search_opens_from_the_keyboard
 L02	lenses-enterprise/src/features/clear/shell/TopBar.tsx	GlobalSearch
+L03	lenses-enterprise/src/features/clear/guide/Guide.tsx	Follow a requirement from its outcome to release.
+L03	lenses-enterprise/src/features/clear/guide/Guide.test.tsx	test_guide_links_the_four_destinations
+L03	lenses-enterprise/src/features/clear/shell/TopBar.tsx	Guide
