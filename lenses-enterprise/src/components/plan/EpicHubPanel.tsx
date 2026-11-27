@@ -346,7 +346,7 @@ export function EpicHubPanel({
           <h3 id="le-epic-proposal" className="le-panel__title" style={{ fontSize: '0.95rem' }}>
             Proposal
           </h3>
-          <MarkdownBody text={proposal} />
+          <MarkdownBody text={proposal} topHeadingLevel={4} />
         </section>
       ) : null}
 
@@ -355,7 +355,7 @@ export function EpicHubPanel({
           <h3 id="le-epic-spec" className="le-panel__title" style={{ fontSize: '0.95rem' }}>
             Lite spec (excerpt)
           </h3>
-          <MarkdownBody text={spec} />
+          <MarkdownBody text={spec} topHeadingLevel={4} />
         </section>
       ) : null}
       </>

@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes } from 'react'
 import { Link } from 'react-router-dom'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
   isProbablyExternalHttpUrl,
@@ -10,6 +10,22 @@ import {
 type Props = {
   text: string
   className?: string
+  /**
+   * The level the text's top heading (`#`) is rendered at; deeper headings shift with it.
+   * Author text shown under a page's own headings starts lower, so the page keeps one h1.
+   */
+  topHeadingLevel?: 1 | 2 | 3 | 4 | 5 | 6
+}
+
+const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const
+
+function headingComponents(top: number): Components {
+  const components: Components = {}
+  if (top <= 1) return components
+  HEADINGS.forEach((tag, index) => {
+    components[tag] = HEADINGS[Math.min(HEADINGS.length - 1, index + top - 1)]
+  })
+  return components
 }
 
 type MdAnchorProps = AnchorHTMLAttributes<HTMLAnchorElement>
@@ -44,10 +60,13 @@ function MarkdownAnchor(props: MdAnchorProps) {
 }
 
 /** Renders GitHub-flavored Markdown with KS-friendly class wrapper. */
-export function MarkdownBody({ text, className = '' }: Props) {
+export function MarkdownBody({ text, className = '', topHeadingLevel = 1 }: Props) {
   return (
     <div className={`md-prose ${className}`.trim()}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: MarkdownAnchor }}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{ ...headingComponents(topHeadingLevel), a: MarkdownAnchor }}
+      >
         {text}
       </ReactMarkdown>
     </div>
