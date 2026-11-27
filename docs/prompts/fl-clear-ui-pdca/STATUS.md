@@ -130,7 +130,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 |---|---|---|---|---|
 | H01 | green | 1 | ae283d9 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 11 passed in 0.06 s. A complete status stays verifying until a deploy or promote event reports success. |
 | H02 | green | 1 | e802a23 | Grok 4.7 High, one attempt, no deviation. Fable re-ran the release tests with the record tests: 28 passed in 2.2 s. A release request stays requested, and another commit is refused. |
-| H03 | planned | 0 | | process node state from ledger events |
+| H03 | ready | 0 | | process node state from ledger events |
 | H04 | planned | 0 | | GET /api/agents/process |
 | H-T1 | planned | 0 | | specs (Grok) |
 | H-T2 | planned | 0 | | run and findings (Grok) |
