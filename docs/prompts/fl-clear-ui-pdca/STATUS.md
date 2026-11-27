@@ -174,7 +174,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
 | L01 | green | 1 | 0008ee9 | Grok 4.7 High: 2 passed in 0.8 s. The settings nav marks the current section and adds no heading. |
-| L02 | planned | 0 | | global search |
+| L02 | ready | 0 | | global search |
 | L03 | planned | 0 | | Guide |
 | L04 | planned | 0 | | feature-gated optional entries |
 | L-T1 | planned | 0 | | specs (Grok) |
