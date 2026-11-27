@@ -178,10 +178,10 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | L03 | green | 1 | 98f1995 | Grok 4.7 High: 2 passed in 2.6 s. Guide links Requirements, Agents, Repos, and Ship. It offers no sample. |
 | L04 | green | 1 | 015fb59 | Grok 4.7 High: 6 passed in 2.5 s. An enabled surface links from Features. A disabled surface stays off the primary nav. |
 | L-T1 | green | 1 | 865f430 | Grok 4.7 High: `settings.browser.spec.ts`, 4 tests, one per scenario L-S01 to L-S04. Href assertions include the `/studio` basename. No Playwright in T1. |
-| L-T2 | planned | 0 | | run and findings (Grok) |
-| L-T3 | planned | 0 | | remediation (Fable) |
-| L-T4 | planned | 0 | | re-test (Grok) |
-| G10 | planned | 0 | | gate |
+| L-T2 | green | 1 | | Grok 4.7 High: settings spec 2 passed, 2 failed (37.2 s). F-L-001 and F-L-002, both blocker. `findings/L.md`. |
+| L-T3 | green | 1 | 3de006e | Fable: Ctrl+K was arriving during the splash. `gotoStudio` now waits until `.le-splash` is hidden. The command bar also leaves that shortcut to clear-ui search. |
+| L-T4 | green | 1 | | Grok 4.7 High: settings spec 4 passed, 0 failed (16.1 s). Both findings fixed. |
+| G10 | green | 1 | | No extra review. Two findings, fixed and re-tested. Recommendation: Proceed. `gates/G10.md`. |
 
 ## P11 Hardening
 

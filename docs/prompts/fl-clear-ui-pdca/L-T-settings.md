@@ -93,4 +93,6 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- Round 1: F-L-001 and F-L-002 are one product defect. The command bar listens for Ctrl+K on `document`, and search listened on `window` during bubble, so Find · Ask · Do opened and the Search dialog was not present. Search now listens during capture and stops the event. Fix `d65520c`. Re-run `lenses-enterprise/e2e/clear-ui/settings.browser.spec.ts`.
+- Round 2: the re-test still opened Find · Ask · Do. Search now also listens on `document` during capture, and the command bar leaves Ctrl+K alone while the clear UI flag is on. Fix `c5e4199`. Re-run `lenses-enterprise/e2e/clear-ui/settings.browser.spec.ts`.
+- Round 3: `gotoStudio` returned while the splash was still up, because the splash text is `Scanning your workspace…` and the wait looked for `Scanning workspace`. Control+K arrived before search was mounted. `gotoStudio` now waits until `.le-splash` is hidden. Fix `3de006e`. Re-run `lenses-enterprise/e2e/clear-ui/settings.browser.spec.ts`.
