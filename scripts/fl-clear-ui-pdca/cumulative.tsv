@@ -308,3 +308,5 @@ M02	lenses-enterprise/src/features/clear/requirements/RequirementFlow.test.tsx	t
 M02	lenses-enterprise/src/features/clear/requirements/RequirementsToolbar.test.tsx	test_filter_labels_stay_on_one_line
 M03	lenses-enterprise/src/features/clear/styles/clear-ui.css	\.lc-root :where\(a\)
 M03	lenses-enterprise/src/features/clear/styles/clear-ui.test.ts	test_links_strong_and_code_follow_the_clear_palette
+M04	lenses-enterprise/e2e/clear-ui/keyboard.browser.spec.ts	M-S01 a keyboard user opens the list and a requirement
+M04	lenses-enterprise/src/features/clear/requirements/keyboardJourney.test.ts	test_the_keyboard_journey_uses_only_the_keyboard
