@@ -13,11 +13,37 @@ vi.mock('../../../api/http', async (importOriginal) => {
   }
 })
 
+vi.mock('../api/requirements', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/requirements')>()
+  return {
+    ...actual,
+    fetchRequirements: vi.fn(),
+  }
+})
+
 import { apiGetJson } from '../../../api/http'
+import { fetchRequirements } from '../api/requirements'
 import { ClearShipPage } from './ClearShipPage'
 
 const testDir = dirname(fileURLToPath(import.meta.url))
 const apiGetJsonMock = vi.mocked(apiGetJson)
+const fetchRequirementsMock = vi.mocked(fetchRequirements)
+
+const releaseAndPlan = {
+  requirements: [
+    {
+      key: 'alpha:M1E9',
+      phase: 'release',
+      title: 'Publish the audit',
+      repo: 'alpha',
+      wbs_rel: 'alpha/docs/requirements/WBS.md',
+    },
+    {
+      key: 'alpha:M1E1',
+      phase: 'plan',
+    },
+  ],
+}
 
 function renderAt(path: string) {
   return render(
@@ -31,6 +57,7 @@ function renderAt(path: string) {
 
 beforeEach(() => {
   apiGetJsonMock.mockReset()
+  fetchRequirementsMock.mockReset()
 })
 
 describe('ClearShipPage', () => {
@@ -65,17 +92,31 @@ describe('ClearShipPage', () => {
     expect(await screen.findByText('Environments are turned off for this workspace.')).toBeTruthy()
   })
 
-  it('test_pipeline_and_flows_have_their_own_routes', () => {
+  it('test_pipeline_and_flows_have_their_own_routes', async () => {
+    fetchRequirementsMock.mockResolvedValue({ requirements: [] } as never)
+
     renderAt('/ship/pipeline')
 
-    expect(screen.getByText('The pipeline is not on this page yet.')).toBeTruthy()
-    expect(apiGetJsonMock).not.toHaveBeenCalled()
+    expect(await screen.findByText('No requirement is in the pipeline.')).toBeTruthy()
 
     cleanup()
     renderAt('/ship/flows')
 
     expect(screen.getByText('Flows are not on this page yet.')).toBeTruthy()
     expect(apiGetJsonMock).not.toHaveBeenCalled()
+  })
+
+  it('test_a_pipeline_row_names_its_requirement', async () => {
+    fetchRequirementsMock.mockResolvedValue(releaseAndPlan as never)
+
+    renderAt('/ship/pipeline')
+
+    const link = await screen.findByRole('link', { name: 'Publish the audit' })
+    expect(link).toHaveAttribute('href', '/requirements/alpha%3AM1E9')
+    expect(screen.getByText('alpha:M1E9')).toBeTruthy()
+    expect(screen.getByText('alpha')).toBeTruthy()
+    expect(document.body.textContent ?? '').not.toContain('WBS.md')
+    expect(screen.getByRole('heading', { level: 1, name: 'Ship' })).toBeTruthy()
   })
 
   it('test_the_ship_routes_use_this_page_when_the_flag_is_on', () => {

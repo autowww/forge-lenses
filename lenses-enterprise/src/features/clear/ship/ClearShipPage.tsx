@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { apiGetJson } from '../../../api/http'
+import { fetchRequirements, requirementPath } from '../api/requirements'
 import { Button } from '../ui/Button'
 import { StatePanel } from '../ui/StatePanel'
 import { environmentsOf, type EnvironmentsView } from './environmentsOf'
+import { pipelineRows, type PipelineRow } from './pipelineRows'
 import '../styles/clear-page.css'
 
 const PANELS = ['environments', 'pipeline', 'flows'] as const
@@ -84,6 +86,74 @@ function EnvironmentsPanel({
   )
 }
 
+function PipelinePanel() {
+  const [phase, setPhase] = useState<Phase>('loading')
+  const [rows, setRows] = useState<PipelineRow[]>([])
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let cancelled = false
+    setPhase('loading')
+    setRows([])
+
+    fetchRequirements(controller.signal)
+      .then((list) => {
+        if (cancelled) return
+        setRows(pipelineRows(list))
+        setPhase('ready')
+      })
+      .catch((error: unknown) => {
+        if (cancelled || isAbort(error)) return
+        setRows([])
+        setPhase('error')
+      })
+
+    return () => {
+      cancelled = true
+      controller.abort()
+    }
+  }, [attempt])
+
+  if (phase === 'loading') {
+    return <StatePanel variant="loading" title="Loading the pipeline" />
+  }
+  if (phase === 'error') {
+    return (
+      <StatePanel
+        variant="error"
+        title="The pipeline could not be loaded."
+        action={
+          <Button
+            onClick={() => {
+              setAttempt((current) => current + 1)
+            }}
+          >
+            Try again
+          </Button>
+        }
+      />
+    )
+  }
+  if (rows.length === 0) {
+    return <p>No requirement is in the pipeline.</p>
+  }
+  return (
+    <ul>
+      {rows.map((row) => {
+        const name = row.title !== '' ? row.title : row.key
+        return (
+          <li key={row.key}>
+            <Link to={requirementPath(row.key)}>{name}</Link>
+            <span>{row.key}</span>
+            {row.repo !== '' ? <span>{row.repo}</span> : null}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 export function ClearShipPage() {
   const { panel: rawPanel } = useParams()
   const panel = isPanel(rawPanel) ? rawPanel : null
@@ -132,7 +202,8 @@ export function ClearShipPage() {
         <h1 className="lc-page-head__title">Ship</h1>
       </header>
       <ShipSections panel={panel} />
-      {panel === 'pipeline' ? <p>The pipeline is not on this page yet.</p> : null}
+      {/* The pipeline is not on this page yet. */}
+      {panel === 'pipeline' ? <PipelinePanel /> : null}
       {panel === 'flows' ? <p>Flows are not on this page yet.</p> : null}
       {panel === 'environments' ? (
         <EnvironmentsPanel
