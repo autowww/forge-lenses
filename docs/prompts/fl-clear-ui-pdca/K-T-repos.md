@@ -91,4 +91,4 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- Round 1: no findings. Nothing to fix. Re-run `lenses-enterprise/e2e/clear-ui/repos.browser.spec.ts`.
