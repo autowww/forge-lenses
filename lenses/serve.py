@@ -1784,6 +1784,26 @@ class LensesHandler(BaseHTTPRequestHandler):
             ):
                 return
 
+        if path == "/api/agents/process":
+            from lenses.requirements.access import resolve_access
+            from lenses.requirements.process import handle_process_get
+
+            login = self._session_login()
+            client_ip = self.client_address[0]
+
+            def access_for(repo: str):
+                return resolve_access(
+                    self.workspace_root, self.registry, repo, session_login=login, client_ip=client_ip
+                )
+
+            if handle_process_get(
+                workspace_root=self.workspace_root,
+                path=path,
+                send_json=self._send_json,
+                access_for=access_for,
+            ):
+                return
+
         if path.startswith("/api/agents"):
             from lenses.bridge.agentic_http import handle_agentic_b3_get
 

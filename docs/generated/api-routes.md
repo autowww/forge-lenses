@@ -22,6 +22,7 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | Method | Family | Audience | Signature |
 |--------|--------|----------|-----------|
 | GET | `/api/access` | general | `/api/access/policy` |
+| GET | `/api/agents` | general | `/api/agents/process` |
 | GET | `/api/auth` | auth | `/api/auth/loopback-dev-login` |
 | GET | `/api/auth` | auth | `/api/auth/oidc/callback` |
 | GET | `/api/auth` | auth | `/api/auth/oidc/login` |
@@ -180,6 +181,7 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | POST | `/api/requirements` | general | `/api/requirements/<key>/fix` |
 | POST | `/api/requirements` | general | `/api/requirements/<key>/plan/approve` |
 | POST | `/api/requirements` | general | `/api/requirements/<key>/plan/request` |
+| POST | `/api/requirements` | general | `/api/requirements/<key>/release` |
 | POST | `/api/requirements` | general | `/api/requirements/<key>/runs/link` |
 | POST | `/api/review-packs` | general | `/api/review-packs` |
 | POST | `/api/sdlc-copilot` | general | `/api/sdlc-copilot/chat` |
@@ -249,15 +251,16 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | general | `PREFIX:/api/agent-runtime` |
 | POST | general | `PREFIX:/api/agent-runtime` |
 
-### `/api/agents` — 2 route(s)
+### `/api/agents` — 3 route(s)
 
 | Method | Count |
 |--------|-------|
-| GET | 1 |
+| GET | 2 |
 | POST | 1 |
 
 | Method | Audience | Signature |
 |--------|----------|-----------|
+| GET | general | `/api/agents/process` |
 | GET | general | `PREFIX:/api/agents` |
 | POST | general | `PREFIX:/api/agents` |
 
@@ -819,12 +822,12 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | GET | general | `/api/repo-workflow/enabled` |
 | GET | general | `/api/repo-workflow/overview` |
 
-### `/api/requirements` — 13 route(s)
+### `/api/requirements` — 14 route(s)
 
 | Method | Count |
 |--------|-------|
 | GET | 3 |
-| POST | 10 |
+| POST | 11 |
 
 | Method | Audience | Signature |
 |--------|----------|-----------|
@@ -839,6 +842,7 @@ See also [Builders — route families](../handbook-public/builders-route-familie
 | POST | general | `/api/requirements/<key>/fix` |
 | POST | general | `/api/requirements/<key>/plan/approve` |
 | POST | general | `/api/requirements/<key>/plan/request` |
+| POST | general | `/api/requirements/<key>/release` |
 | POST | general | `/api/requirements/<key>/runs/link` |
 | POST | general | `PREFIX:/api/requirements` |
 

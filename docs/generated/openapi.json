@@ -598,6 +598,19 @@
         }
       }
     },
+    "/api/agents/process": {
+      "get": {
+        "summary": "/api/agents/process",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/assay-packets": {
       "post": {
         "summary": "/api/assay-packets",
@@ -1994,6 +2007,19 @@
         }
       }
     },
+    "/api/requirements/-key-/release": {
+      "post": {
+        "summary": "/api/requirements/<key>/release",
+        "responses": {
+          "200": {
+            "description": "Success (schema varies by handler \u2014 see handbook)."
+          },
+          "default": {
+            "description": "Structured error envelopes mirror https://lenses.forgesdlc.com/schemas/api-error.schema.json."
+          }
+        }
+      }
+    },
     "/api/requirements/-key-/runs/link": {
       "post": {
         "summary": "/api/requirements/<key>/runs/link",
@@ -2455,6 +2481,6 @@
       }
     }
   },
-  "x-lenses-route-count": 191,
+  "x-lenses-route-count": 193,
   "x-lenses-route-catalog-version": 1
 }

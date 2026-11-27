@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "route_count": 191,
+  "route_count": 193,
   "families": {
     "/api/access": {
       "GET": 1,
@@ -14,7 +14,7 @@
       "POST": 1
     },
     "/api/agents": {
-      "GET": 1,
+      "GET": 2,
       "POST": 1
     },
     "/api/artifacts": {
@@ -178,7 +178,7 @@
     },
     "/api/requirements": {
       "GET": 3,
-      "POST": 10
+      "POST": 11
     },
     "/api/review-packs": {
       "GET": 1,
@@ -264,6 +264,12 @@
       "method": "GET",
       "signature": "/api/access/policy",
       "family": "/api/access",
+      "audience": "general"
+    },
+    {
+      "method": "GET",
+      "signature": "/api/agents/process",
+      "family": "/api/agents",
       "audience": "general"
     },
     {
@@ -1211,6 +1217,12 @@
     {
       "method": "POST",
       "signature": "/api/requirements/<key>/plan/request",
+      "family": "/api/requirements",
+      "audience": "general"
+    },
+    {
+      "method": "POST",
+      "signature": "/api/requirements/<key>/release",
       "family": "/api/requirements",
       "audience": "general"
     },
