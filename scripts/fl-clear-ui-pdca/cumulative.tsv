@@ -295,3 +295,7 @@ L02	lenses-enterprise/src/features/clear/shell/TopBar.tsx	GlobalSearch
 L03	lenses-enterprise/src/features/clear/guide/Guide.tsx	Follow a requirement from its outcome to release.
 L03	lenses-enterprise/src/features/clear/guide/Guide.test.tsx	test_guide_links_the_four_destinations
 L03	lenses-enterprise/src/features/clear/shell/TopBar.tsx	Guide
+L04	lenses-enterprise/src/features/clear/settings/optionalEntries.ts	export function optionalEntries
+L04	lenses-enterprise/src/features/clear/settings/OptionalEntries.tsx	No optional modules are turned on.
+L04	lenses-enterprise/src/features/clear/settings/SettingsLayout.tsx	OptionalEntries
+L04	lenses-enterprise/src/features/clear/settings/SettingsLayout.test.tsx	test_optional_modules_appear_only_when_enabled
