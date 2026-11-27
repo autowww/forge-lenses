@@ -1079,6 +1079,7 @@ class LensesHandler(BaseHTTPRequestHandler):
         obj: object,
         *,
         set_cookie: str | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> None:
         raw = json.dumps(obj, indent=2, sort_keys=True).encode("utf-8")
         self.send_response(code)
@@ -1087,6 +1088,9 @@ class LensesHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(raw)))
         if set_cookie:
             self.send_header("Set-Cookie", set_cookie)
+        if extra_headers:
+            for name, value in extra_headers.items():
+                self.send_header(name, value)
         self.end_headers()
         self.wfile.write(raw)
 
@@ -4078,6 +4082,31 @@ class LensesHandler(BaseHTTPRequestHandler):
                 send_json=self._send_json,
                 may_run_actions=client_may_run_shell_actions,
                 client_ip=self.client_address[0],
+            ):
+                return
+
+        if post_path == "/api/requirements" or post_path.startswith("/api/requirements/"):
+            from lenses.deploy_orchestrator.feature_flag import experimental_deploy_orchestration_enabled
+            from lenses.requirements.access import resolve_access
+            from lenses.requirements.mutations import handle_requirements_post
+
+            login = self._session_login()
+            client_ip = self.client_address[0]
+
+            def access_for(repo: str):
+                return resolve_access(
+                    self.workspace_root, self.registry, repo, session_login=login, client_ip=client_ip
+                )
+
+            if handle_requirements_post(
+                workspace_root=self.workspace_root,
+                post_path=post_path,
+                body=self._read_json_body(max_len=512_000),
+                idempotency_key=self.headers.get("Idempotency-Key"),
+                access_for=access_for,
+                client_allowed=client_may_run_shell_actions(client_ip),
+                send_json=self._send_json,
+                deploy_enabled=experimental_deploy_orchestration_enabled(),
             ):
                 return
 
