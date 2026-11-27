@@ -80,8 +80,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | D05 | green | 1 | 5b5ccb9 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 16 passed in 2.7 s, gate ok; both files read. The GET wiring is D09. |
 | D06 | green | 1 | fe9c8f8 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 52 passed in 9.2 s, gate ok; diff and tests read. Note for G4: the record reads the ledger twice in one request (item, then approvals). Before the leaf, Fable moved `make_key`/`split_key` to `keys.py` (82af2e4, no behavior change, 76 tests re-run) so the read model can read approvals without an import cycle. |
 | D07 | green | 1 | 80e9c0c | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 47 passed in 2.1 s, gate ok; diff read; Fable moved the new docstring sentence out of the summary line. Added at G3. |
-| D08 | ready | 0 | | a changed plan returns a charged requirement to approval (added at G3) |
-| D09 | planned | 0 | | the list and the record answer per caller, `can_mutate` per repository (split from D05 when its leaf was written: seven files) |
+| D08 | green | 1 | 50e718d | Grok 4.7 High, one attempt. Deviation in evidence only: collection stopped on the ImportError, so the red output does not show the two phase tests' TypeError. Fable re-ran: 67 passed in 6.7 s, gate ok; diff read. Added at G3. |
+| D09 | ready | 0 | | the list and the record answer per caller, `can_mutate` per repository (split from D05 when its leaf was written: seven files) |
 | D10 | planned | 0 | | mutation pipeline and the evidence approval route (added at G3) |
 | D-T1 | planned | 0 | | specs (Grok) |
 | D-T2 | planned | 0 | | run and findings (Grok) |

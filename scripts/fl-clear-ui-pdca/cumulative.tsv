@@ -137,3 +137,7 @@ D06	tests/test_requirements_validity.py	def test_reading_creates_no_ledger
 D07	lenses/requirements/revisions.py	def _untick_tasks\(
 D07	tests/test_requirements_revisions.py	def test_ticking_a_task_does_not_change_the_plan_revision
 D07	tests/test_requirements_revisions.py	def test_the_rule_is_for_the_root_tasks_file_only
+D08	lenses/requirements/phase.py	plan_approval_outdated: bool = False
+D08	lenses/requirements/approvals.py	def plan_approval_is_outdated\(
+D08	tests/test_requirements_plan_outdated.py	def test_a_changed_plan_returns_the_requirement_to_approval
+D08	tests/test_requirements_plan_outdated.py	def test_a_run_under_way_is_not_interrupted
