@@ -23,9 +23,9 @@ Fixture facts, on a reset workspace:
 
 ## Scenarios
 
-- **K-S01** — The dirty repository is flagged: `gotoStudio(page, '/repos')`. Exactly one `h1`, and it is `Repos`. The link `beta` has href `/repos/beta` and its row shows `The repository has uncommitted changes.` The link `alpha` is visible and the page shows that sentence once. The page text contains neither `WBS.md` nor `/home`.
+- **K-S01** — The dirty repository is flagged: `gotoStudio(page, '/repos')`. Exactly one `h1`, and it is `Repos`. The link `beta` has href `/studio/repos/beta` and its row shows `The repository has uncommitted changes.` The link `alpha` is visible and the page shows that sentence once. The page text contains neither `WBS.md` nor `/home`.
 - **K-S02** — The working-tree dialog opens: `gotoStudio(page, '/repos/beta')`. The `h1` is `beta`. Click `Review changes`. The dialog shows `Uncommitted changes` and `Review the working tree in the repository before starting another run.` The dialog text contains neither `WBS.md` nor `/home`.
-- **K-S03** — Ship panels have their own routes, and a pipeline row names its requirement: `gotoStudio(page, '/ship/environments')`. The `h1` is `Ship`. The links `Environments`, `Pipeline`, and `Flows` are visible, and `Environments` is current. `gotoStudio(page, '/ship/pipeline')`. The link `Retire the old importer` has href `/requirements/alpha%3AM1E8`. The page text contains neither `WBS.md` nor `/home`. `gotoStudio(page, '/ship/flows')`. The link `Flows` is current. The `h1` is still `Ship`.
+- **K-S03** — Ship panels have their own routes, and a pipeline row names its requirement: `gotoStudio(page, '/ship/environments')`. The `h1` is `Ship`. The links `Environments`, `Pipeline`, and `Flows` are visible, and `Environments` is current. `gotoStudio(page, '/ship/pipeline')`. The link `Retire the old importer` has href `/studio/requirements/alpha%3AM1E8`. The page text contains neither `WBS.md` nor `/home`. `gotoStudio(page, '/ship/flows')`. The link `Flows` is current. The `h1` is still `Ship`.
 
 ## Allowlist
 

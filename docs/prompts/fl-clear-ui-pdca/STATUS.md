@@ -163,7 +163,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | K03 | green | 1 | f2ddb75 | Grok 4.7 High: 6 passed in 1.1 s. Three ship routes. A card keeps id and status and drops a host. |
 | K04 | green | 1 | 463828e | Grok 4.7 High: 7 passed in 1.1 s. A pipeline row links the release-phase requirement. The deploy path is not requested. |
 | K05 | green | 1 | bbed9e2 | Grok 4.7 High: 9 passed in 1.5 s. The flows panel lists ids and states when Fleet is not configured. |
-| K-T1 | ready | 0 | | specs (Grok) |
+| K-T1 | green | 1 | a89bdf7 | Grok 4.7 High: `repos.browser.spec.ts`, 3 tests, one per scenario K-S01 to K-S03. Href assertions include the `/studio` basename, matching the other clear-ui specs. No Playwright in T1. |
 | K-T2 | planned | 0 | | run and findings (Grok) |
 | K-T3 | planned | 0 | | remediation (Fable) |
 | K-T4 | planned | 0 | | re-test (Grok) |
