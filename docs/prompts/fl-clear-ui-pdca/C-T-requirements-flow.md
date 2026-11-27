@@ -42,7 +42,7 @@ Flow (`requirements-flow.spec.ts`; run on `desktop-light`, `desktop-dark`, `tabl
 - **C-S07** — Swimlanes show every requirement once and fold: with Swimlanes "Repository" the address has `lanes=repository`, the lanes are `repo:alpha` then `repo:beta`, the cards total the API's count with no key twice, and each lane holds only its repository's cards. Folding the first lane sets its toggle to `aria-expanded="false"`, removes its cards, leaves the other lane's cards, and shows a number in each of its cells that has requirements; unfolding brings every card back. With "Agent" the lanes are `agent:builder` then `agent:`, and each card's lane matches its `agent` in the API answer.
 - **C-S08** — The List view is a real table: after a click on List the table "Requirements" has one body row per requirement, in the API's order, each with the title, state label and the same action link as its card had; there is no flow region and no legend. At 700 px and below, the column header row is not visible and the first body row's Phase cell shows the label "Phase" before its value (its `::before` content); above 700 px the header row is visible.
 - **C-S09** — The page never scrolls sideways and the flow pans inside its region: `expectNoHorizontalOverflow` passes in the flow view without lanes, with Repository lanes, and in the List view. At widths below 1050 px the region's `scrollWidth` is greater than its `clientWidth` and its `scrollLeft` can be set to a positive value; the Release header can be scrolled into view inside it.
-- **C-S10** — (negative) Nothing moves by dragging: no element on the page has `draggable="true"`; after a pointer drag of the first card from its place to the Release column (mouse down, several moves, mouse up), the card is still in its original cell and no request with a method other than GET was sent during the test.
+- **C-S10** — (negative) Nothing moves by dragging: no element on the page has `draggable="true"`; after a pointer drag of the first card from its place to the Release column (mouse down, several moves, mouse up), the card is still in its original cell, it is still there after a reload, and no request with a method other than GET was sent from the start of the drag onwards. (The shell's blog provider posts `/api/forgesdlc-blog/sync` once whenever the application loads; that request is not caused by dragging and is not counted.)
 - **C-S11** — Dark is dark here too: on a dark project the computed background of a card is `rgb(17, 24, 39)` and of the region is the same; on a light project a card's background is `rgb(255, 255, 255)`. The state badge text is visible in both.
 
 Dialogs and navigation (`requirements-dialogs.spec.ts`; run on `desktop-light` and `mobile-light`):
@@ -145,4 +145,14 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- **Round 1** (2026-11-27) — four findings triaged (see the triage notes in `findings/C.md`).
+  - Product fixes: F-C-001 `d1ee639`, F-C-003 `4bfcd86`, F-C-004 `ec9a610`.
+  - Spec change by Fable (scenario C-S10 above updated to match): F-C-002, requests are judged from the start of the drag, the shell's blog sync is left out, and a reload proves the card stayed.
+  - Bundle rebuilt and fixture restarted after the fixes.
+  - Re-run, one command each, from `lenses-enterprise/`:
+    1. `requirements-flow.spec.ts` on `desktop-light`, `desktop-dark`, `tablet-light`, `mobile-light`, `mobile-dark`.
+    2. `requirements-dialogs.spec.ts` on `desktop-light`, `mobile-light`.
+    3. `requirements-states.spec.ts` on `desktop-light` (the dialog and the page changed).
+    4. `shell.spec.ts` on `desktop-light`, `mobile-light`.
+  - Not re-run: `legacy-routes.spec.ts` (64 of 64 passed in T2; the fixes change no routing, and the Markdown renderer behaves as before wherever it is not given a heading level).
+  - C-S09 never reached its pan check on tablet or mobile in T2. If it fails there now, that is a new finding, not a re-test result of F-C-001.
