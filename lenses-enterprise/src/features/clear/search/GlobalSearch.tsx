@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchRequirements, type RequirementsList } from '../api/requirements'
 import { Button } from '../ui/Button'
@@ -27,7 +27,7 @@ export function GlobalSearch() {
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading')
   const [list, setList] = useState<RequirementsList | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.altKey || event.shiftKey) return
       if (event.key !== 'k' && event.key !== 'K') return
