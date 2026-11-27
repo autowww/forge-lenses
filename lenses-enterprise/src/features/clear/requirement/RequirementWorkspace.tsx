@@ -3,7 +3,9 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { postRequirementAction, type RequirementRecord } from '../api/requirementActions'
 import { requirementPath, SECTION_IDS, type SectionId } from '../api/requirements'
 import { Button } from '../ui/Button'
+import { Dialog } from '../ui/Dialog'
 import { StatePanel } from '../ui/StatePanel'
+import { BuildSection } from './BuildSection'
 import { DefineSection } from './DefineSection'
 import { PlanSection } from './PlanSection'
 import { useRequirement } from './useRequirement'
@@ -15,6 +17,8 @@ const RELEASE_UNAVAILABLE = 'Release is not available from this page yet.'
 const STALE_NOTICE = 'Refresh this requirement before changing or approving work.'
 const NOT_RECORDED = 'The action was not recorded.'
 const NOT_BUILT = 'This section is not built yet.'
+const PREPARED = 'Lenses recorded that the reply was prepared.'
+const COPIED = 'Lenses recorded that the reply was copied.'
 
 const ACTION_ROUTES: Record<string, string> = {
   'plan.request': 'plan/request',
@@ -71,6 +75,8 @@ export function RequirementWorkspace() {
   const postingRef = useRef(false)
   const [posting, setPosting] = useState(false)
   const [refusal, setRefusal] = useState('')
+  const [recorded, setRecorded] = useState('')
+  const [assignOpen, setAssignOpen] = useState(false)
 
   if (status === 'loading' || (status === 'ready' && data === null)) {
     return (
@@ -153,6 +159,52 @@ export function RequirementWorkspace() {
       })
   }
 
+  function onNext() {
+    const action = record.next_action
+    if (action.id === 'assign') {
+      if (stale || !record.can_mutate || !action.enabled || postingRef.current) return
+      setAssignOpen(true)
+      return
+    }
+    submit()
+  }
+
+  function confirmAssign() {
+    submit()
+    setAssignOpen(false)
+  }
+
+  function handoff(kind: 'prepared' | 'copied') {
+    if (postingRef.current) return
+    if (!record.can_mutate || record.run === null) return
+    postingRef.current = true
+    setPosting(true)
+    void postRequirementAction(key, 'element/event', {
+      kind,
+      correlation_id: crypto.randomUUID(),
+    })
+      .then((result) => {
+        const payload = result.body
+        if (result.status === 200 && isRecord(payload) && payload.ok === true) {
+          setRefusal('')
+          setRecorded(kind === 'prepared' ? PREPARED : COPIED)
+          refresh()
+          return
+        }
+        const detail =
+          isRecord(payload) && typeof payload.detail === 'string' ? payload.detail : NOT_RECORDED
+        setRecorded('')
+        setRefusal(detail)
+      })
+      .catch(() => {
+        setRefusal(NOT_RECORDED)
+      })
+      .finally(() => {
+        postingRef.current = false
+        setPosting(false)
+      })
+  }
+
   return (
     <Page title={headingFor(record)}>
       {stale ? (
@@ -168,6 +220,11 @@ export function RequirementWorkspace() {
       {refusal !== '' ? (
         <div className="lc-notice lc-notice--warning" role="alert">
           <p className="lc-notice__text">{refusal}</p>
+        </div>
+      ) : null}
+      {recorded !== '' ? (
+        <div className="lc-notice" role="status">
+          <p className="lc-notice__text">{recorded}</p>
         </div>
       ) : null}
       <nav aria-label="Requirement sections">
@@ -198,6 +255,14 @@ export function RequirementWorkspace() {
             requirementRevision={record.requirement_revision}
             planRevision={record.plan_revision}
           />
+        ) : urlSection === 'agent' ? (
+          <BuildSection
+            run={record.run}
+            elementUrl={record.element_url ?? ''}
+            canMutate={record.can_mutate}
+            posting={posting}
+            onHandoff={handoff}
+          />
         ) : (
           <p>{NOT_BUILT}</p>
         )}
@@ -207,7 +272,21 @@ export function RequirementWorkspace() {
         stale={stale}
         posting={posting}
         staleId={staleId}
-        onSubmit={submit}
+        onSubmit={onNext}
+      />
+      <Dialog
+        open={assignOpen}
+        onClose={() => setAssignOpen(false)}
+        title="Assign an agent"
+        description="This starts a run for the current plan."
+        footer={
+          <>
+            <Button onClick={() => setAssignOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={confirmAssign}>
+              Start the run
+            </Button>
+          </>
+        }
       />
     </Page>
   )

@@ -32,6 +32,7 @@ export type RequirementRecord = {
   requirement_revision: string
   plan_revision: string
   can_mutate: boolean
+  element_url: string
   run: RequirementRun | null
   sections: RequirementSection[]
 }
@@ -49,6 +50,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function textField(value: unknown): string {
   return typeof value === 'string' ? value : ''
+}
+
+function runOf(value: unknown): RequirementRun | null {
+  if (!isRecord(value)) return null
+  return {
+    run_id: textField(value.run_id),
+    verdict: textField(value.verdict),
+    gate: textField(value.gate),
+    commit: textField(value.commit),
+    request_path: textField(value.request_path),
+  }
 }
 
 function sectionsOf(value: unknown): RequirementSection[] {
@@ -85,7 +97,8 @@ export async function fetchRequirement(key: string, signal?: AbortSignal): Promi
     requirement_revision: body.requirement_revision as RequirementRecord['requirement_revision'],
     plan_revision: body.plan_revision as RequirementRecord['plan_revision'],
     can_mutate: body.can_mutate === true,
-    run: isRecord(body.run) ? (body.run as RequirementRun) : null,
+    element_url: textField(body.element_url),
+    run: runOf(body.run),
     sections: sectionsOf(body.sections),
   }
 }
