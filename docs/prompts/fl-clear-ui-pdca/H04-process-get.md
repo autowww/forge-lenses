@@ -119,4 +119,4 @@ OPEN QUESTIONS:
 
 Appended by Fable on each failed attempt: attempt number, what failed, the evidence, the narrowest fix.
 
-- (none)
+- Attempt 1: the hook was placed after the requirements block, as the leaf said. `handle_agentic_b3_get` already answers every `/api/agents` path, including `/api/agents/process`, and returns true. The new hook never ran. The hook now stands immediately before `path.startswith("/api/agents")`. A test checks that order.

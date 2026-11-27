@@ -235,3 +235,7 @@ H03	lenses/requirements/process.py	def node_states
 H03	lenses/requirements/process.py	NODE_IDS
 H03	tests/test_requirements_process_nodes.py	test_a_fix_fails_verify_and_retries_assign
 H03	tests/test_requirements_process_nodes.py	test_a_release_request_is_on_deploy
+H04	lenses/requirements/process.py	def handle_process_get
+H04	lenses/requirements/process.py	def build_process
+H04	lenses/serve.py	path == "/api/agents/process"
+H04	tests/test_requirements_process_get.py	test_the_process_route_is_dispatched_before_the_agents_prefix
