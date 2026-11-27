@@ -23,6 +23,11 @@ _MISSING_EVIDENCE = "This action needs the run and the commit the evidence belon
 _RUN_NOT_PASSED = "Evidence can be approved only for a run that passed."
 _RUN_NO_COMMIT = "The run did not report a commit, so its evidence cannot be bound."
 _STALE_EVIDENCE = "A different run or commit is current for this requirement."
+_REASON_REQUIREMENT = "The requirement changed after this approval."
+_REASON_PLAN = "The plan changed after this approval."
+_REASON_RUN = "A different run or commit is current."
+_REASON_VERDICT = "The run no longer passes."
+_APPROVAL_KIND = {"plan.approved": "plan", "evidence.approved": "evidence"}
 
 
 class ActionRefused(Exception):
@@ -128,6 +133,78 @@ def approve_evidence(
         idempotency_key=idempotency_key,
         now=now,
     )
+
+
+def approvals_from(
+    events: list[dict[str, Any]],
+    *,
+    requirement_revision: str,
+    plan_revision: str,
+    run: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    """One row per approval event, oldest first. Other event types are left out.
+
+    Validity is computed here and is not stored. ``invalid_reason`` is empty
+    when ``valid`` is true.
+    """
+    rows: list[dict[str, Any]] = []
+    for event in events:
+        kind = _APPROVAL_KIND.get(event.get("type"))
+        if kind is None:
+            continue
+        valid, reason = _approval_validity(
+            kind,
+            event,
+            requirement_revision=requirement_revision,
+            plan_revision=plan_revision,
+            run=run,
+        )
+        rows.append(
+            {
+                "kind": kind,
+                "seq": event.get("seq"),
+                "ts": event.get("ts"),
+                "actor": event.get("actor"),
+                "requirement_revision": event.get("requirement_revision"),
+                "plan_revision": event.get("plan_revision"),
+                "run_id": event.get("run_id"),
+                "commit": event.get("commit"),
+                "valid": valid,
+                "invalid_reason": reason,
+            }
+        )
+    return rows
+
+
+def evidence_is_approved(approvals: list[dict[str, Any]]) -> bool:
+    """True when a row is evidence and still valid."""
+    return any(row.get("kind") == "evidence" and row.get("valid") is True for row in approvals)
+
+
+def _approval_validity(
+    kind: str,
+    event: dict[str, Any],
+    *,
+    requirement_revision: str,
+    plan_revision: str,
+    run: dict[str, Any] | None,
+) -> tuple[bool, str]:
+    """The first reason that applies. A plan approval stops after the revisions."""
+    if event.get("requirement_revision") != requirement_revision:
+        return False, _REASON_REQUIREMENT
+    if event.get("plan_revision") != plan_revision:
+        return False, _REASON_PLAN
+    if kind != "evidence":
+        return True, ""
+    if (
+        not isinstance(run, dict)
+        or run.get("run_id") != event.get("run_id")
+        or run.get("commit") != event.get("commit")
+    ):
+        return False, _REASON_RUN
+    if run.get("verdict") != "pass":
+        return False, _REASON_VERDICT
+    return True, ""
 
 
 def _nonempty_str(value: Any) -> bool:

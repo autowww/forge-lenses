@@ -14,7 +14,9 @@ from typing import Any, Iterable
 
 from lenses.epic_apply.runner import epic_run_dir, load_workcell_result
 from lenses.epic_spec_board import build_epic_spec_board_payload
+from lenses.requirements.approvals import approvals_from, evidence_is_approved
 from lenses.requirements.keys import make_key, split_key
+from lenses.requirements.ledger import read_events
 from lenses.requirements.phase import PHASES, map_column, resolve_next_action
 from lenses.requirements.revisions import revisions_for
 from lenses.scan import git_info
@@ -153,15 +155,31 @@ def requirement_item(
     column = str(card.get("column") or "")
     overlays = [str(name) for name in (card.get("overlays") or [])]
     change_slug = str(card.get("change_slug") or "")
+    revisions = revisions_for(
+        Path(workspace_root) / wbs_rel,
+        epic_id,
+        _change_dir(workspace_root, repo, card),
+    )
+    column_name = column.strip().lower()
     gate_failed = False
-    if column.strip().lower() == "apply" and change_slug:
+    evidence_approved = False
+    if column_name == "apply" and change_slug:
         summary = run_summary(workspace_root, change_slug)
         gate_failed = summary is not None and summary["verdict"] == "fail"
+    elif column_name == "verify":
+        evidence_approved = evidence_is_approved(
+            approvals_from(
+                read_events(workspace_root, make_key(repo, epic_id)),
+                requirement_revision=revisions["requirement_revision"],
+                plan_revision=revisions["plan_revision"],
+                run=run_summary(workspace_root, change_slug) if change_slug else None,
+            )
+        )
     mapped = map_column(
         column,
         overlays=overlays,
         gate_failed=gate_failed,
-        evidence_approved=False,
+        evidence_approved=evidence_approved,
         rollout_complete=False,
     )
     action = resolve_next_action(
@@ -170,11 +188,6 @@ def requirement_item(
         read_only=read_only,
         repo_dirty=repo_dirty,
         deploy_enabled=deploy_enabled,
-    )
-    revisions = revisions_for(
-        Path(workspace_root) / wbs_rel,
-        epic_id,
-        _change_dir(workspace_root, repo, card),
     )
     return {
         "key": make_key(repo, epic_id),
