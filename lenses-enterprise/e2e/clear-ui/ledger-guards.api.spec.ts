@@ -668,9 +668,15 @@ test.describe('ledger and guards', () => {
     expect(create.body.error).toBe('missing_repository')
     expect(create.body._raw).toBeUndefined()
     texts.push(create.text)
+    const approve = await postText(request, '/api/requirements/alpha%3AM1E7/plan/approve', {}, {
+      key: idempotencyKey('d-s16'),
+    })
+    expect(approve.status).toBe(400)
+    expect(approve.body.error).toBe('missing_revision')
+    expect(approve.body._raw).toBeUndefined()
+    texts.push(approve.text)
     for (const apiPath of [
       '/api/requirements/alpha%3AM1E7',
-      '/api/requirements/alpha%3AM1E7/plan/approve',
       '/api/requirements/alpha%3AM1E7/evidence/approve/x',
     ]) {
       const answer = await postText(request, apiPath, {}, { key: idempotencyKey('d-s16') })
