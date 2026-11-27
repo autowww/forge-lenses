@@ -165,19 +165,19 @@ def requirement_item(
         epic_id,
         _change_dir(workspace_root, repo, card),
     )
+    summary = run_summary(workspace_root, change_slug) if change_slug else None
     column_name = column.strip().lower()
     gate_failed = False
     evidence_approved = False
     plan_approval_outdated = False
     if column_name == "apply" and change_slug:
-        summary = run_summary(workspace_root, change_slug)
         gate_failed = summary is not None and summary["verdict"] == "fail"
     elif column_name in {"verify", "charged"}:
         approvals = approvals_from(
             read_events(workspace_root, make_key(repo, epic_id)),
             requirement_revision=revisions["requirement_revision"],
             plan_revision=revisions["plan_revision"],
-            run=run_summary(workspace_root, change_slug) if change_slug else None,
+            run=summary,
         )
         if column_name == "verify":
             evidence_approved = evidence_is_approved(approvals)
@@ -197,6 +197,8 @@ def requirement_item(
         read_only=read_only,
         repo_dirty=repo_dirty,
         deploy_enabled=deploy_enabled,
+        run_verdict="" if summary is None else str(summary["verdict"]),
+        run_commit="" if summary is None else str(summary["commit"]),
     )
     return {
         "key": make_key(repo, epic_id),

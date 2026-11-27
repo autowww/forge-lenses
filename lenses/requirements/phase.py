@@ -155,6 +155,10 @@ _DIRTY_REASON = "The repository has uncommitted changes."
 _DEPLOY_OFF_REASON = "Release orchestration is turned off for this workspace."
 
 
+_RUN_NOT_PASSED = "Evidence can be approved only for a run that passed."
+_RUN_NO_COMMIT = "The run did not report a commit, so its evidence cannot be bound."
+
+
 def resolve_next_action(
     state: str,
     *,
@@ -162,6 +166,8 @@ def resolve_next_action(
     read_only: bool = False,
     repo_dirty: bool = False,
     deploy_enabled: bool = True,
+    run_verdict: str | None = None,
+    run_commit: str = "",
 ) -> NextAction:
     """Return exactly one next action for a requirement state."""
     row = _NEXT_ACTIONS.get(state)
@@ -175,6 +181,8 @@ def resolve_next_action(
         repo_dirty=repo_dirty,
         deploy_enabled=deploy_enabled,
     )
+    if run_verdict is not None and action_id == "evidence.approve" and enabled:
+        enabled, reason = _evidence_run(run_verdict, run_commit)
     return NextAction(
         id=action_id,
         label=label,
@@ -182,6 +190,15 @@ def resolve_next_action(
         blocked_reason=reason,
         section=section,
     )
+
+
+def _evidence_run(run_verdict: str, run_commit: str) -> tuple[bool, str]:
+    """Evidence approval needs a passing run that reported a commit."""
+    if run_verdict != "pass":
+        return False, _RUN_NOT_PASSED
+    if run_commit == "":
+        return False, _RUN_NO_COMMIT
+    return True, ""
 
 
 def _enablement(

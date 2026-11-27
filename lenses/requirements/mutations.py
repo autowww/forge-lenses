@@ -9,6 +9,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 from lenses.requirements.access import REASON_SIGN_IN, AccessFor
+from lenses.requirements.actions import (
+    approve_current_plan,
+    refuse_empty_change_folder,
+    request_plan,
+)
 from lenses.requirements.approvals import ActionRefused, approve_evidence
 from lenses.requirements.create import create_requirement
 from lenses.requirements.idempotency import (
@@ -245,6 +250,14 @@ def _perform(
     # One decision at a time per requirement: the record an action is checked
     # against must still be the current one when its event is appended.
     with _decision_lock(key):
+        # An empty change folder matches the Epic and the hub then reads a
+        # proposal that is not there. Refuse before that read; a folder that
+        # already has a proposal still goes through the record so the next
+        # action is checked first.
+        if route == "plan/request":
+            refused = refuse_empty_change_folder(workspace_root, key)
+            if refused is not None:
+                return refused.status, refused.as_body(), False
         record = build_requirement_record(
             workspace_root, key, deploy_enabled=deploy_enabled, access_for=access_for
         )
@@ -289,7 +302,11 @@ def _approve_evidence(
     )
 
 
-_ROUTES: dict[str, Callable[..., None]] = {"evidence/approve": _approve_evidence}
+_ROUTES: dict[str, Callable[..., None]] = {
+    "evidence/approve": _approve_evidence,
+    "plan/request": request_plan,
+    "plan/approve": approve_current_plan,
+}
 
 
 def _match(post_path: str) -> tuple[str, str] | None:
