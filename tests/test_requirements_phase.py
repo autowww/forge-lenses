@@ -148,3 +148,18 @@ def test_section_for_phase() -> None:
     assert section_for_phase("release") == "release"
     with pytest.raises(ValueError):
         section_for_phase("ship")
+
+
+def test_charged_with_an_outdated_plan_approval_awaits_approval() -> None:
+    outdated = map_column("charged", plan_approval_outdated=True)
+    assert outdated.phase == "plan"
+    assert outdated.state == "awaiting_approval"
+    assert outdated.label == "Awaiting approval"
+    current = map_column("charged", plan_approval_outdated=False)
+    assert current.phase == "build"
+    assert current.state == "ready"
+
+
+def test_plan_approval_flag_is_for_the_charged_column_only() -> None:
+    for column in ("intent", "specify", "ready", "apply", "verify", "archived"):
+        assert map_column(column, plan_approval_outdated=True) == map_column(column)

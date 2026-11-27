@@ -14,7 +14,11 @@ from typing import Any, Iterable
 
 from lenses.epic_apply.runner import epic_run_dir, load_workcell_result
 from lenses.epic_spec_board import build_epic_spec_board_payload
-from lenses.requirements.approvals import approvals_from, evidence_is_approved
+from lenses.requirements.approvals import (
+    approvals_from,
+    evidence_is_approved,
+    plan_approval_is_outdated,
+)
 from lenses.requirements.keys import make_key, split_key
 from lenses.requirements.ledger import read_events
 from lenses.requirements.phase import PHASES, map_column, resolve_next_action
@@ -163,24 +167,28 @@ def requirement_item(
     column_name = column.strip().lower()
     gate_failed = False
     evidence_approved = False
+    plan_approval_outdated = False
     if column_name == "apply" and change_slug:
         summary = run_summary(workspace_root, change_slug)
         gate_failed = summary is not None and summary["verdict"] == "fail"
-    elif column_name == "verify":
-        evidence_approved = evidence_is_approved(
-            approvals_from(
-                read_events(workspace_root, make_key(repo, epic_id)),
-                requirement_revision=revisions["requirement_revision"],
-                plan_revision=revisions["plan_revision"],
-                run=run_summary(workspace_root, change_slug) if change_slug else None,
-            )
+    elif column_name in {"verify", "charged"}:
+        approvals = approvals_from(
+            read_events(workspace_root, make_key(repo, epic_id)),
+            requirement_revision=revisions["requirement_revision"],
+            plan_revision=revisions["plan_revision"],
+            run=run_summary(workspace_root, change_slug) if change_slug else None,
         )
+        if column_name == "verify":
+            evidence_approved = evidence_is_approved(approvals)
+        else:
+            plan_approval_outdated = plan_approval_is_outdated(approvals)
     mapped = map_column(
         column,
         overlays=overlays,
         gate_failed=gate_failed,
         evidence_approved=evidence_approved,
         rollout_complete=False,
+        plan_approval_outdated=plan_approval_outdated,
     )
     action = resolve_next_action(
         mapped.state,

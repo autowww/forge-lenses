@@ -181,6 +181,14 @@ def evidence_is_approved(approvals: list[dict[str, Any]]) -> bool:
     return any(row.get("kind") == "evidence" and row.get("valid") is True for row in approvals)
 
 
+def plan_approval_is_outdated(approvals: list[dict[str, Any]]) -> bool:
+    """True when the newest plan approval is not valid."""
+    for row in reversed(approvals):
+        if row.get("kind") == "plan":
+            return row.get("valid") is not True
+    return False
+
+
 def _approval_validity(
     kind: str,
     event: dict[str, Any],

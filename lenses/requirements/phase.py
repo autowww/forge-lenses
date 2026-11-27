@@ -60,10 +60,13 @@ def map_column(
     gate_failed: bool = False,
     evidence_approved: bool = False,
     rollout_complete: bool = False,
+    plan_approval_outdated: bool = False,
 ) -> PhaseState:
     """Return the phase and state for one Spec Flow column."""
     key = column.strip().lower()
     overlay_names = {name.strip() for name in overlays}
+    if key == "charged" and plan_approval_outdated:
+        return _phase_state("plan", "awaiting_approval")
     simple = _SIMPLE_COLUMNS.get(key)
     if simple is not None:
         return _phase_state(*simple)
