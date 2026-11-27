@@ -146,3 +146,8 @@ D09	lenses/requirements/record.py	if access\.can_read else None
 D09	lenses/serve.py	access_for=access_for,
 D09	tests/test_requirements_per_caller.py	def test_the_record_of_an_unreadable_repository_is_a_missing_one
 D09	tests/test_requirements_per_caller.py	def test_http_a_member_sees_one_repository
+D10	lenses/requirements/mutations.py	def handle_requirements_post\(
+D10	lenses/requirements/mutations.py	"Idempotent-Replay": "true"
+D10	lenses/serve.py	idempotency_key=self\.headers\.get\("Idempotency-Key"\)
+D10	tests/test_requirements_mutations.py	def test_the_ledger_is_the_last_word
+D10	tests/test_requirements_mutations.py	def test_http_a_viewer_is_403

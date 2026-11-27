@@ -43,7 +43,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-python3 "$ROOT/tests/fixtures/clear_ui_workspace/build_workspace.py" "$WS" >/dev/null
+python3 "$ROOT/tests/fixtures/clear_ui_workspace/build_workspace.py" --sessions "$WS" >/dev/null
 
 python3 "$ROOT/tests/fixtures/clear_ui_workspace/bin/fake_fleet.py" --port "$FLEET_PORT" &
 FLEET_PID=$!

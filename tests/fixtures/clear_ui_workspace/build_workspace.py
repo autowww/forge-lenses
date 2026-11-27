@@ -4,7 +4,9 @@
 Used by pytest (``tests/clear_ui_ws.py``) and by the Playwright fixture Studio
 (``lenses-enterprise/scripts/e2e-clear-ui-with-fixture.sh``), so both test layers see the same data.
 
-    python3 build_workspace.py <empty destination directory>
+    python3 build_workspace.py [--sessions] <empty destination directory>
+
+``--sessions`` also writes two signed-in sessions (``FIXTURE_SESSIONS``) for the fixture Studio.
 
 The expected phase, state and next action of every requirement is in ``EXPECTED`` below and in
 ``docs/prompts/fl-clear-ui-pdca/IMPLEMENTATION-MAP.md``. Nothing here is reachable from product code.
@@ -16,6 +18,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -254,11 +257,35 @@ def build(dest: Path) -> Path:
     return ws
 
 
+# Sessions the fixture Studio starts with, so an API spec can call as a named person. They matter only
+# while a spec has written an access policy; without one, the workspace is open as before.
+FIXTURE_SESSIONS = {
+    "fixture-session-vera": "vera",
+    "fixture-session-mel": "mel",
+}
+
+
+def write_fixture_sessions(ws: Path) -> Path:
+    """Write the session file a Studio reads when it starts. Sessions last eight hours."""
+    now = time.time()
+    rows = {
+        sid: {"login": login, "at": now, "auth_provider": "fixture"}
+        for sid, login in FIXTURE_SESSIONS.items()
+    }
+    path = Path(ws) / ".lenses-local" / "lenses-sessions.json"
+    _write(path, json.dumps(rows, indent=2, sort_keys=True) + "\n")
+    return path
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    args = [arg for arg in argv[1:] if arg != "--sessions"]
+    if len(args) != 1:
         print(__doc__, file=sys.stderr)
         return 2
-    print(build(Path(argv[1])))
+    ws = build(Path(args[0]))
+    if "--sessions" in argv[1:]:
+        write_fixture_sessions(ws)
+    print(ws)
     return 0
 
 
