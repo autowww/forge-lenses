@@ -1,0 +1,1 @@
+import{ot as e}from"./pages-KOjTIXDa.js";export{e as LocalSiteRedirect};

@@ -1,0 +1,1 @@
+import{gt as e}from"./pages-KOjTIXDa.js";export{e as BoardHubPage};

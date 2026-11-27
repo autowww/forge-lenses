@@ -1,0 +1,1 @@
+import{o as e}from"./pages-KOjTIXDa.js";export{e as WbsPage};

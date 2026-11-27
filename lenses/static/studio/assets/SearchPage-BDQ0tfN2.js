@@ -1,1 +1,0 @@
-import{g as e}from"./pages-CSnaiFkL.js";export{e as SearchPage};

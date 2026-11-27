@@ -1,0 +1,1 @@
+import{n as e}from"./pages-KOjTIXDa.js";export{e as WikiPage};
