@@ -95,4 +95,4 @@ OPEN QUESTIONS:
 
 Appended by Fable: round number, findings triaged, fix commits, the spec files to re-run.
 
-- (none)
+- Round 1: F-J-001 is a product defect. The link posted and the dialog closed, and the Runs list stayed stale. `104ab24` refreshes the page only after HTTP 200 with `ok: true`. Studio 1.0.119 is what the fixture serves. Re-run `lenses-enterprise/e2e/clear-ui/agents.browser.spec.ts`.

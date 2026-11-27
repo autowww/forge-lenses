@@ -149,10 +149,10 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | J05 | green | 2 | 60be0b3 | Grok 4.7 High. The first check still rejected `unlinked_runs` on the model. Fable named that one assertion. Second check: 13 passed in 3.9 s. An unlinked run is listed, and a link posts only after confirm. |
 | J06 | green | 1 | 9d449d5 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 6 passed in 2.9 s. The agents route shows the process map, the unlinked runs, and Focus when the clear UI is on. |
 | J-T1 | green | 1 | 372d38c | Grok 4.7 High: `agents.browser.spec.ts`, 5 tests, one per scenario J-S01 to J-S05. No Playwright in T1. Fable read the spec. |
-| J-T2 | ready | 0 | | run and findings (Grok) |
-| J-T3 | planned | 0 | | remediation (Fable) |
-| J-T4 | planned | 0 | | re-test (Grok) |
-| G8 | planned | 0 | | gate |
+| J-T2 | green | 1 | | Grok 4.7 High: agents spec 4 passed, 1 failed (27.1 s). One major: the Runs list stayed stale after a link. |
+| J-T3 | green | 1 | 104ab24 | The page reloads the process only after a link returns HTTP 200 with ok true. RunsView unit tests: 5 passed in 2.4 s. Studio bundle 1.0.119. |
+| J-T4 | green | 1 | | Grok 4.7 High: agents spec 5 passed, 0 failed (15.3 s). No open finding. |
+| G8 | green | 1 | | UX review. One finding, fixed. Recommendation: Proceed. `gates/G8.md`. |
 
 ## P9 Repos and Ship (frontend)
 
