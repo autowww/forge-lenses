@@ -282,3 +282,6 @@ K03	lenses-enterprise/src/App.tsx	ClearShipPage
 K04	lenses-enterprise/src/features/clear/ship/pipelineRows.ts	export function pipelineRows
 K04	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	No requirement is in the pipeline.
 K04	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_a_pipeline_row_names_its_requirement
+K05	lenses-enterprise/src/features/clear/ship/flowsOf.ts	export function flowsOf
+K05	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	Flows are not configured for this workspace.
+K05	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_the_flows_panel_lists_a_flow
