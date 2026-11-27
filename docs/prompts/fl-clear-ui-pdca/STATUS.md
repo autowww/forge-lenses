@@ -160,7 +160,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 |---|---|---|---|---|
 | K01 | green | 1 | db1b439 | Grok 4.7 High: 7 passed in 1.3 s. The page lists repositories from the requirements list and flags a dirty one. |
 | K02 | green | 1 | 1ca667d | Grok 4.7 High: 4 passed in 1.1 s. Review changes opens a dialog that names no file and posts nothing. |
-| K03 | ready | 0 | | Ship routes and EnvironmentCard |
+| K03 | green | 1 | f2ddb75 | Grok 4.7 High: 6 passed in 1.1 s. Three ship routes. A card keeps id and status and drops a host. |
 | K04 | planned | 0 | | PipelineTable |
 | K05 | planned | 0 | | flows |
 | K-T1 | planned | 0 | | specs (Grok) |

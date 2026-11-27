@@ -274,3 +274,8 @@ K02	lenses-enterprise/src/features/clear/repos/RepoDetailPage.tsx	Uncommitted ch
 K02	lenses-enterprise/src/features/clear/repos/RepoDetailPage.tsx	Review the working tree in the repository before starting another run.
 K02	lenses-enterprise/src/features/clear/repos/RepoDetailPage.test.tsx	test_a_dirty_repository_opens_its_dialog
 K02	lenses-enterprise/src/App.tsx	RepoDetailPage
+K03	lenses-enterprise/src/features/clear/ship/environmentsOf.ts	export function environmentsOf
+K03	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	Environments are turned off for this workspace.
+K03	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	The pipeline is not on this page yet.
+K03	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_the_environments_panel_lists_cards
+K03	lenses-enterprise/src/App.tsx	ClearShipPage
