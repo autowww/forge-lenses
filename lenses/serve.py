@@ -1837,14 +1837,23 @@ class LensesHandler(BaseHTTPRequestHandler):
 
         if path == "/api/requirements" or path.startswith("/api/requirements/"):
             from lenses.deploy_orchestrator.feature_flag import experimental_deploy_orchestration_enabled
+            from lenses.requirements.access import resolve_access
             from lenses.requirements.http import handle_requirements_get
+
+            login = self._session_login()
+            client_ip = self.client_address[0]
+
+            def access_for(repo: str):
+                return resolve_access(
+                    self.workspace_root, self.registry, repo, session_login=login, client_ip=client_ip
+                )
 
             if handle_requirements_get(
                 workspace_root=self.workspace_root,
                 path=path,
                 query=parsed.query or "",
                 send_json=self._send_json,
-                read_only=not client_may_run_shell_actions(self.client_address[0]),
+                access_for=access_for,
                 deploy_enabled=experimental_deploy_orchestration_enabled(),
             ):
                 return

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from lenses.epic_spec_board import build_epic_hub_payload, build_epic_spec_board_payload
+from lenses.requirements.access import AccessFor, open_access
 from lenses.requirements.approvals import approvals_from
 from lenses.requirements.ledger import read_events
 from lenses.requirements.phase import SECTIONS, section_for_phase
@@ -23,6 +24,7 @@ def build_requirement_record(
     *,
     read_only: bool = False,
     deploy_enabled: bool = True,
+    access_for: AccessFor | None = None,
 ) -> dict[str, Any]:
     """The ``GET /api/requirements/{key}`` payload. Errors are dicts, never raised."""
     try:
@@ -35,7 +37,9 @@ def build_requirement_record(
         }
 
     root = Path(workspace_root)
-    found = _known_repo(root, repo)
+    caller = access_for if access_for is not None else open_access(read_only)
+    access = caller(repo)
+    found = _known_repo(root, repo) if access.can_read else None
     if found is None:
         return {
             "ok": False,
@@ -61,7 +65,7 @@ def build_requirement_record(
         wbs_rel,
         card,
         repo_dirty=dirty,
-        read_only=read_only,
+        read_only=not access.can_mutate,
         deploy_enabled=deploy_enabled,
     )
     hub = build_epic_hub_payload(root, repo_hint=name, wbs_rel=wbs_rel, epic_id=epic_id)
@@ -92,7 +96,7 @@ def build_requirement_record(
             for event in events
         ],
         "release": None,
-        "can_mutate": not read_only,
+        "can_mutate": access.can_mutate,
     }
 
 

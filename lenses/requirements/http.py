@@ -6,6 +6,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
 
+from lenses.requirements.access import AccessFor
 from lenses.requirements.read_model import build_requirements_list
 from lenses.requirements.record import build_requirement_record
 
@@ -23,6 +24,7 @@ def handle_requirements_get(
     send_json: SendJson,
     read_only: bool = False,
     deploy_enabled: bool = True,
+    access_for: AccessFor | None = None,
 ) -> bool:
     """Serve the requirements list or one record.
 
@@ -37,6 +39,7 @@ def handle_requirements_get(
             send_json,
             read_only=read_only,
             deploy_enabled=deploy_enabled,
+            access_for=access_for,
         )
         return True
     segment = path[len(_LIST) + 1 :]
@@ -56,6 +59,7 @@ def handle_requirements_get(
         send_json,
         read_only=read_only,
         deploy_enabled=deploy_enabled,
+        access_for=access_for,
     )
     return True
 
@@ -67,6 +71,7 @@ def _send_list(
     *,
     read_only: bool,
     deploy_enabled: bool,
+    access_for: AccessFor | None,
 ) -> None:
     repo_filter = urllib.parse.parse_qs(query or "").get("repo")
     try:
@@ -75,6 +80,7 @@ def _send_list(
             repo_filter=repo_filter,
             read_only=read_only,
             deploy_enabled=deploy_enabled,
+            access_for=access_for,
         )
     except Exception as exc:
         send_json(500, _read_model_failed(exc))
@@ -89,6 +95,7 @@ def _send_record(
     *,
     read_only: bool,
     deploy_enabled: bool,
+    access_for: AccessFor | None,
 ) -> None:
     try:
         payload = build_requirement_record(
@@ -96,6 +103,7 @@ def _send_record(
             key,
             read_only=read_only,
             deploy_enabled=deploy_enabled,
+            access_for=access_for,
         )
     except Exception as exc:
         send_json(500, _read_model_failed(exc))

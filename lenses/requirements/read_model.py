@@ -14,6 +14,7 @@ from typing import Any, Iterable
 
 from lenses.epic_apply.runner import epic_run_dir, load_workcell_result
 from lenses.epic_spec_board import build_epic_spec_board_payload
+from lenses.requirements.access import AccessFor, open_access
 from lenses.requirements.approvals import (
     approvals_from,
     evidence_is_approved,
@@ -238,10 +239,12 @@ def build_requirements_list(
     read_only: bool = False,
     deploy_enabled: bool = True,
     now: datetime | None = None,
+    access_for: AccessFor | None = None,
 ) -> dict[str, Any]:
     """The ``GET /api/requirements`` payload. Leaf A06 adds the HTTP layer."""
     root = Path(workspace_root)
     allowed = None if repo_filter is None else set(repo_filter)
+    caller = access_for if access_for is not None else open_access(read_only)
     repos: list[dict[str, Any]] = []
     requirements: list[dict[str, Any]] = []
     errors: list[dict[str, str]] = []
@@ -249,15 +252,26 @@ def build_requirements_list(
         name = str(found["name"])
         if allowed is not None and name not in allowed:
             continue
+        access = caller(name)
+        if not access.can_read:
+            continue
         wbs_rel = str(found["wbs_rel"])
         try:
             payload = build_epic_spec_board_payload(root, repo_hint=name, wbs_rel=wbs_rel)
         except Exception as exc:
-            errors.append({"repo": name, "error": f"{type(exc).__name__}: {exc}"})
+            errors.append({"repo": name, "error": type(exc).__name__})
             continue
         profile = str(payload.get("profile") or "")
         dirty = _repo_dirty(root, name)
-        repos.append({"name": name, "wbs_rel": wbs_rel, "profile": profile, "dirty": dirty})
+        repos.append(
+            {
+                "name": name,
+                "wbs_rel": wbs_rel,
+                "profile": profile,
+                "dirty": dirty,
+                "can_mutate": access.can_mutate,
+            }
+        )
         if profile != "epic":
             continue
         for card in payload.get("cards") or []:
@@ -268,7 +282,7 @@ def build_requirements_list(
                     wbs_rel,
                     card,
                     repo_dirty=dirty,
-                    read_only=read_only,
+                    read_only=not access.can_mutate,
                     deploy_enabled=deploy_enabled,
                 )
             )
@@ -279,5 +293,5 @@ def build_requirements_list(
         "repos": repos,
         "requirements": requirements,
         "errors": errors,
-        "can_mutate": not read_only,
+        "can_mutate": any(row["can_mutate"] for row in repos),
     }

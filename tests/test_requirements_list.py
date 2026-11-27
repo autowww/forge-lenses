@@ -199,7 +199,7 @@ def test_broken_repo_is_reported_not_fatal(ws: Path, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(read_model, "build_epic_spec_board_payload", boom)
     payload = build_requirements_list(ws)
     assert {item["key"] for item in payload["requirements"]} == {key for key in EXPECTED if key.startswith("alpha:")}
-    assert payload["errors"] == [{"repo": "beta", "error": "RuntimeError: boom"}]
+    assert payload["errors"] == [{"repo": "beta", "error": "RuntimeError"}]
 
 
 def test_hidden_and_root_wbs_are_not_repos(ws: Path) -> None:
