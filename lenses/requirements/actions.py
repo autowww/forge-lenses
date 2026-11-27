@@ -1,9 +1,10 @@
-"""Request a plan, approve it, and assign an agent.
+"""Request a plan, approve it, assign an agent, and request a fix.
 
 There is no planner. The plan is the requirement's outcome and criteria,
 written into the Epic's change folder. Approval records the decision and,
 when the requirement is still in Ready, places the Epic on the charge.
 Assign writes one workcell request and starts it without waiting for the run.
+A fix keeps the failed result and starts a repair run on the same charge row.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ _MISSING_DETAIL = (
 _STALE_DETAIL = "The requirement or its plan changed since this page was loaded."
 _NOT_WAITING = "This requirement is not waiting for a plan."
 _NOT_READY = "This requirement is not ready for an agent."
+_NOT_FIXABLE = "This requirement is not waiting for a fix."
 _CHANGE_EXISTS = "This requirement already has a change folder."
 _CHARGE_MISSING = "This repository has no charge file."
 _WIKI_ROW = "| docs/guide.md | none | no handbook side |"
@@ -158,6 +160,61 @@ def assign_agent(
         run_id=run_id,
         idempotency_key=idempotency_key,
         payload={"change_slug": change_slug},
+    )
+    start_workcell(workspace_root, change_slug)
+
+
+def request_fix(
+    workspace_root: Path,
+    record: dict[str, Any],
+    body: dict[str, Any],
+    *,
+    actor: str,
+    idempotency_key: str,
+) -> None:
+    """Keep a failed result and start a repair run. The charge row stays as it is."""
+    _require_revisions(
+        record,
+        body.get("requirement_revision"),
+        body.get("plan_revision"),
+    )
+    _require_fix(record)
+    change_slug = str(record["change_slug"])
+    repo = str(record["repo"])
+    run = record.get("run")
+    repair_of = str(run.get("run_id") or "") if isinstance(run, dict) else ""
+    run_dir = epic_run_dir(Path(workspace_root), change_slug)
+    result_path = run_dir / "workcell-result.json"
+    if result_path.is_file():
+        result_path.replace(run_dir / "workcell-result.prev.json")
+    change_dir = Path(workspace_root) / repo / "openspec" / "changes" / change_slug
+    run_epic_apply(
+        Path(workspace_root),
+        repo_hint=repo,
+        wbs_rel=str(record["wbs_rel"]),
+        epic_id=str(record["epic_id"]),
+        change_slug=change_slug,
+        openspec_dir=change_dir,
+        spec_excerpt=str(record.get("spec_excerpt") or ""),
+        invoke_workcell=False,
+        repair_of=repair_of,
+    )
+    run_id = f"run-{change_slug}-2"
+    request_path = run_dir / "workcell-request.json"
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    request["forge_run_id"] = run_id
+    request_path.write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
+    append_event(
+        workspace_root,
+        str(record["key"]),
+        type="fix.requested",
+        actor=actor,
+        requirement_revision=str(record["requirement_revision"]),
+        plan_revision=str(record["plan_revision"]),
+        run_id=run_id,
+        correlation_id=run_id,
+        idempotency_key=idempotency_key,
+        payload={"repair_of": repair_of, "change_slug": change_slug},
     )
     start_workcell(workspace_root, change_slug)
 
@@ -308,6 +365,15 @@ def _require_assign(record: dict[str, Any]) -> None:
         return
     reason = action["blocked_reason"]
     detail = reason if isinstance(reason, str) and reason != "" else _NOT_READY
+    raise ActionRefused(409, "action_not_available", detail, {"next_action": action})
+
+
+def _require_fix(record: dict[str, Any]) -> None:
+    action = record["next_action"]
+    if action["id"] == "fix" and action["enabled"] is True:
+        return
+    reason = action["blocked_reason"]
+    detail = reason if isinstance(reason, str) and reason != "" else _NOT_FIXABLE
     raise ActionRefused(409, "action_not_available", detail, {"next_action": action})
 
 

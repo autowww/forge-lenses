@@ -13,6 +13,7 @@ from lenses.requirements.actions import (
     approve_current_plan,
     assign_agent,
     refuse_empty_change_folder,
+    request_fix,
     request_plan,
 )
 from lenses.requirements.approvals import ActionRefused, approve_evidence
@@ -308,6 +309,7 @@ _ROUTES: dict[str, Callable[..., None]] = {
     "plan/request": request_plan,
     "plan/approve": approve_current_plan,
     "assign": assign_agent,
+    "fix": request_fix,
 }
 
 
