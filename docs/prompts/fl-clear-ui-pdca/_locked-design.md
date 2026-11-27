@@ -201,6 +201,8 @@ Validity, computed on every read and never stored:
 
 The record's `approvals` are `{kind: "plan"|"evidence", seq, ts, actor, requirement_revision, plan_revision, run_id, commit, valid, invalid_reason}`, oldest first. Its `events` are the ledger's events, oldest first, each without its `idempotency_key`.
 
+Only the newest plan approval decides whether a `charged` requirement returns to approval; evidence approvals do not count for that rule, and a run that is under way (`apply`) is not interrupted (D08).
+
 Effects on the phase mapping:
 
 - `verify` with a valid evidence approval is `release` / `release_ready` (the row above).

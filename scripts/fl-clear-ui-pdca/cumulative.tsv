@@ -134,3 +134,6 @@ D06	lenses/requirements/read_model.py	evidence_approved=evidence_approved
 D06	lenses/requirements/record.py	if name != "idempotency_key"
 D06	tests/test_requirements_validity.py	def test_a_changed_requirement_invalidates_the_approval_and_keeps_it
 D06	tests/test_requirements_validity.py	def test_reading_creates_no_ledger
+D07	lenses/requirements/revisions.py	def _untick_tasks\(
+D07	tests/test_requirements_revisions.py	def test_ticking_a_task_does_not_change_the_plan_revision
+D07	tests/test_requirements_revisions.py	def test_the_rule_is_for_the_root_tasks_file_only
