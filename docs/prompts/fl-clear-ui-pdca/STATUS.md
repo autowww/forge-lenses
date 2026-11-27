@@ -159,7 +159,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
 | K01 | green | 1 | db1b439 | Grok 4.7 High: 7 passed in 1.3 s. The page lists repositories from the requirements list and flags a dirty one. |
-| K02 | planned | 0 | | repository detail and working-tree dialog |
+| K02 | ready | 0 | | repository detail and working-tree dialog |
 | K03 | planned | 0 | | Ship routes and EnvironmentCard |
 | K04 | planned | 0 | | PipelineTable |
 | K05 | planned | 0 | | flows |
