@@ -61,7 +61,24 @@ function declaredProperties(css: string): string[] {
   return [...css.matchAll(/(?<![\w-])(--[A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1])
 }
 
+// Every innermost rule with its declarations, including rules inside @media.
+function rulesOf(css: string): { selector: string; body: string }[] {
+  return [...withoutComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
+    selector: match[1].trim(),
+    body: match[2],
+  }))
+}
+
 describe('the readers used by these checks', () => {
+  it('reads each innermost rule with its declarations', () => {
+    const css = `
+      .lc-a { overflow-x: auto; }
+      @media (max-width: 700px) { .lc-b { position: relative; overflow-x: auto; } }
+    `
+    expect(rulesOf(css).map((rule) => rule.selector)).toEqual(['.lc-a', '.lc-b'])
+    expect(rulesOf(css)[1].body).toContain('position: relative')
+  })
+
   it('reads declared custom properties and not modifier classes followed by a pseudo-element', () => {
     const css = `
       .lc-item--waiting::before { background: var(--lc-accent); }
@@ -107,6 +124,17 @@ describe.each(sheetNames)('%s', (name) => {
     const keyframes = [...css.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)/g)].map((match) => match[1])
     expect(properties.filter((property) => !property.startsWith('--lc-'))).toEqual([])
     expect(keyframes.filter((keyframe) => !keyframe.startsWith('lc-'))).toEqual([])
+  })
+
+  // Text hidden for screen readers is absolutely positioned. Inside a region that scrolls sideways
+  // it must be laid out against that region; otherwise it sits far to the right of the page and
+  // the whole page scrolls sideways on a narrow screen (F-C-001).
+  it('a region that scrolls sideways is positioned', () => {
+    const unpositioned = rulesOf(readSheet(name))
+      .filter((rule) => /overflow(-x)?:\s*(auto|scroll)\b/.test(rule.body))
+      .filter((rule) => !/position:\s*(relative|absolute|fixed|sticky)\b/.test(rule.body))
+      .map((rule) => rule.selector)
+    expect(unpositioned).toEqual([])
   })
 
   it('stays within the file size limit', () => {

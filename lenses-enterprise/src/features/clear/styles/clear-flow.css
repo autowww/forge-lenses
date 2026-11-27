@@ -1,4 +1,6 @@
 .lc-flow-scroll {
+  /* Positioned, so text hidden for screen readers inside it scrolls with it instead of widening the page. */
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--lc-border);
   border-radius: var(--lc-radius);
