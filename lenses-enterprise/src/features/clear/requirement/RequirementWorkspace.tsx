@@ -1,0 +1,249 @@
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { postRequirementAction, type RequirementRecord } from '../api/requirementActions'
+import { requirementPath, SECTION_IDS, type SectionId } from '../api/requirements'
+import { Button } from '../ui/Button'
+import { StatePanel } from '../ui/StatePanel'
+import { useRequirement } from './useRequirement'
+import '../styles/clear-page.css'
+import '../styles/clear-record.css'
+
+const UNREADABLE = 'The server returned a requirement this version of Studio cannot read.'
+const RELEASE_UNAVAILABLE = 'Release is not available from this page yet.'
+const STALE_NOTICE = 'Refresh this requirement before changing or approving work.'
+const NOT_RECORDED = 'The action was not recorded.'
+const NOT_BUILT = 'This section is not built yet.'
+
+const ACTION_ROUTES: Record<string, string> = {
+  'plan.request': 'plan/request',
+  'plan.approve': 'plan/approve',
+  assign: 'assign',
+  fix: 'fix',
+  'docs.refresh': 'docs/refresh',
+  'evidence.approve': 'evidence/approve',
+}
+
+const TEXT_ACTIONS = new Set(['plan.wait', 'run.follow', 'none'])
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isSectionId(value: string): value is SectionId {
+  return (SECTION_IDS as readonly string[]).includes(value)
+}
+
+function sectionsAreReadable(sections: { id: string }[] | undefined): boolean {
+  if (!sections || sections.length !== SECTION_IDS.length) return false
+  return SECTION_IDS.every((id, index) => sections[index]?.id === id)
+}
+
+function headingFor(record: RequirementRecord): string {
+  if (record.title !== '') return record.title
+  if (record.epic_id !== '') return record.epic_id
+  return record.key
+}
+
+function currentSectionId(record: RequirementRecord): SectionId {
+  const current = record.sections.find((section) => section.current)
+  if (current && isSectionId(current.id)) return current.id
+  return 'overview'
+}
+
+function Page({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="lc-page">
+      <header className="lc-page-head">
+        <h1 className="lc-page-head__title">{title}</h1>
+      </header>
+      {children}
+    </div>
+  )
+}
+
+export function RequirementWorkspace() {
+  const { id = '', section: sectionParam } = useParams()
+  const key = decodeURIComponent(id)
+  const { status, data, error, stale, refreshing, refresh } = useRequirement(key)
+  const staleId = useId()
+  const postingRef = useRef(false)
+  const [posting, setPosting] = useState(false)
+  const [refusal, setRefusal] = useState('')
+
+  if (status === 'loading' || (status === 'ready' && data === null)) {
+    return (
+      <Page title="Requirement">
+        <StatePanel variant="loading" title="Loading the requirement" />
+      </Page>
+    )
+  }
+
+  if (status === 'error' || data === null) {
+    return (
+      <Page title="Requirement">
+        <StatePanel
+          variant="error"
+          title="The requirement could not be loaded"
+          description={error}
+          action={<Button onClick={refresh}>Try again</Button>}
+        />
+      </Page>
+    )
+  }
+
+  if (!sectionsAreReadable(data.sections)) {
+    return (
+      <Page title="Requirement">
+        <StatePanel
+          variant="error"
+          title="The requirement could not be read"
+          description={UNREADABLE}
+          action={<Button onClick={refresh}>Try again</Button>}
+        />
+      </Page>
+    )
+  }
+
+  const record = data
+  const urlSection = sectionParam ?? ''
+  if (!isSectionId(urlSection)) {
+    return <Navigate to={requirementPath(key, currentSectionId(record))} replace />
+  }
+
+  const open = record.sections.find((section) => section.id === urlSection)
+
+  function submit() {
+    if (postingRef.current) return
+    const action = record.next_action
+    if (stale || !record.can_mutate || !action.enabled) return
+    if (action.id === 'release' || TEXT_ACTIONS.has(action.id)) return
+    const route = ACTION_ROUTES[action.id]
+    if (!route) return
+    postingRef.current = true
+    setPosting(true)
+    const body: Record<string, string> = {
+      requirement_revision: record.requirement_revision,
+      plan_revision: record.plan_revision,
+    }
+    if (action.id === 'evidence.approve') {
+      body.run_id = record.run?.run_id ?? ''
+      body.commit = record.run?.commit ?? ''
+    }
+    void postRequirementAction(key, route, body)
+      .then((result) => {
+        const payload = result.body
+        if (result.status === 200 && isRecord(payload) && payload.ok === true) {
+          setRefusal('')
+          refresh()
+          return
+        }
+        const detail =
+          isRecord(payload) && typeof payload.detail === 'string' ? payload.detail : NOT_RECORDED
+        setRefusal(detail)
+        if (result.status === 409) refresh()
+      })
+      .catch(() => {
+        setRefusal(NOT_RECORDED)
+      })
+      .finally(() => {
+        postingRef.current = false
+        setPosting(false)
+      })
+  }
+
+  return (
+    <Page title={headingFor(record)}>
+      {stale ? (
+        <div className="lc-notice lc-notice--stale" role="status">
+          <p className="lc-notice__text" id={staleId}>
+            {STALE_NOTICE}
+          </p>
+          <Button compact disabled={refreshing} onClick={refresh}>
+            Refresh
+          </Button>
+        </div>
+      ) : null}
+      {refusal !== '' ? (
+        <div className="lc-notice lc-notice--warning" role="alert">
+          <p className="lc-notice__text">{refusal}</p>
+        </div>
+      ) : null}
+      <nav aria-label="Requirement sections">
+        <ol className="lc-record-nav">
+          {record.sections.map((section) => (
+            <li key={section.id}>
+              <Link
+                className="lc-record-nav__link"
+                to={requirementPath(key, section.id as SectionId)}
+                aria-current={section.id === urlSection ? 'page' : undefined}
+              >
+                {section.label}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <section>
+        <h2>{open?.label}</h2>
+        <p>{NOT_BUILT}</p>
+      </section>
+      <NextStep
+        record={record}
+        stale={stale}
+        posting={posting}
+        staleId={staleId}
+        onSubmit={submit}
+      />
+    </Page>
+  )
+}
+
+function NextStep({
+  record,
+  stale,
+  posting,
+  staleId,
+  onSubmit,
+}: {
+  record: RequirementRecord
+  stale: boolean
+  posting: boolean
+  staleId: string
+  onSubmit: () => void
+}) {
+  const action = record.next_action
+  if (TEXT_ACTIONS.has(action.id)) {
+    return <p>{action.label}</p>
+  }
+
+  if (action.id === 'release') {
+    const reason = action.blocked_reason !== '' ? action.blocked_reason : RELEASE_UNAVAILABLE
+    return (
+      <Button
+        disabled
+        disabledReason={stale ? undefined : reason}
+        aria-describedby={stale ? staleId : undefined}
+      >
+        {action.label}
+      </Button>
+    )
+  }
+
+  if (!(action.id in ACTION_ROUTES)) {
+    return <p>{action.label}</p>
+  }
+
+  const refused = !action.enabled || !record.can_mutate
+  const showReason = !stale && refused && action.blocked_reason !== ''
+  return (
+    <Button
+      variant={refused || stale ? 'default' : 'primary'}
+      disabled={refused || stale || posting}
+      disabledReason={showReason ? action.blocked_reason : undefined}
+      aria-describedby={stale ? staleId : undefined}
+      onClick={onSubmit}
+    >
+      {action.label}
+    </Button>
+  )
+}

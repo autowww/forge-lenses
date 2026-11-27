@@ -1,0 +1,30 @@
+.lc-record-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--lc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-record-nav__link {
+  display: block;
+  padding: var(--lc-space-2);
+  text-align: center;
+  text-decoration: none;
+  background: var(--lc-subtle);
+  color: var(--lc-muted);
+}
+
+.lc-record-nav__link[aria-current="page"] {
+  background: var(--lc-accent-soft);
+  color: var(--lc-text);
+  font-weight: 600;
+  border: 1px solid var(--lc-accent-border);
+}
+
+@media (max-width: 700px) {
+  .lc-record-nav {
+    grid-template-columns: 1fr;
+  }
+}

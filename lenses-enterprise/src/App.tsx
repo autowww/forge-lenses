@@ -52,6 +52,11 @@ const RequirementsFlowPage = lazy(() =>
 const RequirementPage = lazy(() =>
   import('./pages/RequirementPage').then((m) => ({ default: m.RequirementPage })),
 )
+const RequirementWorkspace = lazy(() =>
+  import('./features/clear/requirement/RequirementWorkspace').then((m) => ({
+    default: m.RequirementWorkspace,
+  })),
+)
 const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
 const ShipPage = lazy(() => import('./pages/ShipPage').then((m) => ({ default: m.ShipPage })))
 const PlanMatrixPage = lazy(() =>
@@ -181,8 +186,8 @@ export default function App() {
             <Route path="/" element={<Layout />}>
               <Route index element={<Navigate to="/requirements" replace />} />
               <Route path="requirements" element={lensesClearUiEnabled() ? <RequirementsFlowPage /> : <RequirementsPage />} />
-              <Route path="requirements/:id" element={<RequirementPage />} />
-              <Route path="requirements/:id/:section" element={<RequirementPage />} />
+              <Route path="requirements/:id" element={lensesClearUiEnabled() ? <RequirementWorkspace /> : <RequirementPage />} />
+              <Route path="requirements/:id/:section" element={lensesClearUiEnabled() ? <RequirementWorkspace /> : <RequirementPage />} />
               <Route path="agents" element={<AgentsPage />} />
               <Route path="repos" element={<ProjectsPage />} />
               <Route path="repos/:name" element={<ProjectDetailPage />} />

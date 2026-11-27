@@ -9,9 +9,18 @@ export type RequirementRun = {
   request_path: string
 }
 
+export type RequirementSection = {
+  id: string
+  label: string
+  current: boolean
+}
+
 export type RequirementRecord = {
   ok: true
   key: string
+  title: string
+  epic_id: string
+  state_label: string
   state: string
   phase: PhaseId
   column: string
@@ -20,6 +29,7 @@ export type RequirementRecord = {
   plan_revision: string
   can_mutate: boolean
   run: RequirementRun | null
+  sections: RequirementSection[]
 }
 
 export type RequirementActionResult = {
@@ -33,6 +43,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function textField(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function sectionsOf(value: unknown): RequirementSection[] {
+  if (!Array.isArray(value)) return []
+  return value.map((item) => {
+    if (!isRecord(item)) return { id: '', label: '', current: false }
+    return {
+      id: textField(item.id),
+      label: textField(item.label),
+      current: item.current === true,
+    }
+  })
+}
+
 export async function fetchRequirement(key: string, signal?: AbortSignal): Promise<RequirementRecord> {
   const body = await apiGetJson<unknown>('/api/requirements/' + encodeURIComponent(key), { signal })
   if (!isRecord(body) || body.ok !== true || typeof body.key !== 'string') {
@@ -41,6 +67,9 @@ export async function fetchRequirement(key: string, signal?: AbortSignal): Promi
   return {
     ok: true,
     key: body.key,
+    title: textField(body.title),
+    epic_id: textField(body.epic_id),
+    state_label: textField(body.state_label),
     state: body.state as RequirementRecord['state'],
     phase: body.phase as RequirementRecord['phase'],
     column: body.column as RequirementRecord['column'],
@@ -49,6 +78,7 @@ export async function fetchRequirement(key: string, signal?: AbortSignal): Promi
     plan_revision: body.plan_revision as RequirementRecord['plan_revision'],
     can_mutate: body.can_mutate === true,
     run: isRecord(body.run) ? (body.run as RequirementRun) : null,
+    sections: sectionsOf(body.sections),
   }
 }
 
