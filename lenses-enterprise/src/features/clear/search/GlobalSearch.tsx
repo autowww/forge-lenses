@@ -33,12 +33,16 @@ export function GlobalSearch() {
       if (event.key !== 'k' && event.key !== 'K') return
       if (!event.ctrlKey && !event.metaKey) return
       event.preventDefault()
-      event.stopPropagation()
+      event.stopImmediatePropagation()
       setOpen(true)
     }
 
     window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('keydown', onKeyDown, true)
+    }
   }, [])
 
   useEffect(() => {

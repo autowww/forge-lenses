@@ -10,6 +10,7 @@ import {
 import type { CommandMode } from '../commandBar/commandBarTypes'
 import { StudioCommandBar } from '../components/StudioCommandBar'
 import { recordCommandBar } from '../telemetry/studioTelemetry'
+import { lensesClearUiEnabled } from '../util/lensesStudioFlags'
 import { LensesCopilotPageScopeProvider } from './LensesCopilotPageScopeContext'
 
 export type StudioCommandBarOpenOptions = {
@@ -50,6 +51,7 @@ export function StudioCommandBarProvider({ children }: { children: ReactNode }) 
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (lensesClearUiEnabled()) return
       if (e.key !== 'k' && e.key !== 'K') return
       if (!(e.metaKey || e.ctrlKey)) return
       if (e.altKey || e.shiftKey) return
