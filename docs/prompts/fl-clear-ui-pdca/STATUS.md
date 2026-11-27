@@ -142,7 +142,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| J01 | planned | 0 | | Release section |
+| J01 | ready | 0 | | Release section |
 | J02 | planned | 0 | | process map lanes and nodes |
 | J03 | planned | 0 | | SVG edges and node states |
 | J04 | planned | 0 | | queue inspector and Trace selector |
