@@ -279,3 +279,6 @@ K03	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	Environments are
 K03	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	The pipeline is not on this page yet.
 K03	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_the_environments_panel_lists_cards
 K03	lenses-enterprise/src/App.tsx	ClearShipPage
+K04	lenses-enterprise/src/features/clear/ship/pipelineRows.ts	export function pipelineRows
+K04	lenses-enterprise/src/features/clear/ship/ClearShipPage.tsx	No requirement is in the pipeline.
+K04	lenses-enterprise/src/features/clear/ship/ClearShipPage.test.tsx	test_a_pipeline_row_names_its_requirement
