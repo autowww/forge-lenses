@@ -101,8 +101,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | E06 | n/a | 0 | a92f08e | approve evidence — delivered by D10 (amendment of 2026-11-27) |
 | E07 | green | 1 | 3d8a801 | Grok 4.7 High, one attempt. Accepted: the second link uses a new idempotency key, because the same key is a replay. Fable re-ran: 8 passed in 1.8 s, and the list tests stayed 18 passed. The result file is not opened. |
 | E08 | green | 1 | da4674b | Grok 4.7 High, one attempt. Accepted: the function is packed onto fewer lines so `actions.py` stays inside the footprint band. Fable re-ran: 5 passed in 1.4 s. Sent and acknowledged are refused, and the phase stays in review. |
-| E09 | ready | 0 | | API route catalog. Leaf `E09-route-catalog.md`. The committed catalog is already stale (161 routes on disk, 182 from the collector). |
-| E-T1 | planned | 0 | | specs (Grok) |
+| E09 | green | 1 | 4aceaf4 | Grok 4.7 High, one attempt, no deviation. Fable re-ran: 6 passed in 1.0 s. The catalog lists every requirements route, and the dev preflight allows Idempotency-Key. |
+| E-T1 | ready | 0 | | specs (Grok). Stage `E-T-actions.md`. |
 | E-T2 | planned | 0 | | run and findings (Grok) |
 | E-T3 | planned | 0 | | remediation (Fable) |
 | E-T4 | planned | 0 | | re-test (Grok) |

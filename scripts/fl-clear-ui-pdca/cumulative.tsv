@@ -183,3 +183,7 @@ E08	lenses/requirements/actions.py	def record_element_event\(
 E08	lenses/requirements/mutations.py	"element/event": record_element_event
 E08	tests/test_requirements_element_event.py	def test_preparing_a_reply_records_the_event_and_stays_in_review
 E08	tests/test_requirements_element_event.py	def test_sent_and_acknowledged_are_refused
+E09	generator/collect_lenses_api_routes.py	def _requirements_route_specs\(
+E09	lenses/serve.py	Content-Type, Accept, Cookie, Idempotency-Key
+E09	tests/test_api_route_catalog.py	def test_every_requirements_route_is_listed
+E09	tests/test_api_route_catalog.py	def test_dev_preflight_allows_the_idempotency_header
