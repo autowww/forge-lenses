@@ -135,8 +135,8 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 | H-T1 | green | 1 | e1cfe83 | Grok 4.7 High: `process.api.spec.ts`, 5 tests, one per scenario H-S01 to H-S05. No Playwright in T1. Fable read the spec. |
 | H-T2 | green | 1 | | Grok 4.7 High: process spec 5 passed in 4.7 s; actions spec 13 passed in 5.7 s. No finding. `findings/H.md`. |
 | H-T3 | green | 1 | | Fable: no open finding. No product change. |
-| H-T4 | ready | 0 | | re-test (Grok) |
-| G7 | planned | 0 | | gate |
+| H-T4 | green | 1 | | Grok 4.7 High: process spec 5 passed in 4.5 s; actions spec 13 passed in 5.9 s. No open finding. |
+| G7 | green | 1 | | No extra review. No open finding. Recommendation: Proceed. `gates/G7.md`. |
 
 ## P8 Agents and Release (frontend)
 
