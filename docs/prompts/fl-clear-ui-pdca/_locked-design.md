@@ -188,7 +188,7 @@ Two event types, both in `lenses/requirements/approvals.py`. Each function takes
 
 Checks, in this order; the first that fails answers:
 
-1. `400 missing_revision` — a required field is missing or empty.
+1. `400 missing_revision` — a revision is missing or empty. Evidence only, next: `400 missing_evidence` — `run_id` or `commit` is missing or empty.
 2. `409 stale_revision` — a revision differs from the record's; the body carries `current: {requirement_revision, plan_revision}`.
 3. `409 action_not_available` — the record's next action is another one, or it is not enabled; `detail` is the record's `blocked_reason` when it has one; the body carries `next_action`.
 4. Evidence only: `409 run_not_passed` when there is no run or its verdict is not `pass`; `409 run_has_no_commit` when the run reports no commit; `409 stale_evidence` when `run_id` or `commit` differs from the run's, with `current: {run_id, commit}`.
