@@ -56,7 +56,7 @@ export function AgentsProcessPage() {
         </div>
       ) : null}
       <ProcessMap model={model} />
-      <RunsView runs={model.unlinked_runs ?? []} requirements={requirements} />
+      <RunsView runs={model.unlinked_runs ?? []} requirements={requirements} onLinked={refresh} />
     </PageShell>
   )
 }

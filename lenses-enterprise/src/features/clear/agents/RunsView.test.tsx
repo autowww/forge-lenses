@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { installDialogStandIn } from '../ui/testing/dialogStandIn'
 
@@ -63,7 +63,7 @@ describe('RunsView', () => {
     expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0)
   })
 
-  it('test_link_posts_only_after_confirm', () => {
+  it('test_link_posts_only_after_confirm', async () => {
     postRequirementActionMock.mockResolvedValue({ status: 200, body: { ok: true } })
     render(<RunsView runs={[KEPT_RUN]} requirements={[REQUIREMENT]} />)
 
@@ -79,6 +79,9 @@ describe('RunsView', () => {
     expect(postRequirementActionMock.mock.calls[0]?.[0]).toBe('alpha:M1E1')
     expect(postRequirementActionMock.mock.calls[0]?.[1]).toBe('runs/link')
     expect(postRequirementActionMock.mock.calls[0]?.[2]).toEqual({ run_slug: 'orphan-run-1' })
+    await waitFor(() => {
+      expect(screen.queryByText('Link orphan-run-1 to a requirement.')).toBeNull()
+    })
 
     cleanup()
     postRequirementActionMock.mockClear()
@@ -102,5 +105,35 @@ describe('RunsView', () => {
 
     fireEvent.click(link)
     expect(postRequirementActionMock).not.toHaveBeenCalled()
+  })
+
+  it('test_a_successful_link_asks_the_page_to_refresh', async () => {
+    postRequirementActionMock.mockResolvedValue({ status: 200, body: { ok: true } })
+    const onLinked = vi.fn()
+    render(<RunsView runs={[KEPT_RUN]} requirements={[REQUIREMENT]} onLinked={onLinked} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Link orphan-run-1' }))
+    chooseRequirement('Capture the onboarding outcome')
+    fireEvent.click(screen.getByRole('button', { name: 'Link run' }))
+
+    await waitFor(() => {
+      expect(onLinked).toHaveBeenCalledTimes(1)
+    })
+
+    cleanup()
+    onLinked.mockClear()
+    postRequirementActionMock.mockClear()
+    postRequirementActionMock.mockResolvedValue({ status: 409, body: { ok: false } })
+    render(<RunsView runs={[KEPT_RUN]} requirements={[REQUIREMENT]} onLinked={onLinked} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Link orphan-run-1' }))
+    chooseRequirement('Capture the onboarding outcome')
+    fireEvent.click(screen.getByRole('button', { name: 'Link run' }))
+
+    await waitFor(() => {
+      expect(postRequirementActionMock).toHaveBeenCalledTimes(1)
+    })
+    expect(onLinked).not.toHaveBeenCalled()
+    expect(screen.getByText('Link orphan-run-1 to a requirement.')).toBeTruthy()
   })
 })

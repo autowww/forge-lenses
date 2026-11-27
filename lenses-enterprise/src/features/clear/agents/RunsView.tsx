@@ -23,12 +23,24 @@ function shownRun(run: UnlinkedRun): string {
   return [run.run_slug, run.run_id, run.verdict, run.repo].filter((part) => part !== '').join(' ')
 }
 
+function linkSucceeded(status: number, body: unknown): boolean {
+  return (
+    status === 200 &&
+    typeof body === 'object' &&
+    body !== null &&
+    !Array.isArray(body) &&
+    (body as { ok?: unknown }).ok === true
+  )
+}
+
 export function RunsView({
   runs,
   requirements,
+  onLinked,
 }: {
   runs: UnlinkedRun[]
   requirements: RunRequirement[]
+  onLinked?: () => void
 }) {
   const [linking, setLinking] = useState<UnlinkedRun | null>(null)
   const [selectedKey, setSelectedKey] = useState('')
@@ -45,8 +57,13 @@ export function RunsView({
 
   function confirmLink() {
     if (linking === null || selectedKey === '') return
-    void postRequirementAction(selectedKey, 'runs/link', { run_slug: linking.run_slug })
-    setLinking(null)
+    const key = selectedKey
+    const runSlug = linking.run_slug
+    void postRequirementAction(key, 'runs/link', { run_slug: runSlug }).then((result) => {
+      if (!linkSucceeded(result.status, result.body)) return
+      setLinking(null)
+      onLinked?.()
+    })
   }
 
   return (
