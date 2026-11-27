@@ -12,6 +12,7 @@ from lenses.requirements.access import (
     ANONYMOUS,
     REASON_CLIENT,
     REASON_READ_ONLY,
+    REASON_SIGN_IN,
     RepoAccess,
     open_access,
     resolve_access,
@@ -77,14 +78,29 @@ def test_remote_client_cannot_mutate_without_the_switch(ws: Path) -> None:
     assert got.actor == ANONYMOUS
 
 
-def test_remote_client_with_the_switch_can_mutate(
+def test_a_remote_client_without_a_name_cannot_mutate_even_with_the_switch(
+    ws: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F-D-003: a decision is recorded under a name. Until then this case could mutate as 'anonymous'."""
+    monkeypatch.setenv("LENSES_ALLOW_ACTIONS", "1")
+    got = resolve_access(ws, None, "alpha", session_login=None, client_ip="10.0.0.5")
+    assert got.can_read is True
+    assert got.can_mutate is False
+    assert got.reason == REASON_SIGN_IN
+    assert got.actor == ANONYMOUS
+
+
+def test_a_signed_in_remote_client_with_the_switch_can_mutate(
     ws: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("LENSES_ALLOW_ACTIONS", "1")
+    got = resolve_access(ws, None, "alpha", session_login="mel", client_ip="10.0.0.5")
+    assert got == RepoAccess(True, True, "", "mel")
+
+
+def test_the_client_reason_comes_before_the_sign_in_reason(ws: Path) -> None:
     got = resolve_access(ws, None, "alpha", session_login=None, client_ip="10.0.0.5")
-    assert got.can_mutate is True
-    assert got.reason == ""
-    assert got.actor == ANONYMOUS
+    assert got.reason == REASON_CLIENT
 
 
 def test_names_that_are_not_repositories_cannot_be_read(ws: Path) -> None:

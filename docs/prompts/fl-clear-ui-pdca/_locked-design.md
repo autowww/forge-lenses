@@ -168,10 +168,12 @@ Rules (P4):
 | Field | Meaning |
 |---|---|
 | `can_read` | `project_access_bundle(...)["can_read_project"]` |
-| `can_mutate` | `can_read`, and the client passes `client_may_run_shell_actions`, and the bundle's `can_write_project` |
-| `reason` | empty, or `allowed_from_loopback_or_lenses_allow_actions`, or `read_only` — the first that applies, in that order |
+| `can_mutate` | `can_read`, and the client passes `client_may_run_shell_actions`, and the actor is not `anonymous`, and the bundle's `can_write_project` |
+| `reason` | empty, or `allowed_from_loopback_or_lenses_allow_actions`, or `sign_in_required`, or `read_only` — the first that applies, in that order |
 | `actor` | the session login; else `local-dev@lenses.loopback` for a loopback client of a workspace whose policy is not enforced; else `anonymous` |
 
+- A decision is recorded under a name. `LENSES_ALLOW_ACTIONS` lets a remote client in but gives it no name, so a remote client without a session reads and cannot mutate (`403 sign_in_required`). Decided at G4 (F-D-003); before that such a client could approve as `anonymous`.
+- Behind a reverse proxy every client looks like the loopback client. A proxied deployment must enforce the access policy, or every visitor acts as `local-dev@lenses.loopback`. This is how the rest of Studio already behaves; it is not changed here.
 - A repository the caller cannot read is treated exactly like one that does not exist: absent from the list, `404 requirement_not_found` for its records and for mutations on them, with the same body.
 - The list carries `can_mutate` per repository (`repos[].can_mutate`); the top-level `can_mutate` is true when at least one listed repository can be mutated. Each requirement's next action is resolved with its own repository's access.
 - `errors[].error` in the list is the exception's type name only, like a failed request. The message stays on the server.
@@ -223,7 +225,7 @@ Effects on the phase mapping:
 
 1. Route and key: `404 not_found`, `400 invalid_key`.
 2. Client: `403 allowed_from_loopback_or_lenses_allow_actions`.
-3. Repository: `404 requirement_not_found` when it is unknown or the caller cannot read it; `403 read_only` when the caller cannot mutate it.
+3. Repository: `404 requirement_not_found` when it is unknown or the caller cannot read it; `403 sign_in_required` when the caller has no name; `403 read_only` when the caller cannot mutate it.
 4. Idempotency key: the two `400` answers above.
 5. Replay, or `422 idempotency_key_reused`.
 6. The fresh record (`404 requirement_not_found`), then the ledger check for this key.
@@ -236,6 +238,8 @@ Answers from step 6 on are stored under the key. P4 routes one action through it
 - The fingerprint uses the canonical path `/api/requirements/<repo>:<EPIC>/<route>`, so an encoded or lower-case key is the same request.
 - A stored refusal is replayed like a success. A client uses a new key for each attempt a person makes, and the same key only to retry a request whose answer it did not receive.
 - An unexpected exception is `500 mutation_failed` with the exception's type name; nothing is stored.
+- Step 6 to step 8 run under one lock per requirement, so two decisions on one requirement are never checked against the same record (F-D-001). The lock is inside the server process; another process writing the same ledger is not excluded.
+- The answer is worked out first and sent once (F-D-002).
 
 ## Production invariants
 

@@ -8,7 +8,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
 
-from lenses.requirements.access import AccessFor
+from lenses.requirements.access import REASON_SIGN_IN, AccessFor
 from lenses.requirements.approvals import ActionRefused, approve_evidence
 from lenses.requirements.idempotency import (
     IdempotencyRefused,
@@ -29,6 +29,11 @@ _CLIENT = {
     "detail": "Actions are accepted from the computer that runs Lenses, or from anywhere when LENSES_ALLOW_ACTIONS is set.",
 }
 _READ_ONLY = {"ok": False, "error": "read_only", "detail": "You have read-only access to this repository."}
+_SIGN_IN = {
+    "ok": False,
+    "error": "sign_in_required",
+    "detail": "Sign in first. A decision is recorded under the name of the person who made it.",
+}
 _RECORD_STATUS = {"invalid_key": 400, "requirement_not_found": 404}
 # The server is one process; these serialise decisions inside it. Another process
 # writing the same ledger is not excluded (the ledger's own file lock covers the append only).
@@ -118,7 +123,7 @@ def _answer(
             False,
         )
     if not access.can_mutate:
-        return 403, _READ_ONLY, False
+        return 403, _SIGN_IN if access.reason == REASON_SIGN_IN else _READ_ONLY, False
     checked = check_key(idempotency_key)
     canonical = f"{_PREFIX}/{repo}:{epic_id}/{route}"
     digest = fingerprint(access.actor, canonical, body)

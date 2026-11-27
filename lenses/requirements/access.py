@@ -16,6 +16,7 @@ from lenses.shell_actions import _is_loopback_client, client_may_run_shell_actio
 
 ANONYMOUS = "anonymous"
 REASON_CLIENT = "allowed_from_loopback_or_lenses_allow_actions"
+REASON_SIGN_IN = "sign_in_required"
 REASON_READ_ONLY = "read_only"
 
 
@@ -47,19 +48,24 @@ def resolve_access(
     bundle = project_access_bundle(workspace_root, registry or {}, repo, login)
     can_read = bool(bundle["can_read_project"])
     client_ok = client_may_run_shell_actions(client_ip)
-    can_mutate = can_read and client_ok and bool(bundle["can_write_project"])
-    if can_mutate:
-        reason = ""
-    elif not client_ok:
-        reason = REASON_CLIENT
-    else:
-        reason = REASON_READ_ONLY
     if login:
         actor = login
     elif not bundle["enforced"] and _is_loopback_client(client_ip):
         actor = LOCAL_LOOPBACK_FACILITATOR_LOGIN
     else:
         actor = ANONYMOUS
+    # A decision is recorded under a name. LENSES_ALLOW_ACTIONS lets a remote client
+    # in; it does not give that client a name.
+    named = actor != ANONYMOUS
+    can_mutate = can_read and client_ok and named and bool(bundle["can_write_project"])
+    if can_mutate:
+        reason = ""
+    elif not client_ok:
+        reason = REASON_CLIENT
+    elif not named:
+        reason = REASON_SIGN_IN
+    else:
+        reason = REASON_READ_ONLY
     return RepoAccess(can_read, can_mutate, reason, actor)
 
 

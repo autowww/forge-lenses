@@ -446,6 +446,21 @@ def test_requests_at_once_with_different_keys_approve_once(ws: Path) -> None:
     assert len(read_events(ws, "alpha:M1E7")) == 1
 
 
+def test_a_caller_without_a_name_is_403_sign_in_required(
+    ws: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F-D-003: a remote client let in by LENSES_ALLOW_ACTIONS, on an open workspace, with no session."""
+    monkeypatch.setenv("LENSES_ALLOW_ACTIONS", "1")
+    evidence = _evidence(ws)
+    _handled, status, body, _headers = _post(
+        ws, APPROVE, evidence, access_for=_caller(ws, None, ip="10.0.0.5")
+    )
+    assert status == 403
+    assert body["error"] == "sign_in_required"
+    assert body["detail"]
+    _nothing_written(ws)
+
+
 def test_an_answer_is_sent_once_even_when_sending_fails(ws: Path) -> None:
     """F-D-002: a connection that closes while the answer is written gets no second answer."""
     calls: list[int] = []
