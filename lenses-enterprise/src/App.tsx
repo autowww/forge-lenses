@@ -148,6 +148,11 @@ const LlmSettingsPage = lazy(() => import('./pages/LlmSettingsPage').then((m) =>
 const SetupPage = lazy(() =>
   import('./features/clear/settings/SetupPage').then((m) => ({ default: m.SetupPage })),
 )
+const SettingsLayout = lazy(() =>
+  import('./features/clear/settings/SettingsLayout').then((m) => ({
+    default: m.SettingsLayout,
+  })),
+)
 const FleetSettingsPage = lazy(() => import('./pages/FleetSettingsPage').then((m) => ({ default: m.FleetSettingsPage })))
 const UxInsightsPage = lazy(() => import('./pages/UxInsightsPage').then((m) => ({ default: m.UxInsightsPage })))
 const AutonomyMaturityPage = lazy(() => import('./pages/AutonomyMaturityPage').then((m) => ({ default: m.AutonomyMaturityPage })))
@@ -226,11 +231,11 @@ export default function App() {
               <Route path="projects/:name/docs-health" element={<ProjectDocsHealthPage />} />
               <Route path="search" element={<SearchPage />} />
               <Route path="chat" element={<ChatPage />} />
-              <Route path="settings/llm" element={<LlmSettingsPage />} />
-              <Route path="settings/models" element={<LlmSettingsPage />} />
-              <Route path="settings/fleet" element={<FleetSettingsPage />} />
-              <Route path="settings/features" element={<SurfaceFeaturesSettingsPage />} />
-              <Route path="settings/setup" element={<SetupPage />} />
+              <Route path="settings/llm" element={lensesClearUiEnabled() ? <SettingsLayout section="models"><LlmSettingsPage /></SettingsLayout> : <LlmSettingsPage />} />
+              <Route path="settings/models" element={lensesClearUiEnabled() ? <SettingsLayout section="models"><LlmSettingsPage /></SettingsLayout> : <LlmSettingsPage />} />
+              <Route path="settings/fleet" element={lensesClearUiEnabled() ? <SettingsLayout section="fleet"><FleetSettingsPage /></SettingsLayout> : <FleetSettingsPage />} />
+              <Route path="settings/features" element={lensesClearUiEnabled() ? <SettingsLayout section="features"><SurfaceFeaturesSettingsPage /></SettingsLayout> : <SurfaceFeaturesSettingsPage />} />
+              <Route path="settings/setup" element={lensesClearUiEnabled() ? <SettingsLayout section="setup"><SetupPage /></SettingsLayout> : <SetupPage />} />
               <Route path="settings/ux-insights" element={<UxInsightsPage />} />
               <Route path="settings/agent-runtime" element={<Navigate to="/agents" replace />} />
               <Route path="governance/connectors" element={<GovernanceConnectorsPage />} />
