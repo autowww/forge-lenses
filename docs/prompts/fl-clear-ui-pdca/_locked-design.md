@@ -65,7 +65,9 @@ Rules for `enabled` and `blocked_reason` (first match wins; `blocked_reason` is 
 3. `l4_hold` overlay on a mutating action: "This change is on a cross-repository hold."
 4. `assign` or `fix` with a dirty repository: "The repository has uncommitted changes."
 5. `release` when deploy orchestration is off: "Release orchestration is turned off for this workspace."
-6. Otherwise enabled.
+6. `evidence.approve` when there is no run, or its verdict is not `pass`: "Evidence can be approved only for a run that passed." (P5, E02. Until that leaf the button stays enabled and the server refuses.)
+7. `evidence.approve` when that run reports no commit: "The run did not report a commit, so its evidence cannot be bound."
+8. Otherwise enabled.
 
 `needs_you` is `true` exactly when the action is enabled. It drives the "Needs you" filter.
 
@@ -232,14 +234,95 @@ Effects on the phase mapping:
 7. The action, with its own checks (for approvals, the list above).
 8. `200` with the fresh record.
 
-Answers from step 6 on are stored under the key. P4 routes one action through it, `POST /api/requirements/{key}/evidence/approve`; P5 adds the others.
+Answers from step 6 on are stored under the key. P4 routes one action through it, `POST /api/requirements/{key}/evidence/approve`. P5 adds `POST /api/requirements` (creating a requirement has no key yet; the repository comes from the body) and the other routes. A route that starts a workcell or a script records the decision and returns; the work itself runs after the lock is released.
 
 - Steps 1 to 4 write nothing.
-- The fingerprint uses the canonical path `/api/requirements/<repo>:<EPIC>/<route>`, so an encoded or lower-case key is the same request.
+- The fingerprint uses the canonical path `/api/requirements/<repo>:<EPIC>/<route>`, so an encoded or lower-case key is the same request. Creating a requirement fingerprints `/api/requirements` together with the body.
 - A stored refusal is replayed like a success. A client uses a new key for each attempt a person makes, and the same key only to retry a request whose answer it did not receive.
 - An unexpected exception is `500 mutation_failed` with the exception's type name; nothing is stored.
 - Step 6 to step 8 run under one lock per requirement, so two decisions on one requirement are never checked against the same record (F-D-001). The lock is inside the server process; another process writing the same ledger is not excluded.
 - The answer is worked out first and sent once (F-D-002).
+
+## Actions (P5)
+
+Every action below goes through the mutation pipeline. The caller, the idempotency key and the repository checks are the pipeline's; the action adds its own checks and then writes. A refusal writes no requirement file and no ledger event. Creating a requirement is the one route without a key in the path.
+
+A route that starts a workcell or the documentation script does it after the decision is recorded, in a background thread, and the answer is the record from before that work finishes. The decision lock is not held while the work runs. Tests replace the starter; they do not sleep and they do not run a real workcell or the real script.
+
+### Create a requirement (E01)
+
+`POST /api/requirements` with `{repo, title, outcome, criteria}`. `criteria` is a list of strings.
+
+Checks, first failure answers. Steps 1 to 4 store nothing.
+
+1. Client: the pipeline's `403`.
+2. `400 missing_repository` — `repo` is missing, not a string, or blank after stripping. "Name the repository this requirement belongs to."
+3. Repository: the pipeline's `404` when it is unknown or unreadable, then `403 sign_in_required` or `403 read_only`.
+4. Idempotency key: the pipeline's two `400` answers, then replay or `422`.
+5. Under one lock for that repository: `400 invalid_title`, `400 invalid_outcome`, `400 invalid_criteria`, then `409 repository_not_epic`.
+6. `200` with the fresh record of the new requirement.
+
+Field rules, after stripping: `title` is one line of 1 to 120 characters; `outcome` is one line of 1 to 2000; `criteria` has 1 to 12 entries, each one line of 1 to 300. A line contains no `\n` and no `\r`. The sentences are "A requirement needs a title of one line, up to 120 characters.", "A requirement needs an outcome of one line, up to 2000 characters.", and "A requirement needs 1 to 12 acceptance criteria, each one line of up to 300 characters."
+
+`409 repository_not_epic`: "This repository does not use the Epic execution profile, so a requirement cannot be added to it." The profile is `detect_execution_profile` on the repository's `forge/charge.md` and tree. A Spark repository is left untouched.
+
+The new Epic id is the next free `E` number in the highest milestone that has a heading (`M2` is higher than `M1`). A WBS with no milestone heading gains `## Milestone M1` and `M1E1`. The heading level of the Epic matches the Epics already in that milestone, otherwise two levels below the milestone heading. The section is inserted at the end of that milestone, and every other byte of the file stays as it was:
+
+```
+#### Epic: M1E9 — Title
+
+Outcome: Outcome text
+
+Acceptance criteria:
+
+- First criterion
+- Second criterion
+```
+
+One event `requirement.created`, after the write, bound to the new requirement revision (the plan revision is empty). `payload` is `{title, outcome, criteria}` with the stripped values. The actor is the caller's actor.
+
+The same key and the same body return that one requirement, with `Idempotent-Replay: true`. The same key and another body are `422`. If the store has lost its answer and the repository's ledger already holds the key, the action creates nothing and returns that requirement, marked as a replay. Two creates for one repository at the same time receive two Epic ids.
+
+### Request a plan and approve it (E02)
+
+`POST /api/requirements/{key}/plan/request`. The body carries the two revisions. The requirement is a draft whose next action `plan.request` is enabled; otherwise `409 action_not_available`. The change folder is `openspec/changes/epic-<epic id in lower case>/`. When that folder already exists the answer is `409 change_exists` and nothing is written.
+
+There is no planner process in Lenses. The plan written by this route is the requirement itself: `proposal.md` (the title, the Epic id, the outcome, the criteria, and a Dual wiki row whose handbook shell is `none`), `specs/capability/spec.md` (one requirement per criterion) and `tasks.md` (one unticked task per criterion). The file check then reads the change as valid, so the requirement moves to `awaiting_approval`. A change that has a proposal and no spec stays `planning`; that is how a plan written by hand, or the fixture's `alpha:M1E2`, still appears. One event `plan.requested` with `{change_slug}`, bound to the revisions from after the write.
+
+`POST /api/requirements/{key}/plan/approve` uses `approve_plan`. When the requirement's column is `ready`, the route then places it on the charge as `planned`, which is the existing ready-to-charged move, and does that only when `forge/charge.md` exists (`409 charge_missing` otherwise, and then nothing is written). When the column is already `charged` (a plan that changed after an earlier approval), the route records the new approval and leaves the charge row as it is. The route never starts a run.
+
+### Assign and request a fix (E03, E04)
+
+`POST /api/requirements/{key}/assign` requires the next action `assign` enabled. It sets the charge row to `in progress`, writes the workcell request for the change with a new `forge_run_id` and without invoking the workcell, and appends `run.assigned` with that run id and `{change_slug}`. The returned record is `running` with verdict `pending`.
+
+`POST /api/requirements/{key}/fix` requires `fix` enabled. It moves `workcell-result.json` aside to `workcell-result.prev.json` when the file is there, so the run reads as pending, and it leaves the result's bytes unchanged inside the renamed file. It writes a new request whose `repair_of` is the previous run id, and appends `fix.requested` with the new run id as `correlation_id` and payload `{repair_of, change_slug}`. The charge row stays `in progress`.
+
+Both routes then ask a starter to run the workcell. The starter is the only thing tests replace.
+
+### Refresh documentation (E05)
+
+`POST /api/requirements/{key}/docs/refresh` requires `docs.refresh` enabled. When the refresh script cannot be found the answer is `409 refresh_script_missing` and nothing is written. Otherwise it appends `docs.refresh_requested` with `{change_slug, shells}`, where `shells` is the handbook shells on the record that were actually checked, and asks the starter to run the refresh. The returned record still shows stale documentation; the next read shows the result.
+
+### Link a run (E07)
+
+`POST /api/requirements/{key}/runs/link` with `{run_slug}`. This is not a next action; a requirement can be linked in any state.
+
+- `400 invalid_run` when `run_slug` is not a single path segment of letters, digits and hyphens.
+- `404 run_not_found` when `<workspace>/.lenses-local/epic-runs/<run_slug>/` has neither a request nor a result.
+- `409 run_repo_mismatch` when the request names a repository and it is a different one.
+- `409 run_already_linked` when the request names an Epic and it is a different one.
+- `409 requirement_has_run` when this requirement already has a run of its own under its change slug, or a `run.linked` event.
+- `409 requirement_has_no_change` when the requirement has no change folder to associate.
+
+The route writes `repo` and `epic_id` into the request's `launch_pack` when they are empty, appends `run.linked` with `{run_slug}`, and does not open `workcell-result.json`. The result file's bytes stay identical. From then on the requirement's run summary is read from the linked slug, so the list and the record show that run's verdict and the requirement's column stays whatever the charge and the change say.
+
+### Element events (E08)
+
+`POST /api/requirements/{key}/element/event` with `{kind, correlation_id}`. `kind` is `prepared` or `copied`. Any other kind, including `sent` and `acknowledged`, is `400 invalid_element_event`: "Lenses records only that a reply was prepared or copied. Sending and acknowledgement come from Element." `correlation_id` is one non-empty line of up to 128 characters. With no current run the answer is `409 no_run`. The route appends `element.prepared` or `element.copied` carrying the requirement key, the run id, the correlation id and both revisions, and it changes no other file. The phase does not move.
+
+### Route catalog (E09)
+
+The generated API catalog lists every requirements route. The dev-only preflight allows the header `Idempotency-Key`, so a POST from the Vite dev server passes its preflight. Production answers no cross-origin preflight.
 
 ## Production invariants
 
@@ -301,3 +384,4 @@ Lanes People, Agents, Workcells. Nodes `define`, `plan`, `approve`, `assign`, `e
 | 2026-11-27 | G3 | Sections "Access", "Approvals", "Idempotency" and "Mutation pipeline" added, and the ledger rules. | P4 needs the order of checks and the stored shapes fixed before its leaves are written. |
 | 2026-11-27 | G3 | P4 gains four leaves: D07 (task checkboxes are not part of the plan revision), D08 (a `charged` requirement whose plan changed after approval returns to `awaiting_approval`), D09 (the list and the record answer per caller; the second half of D05, which was seven files as one leaf) and D10 (the mutation pipeline with the evidence approval route). E06 in P5 is delivered by D10. | An agent ticks `tasks.md` while it builds, which would make every plan approval look outdated. "A changed revision invalidates readiness" needs a state the person can act on. The P4 test stage is over HTTP and needs one whole route; evidence approval is whole with the ledger and the read model alone, while plan approval also moves the Epic on the charge and stays in P5 (E02). |
 | 2026-11-27 | G3 | A repository the caller cannot read is answered like one that does not exist. `errors[].error` carries the exception type only. | Decided ahead of the G4 Security review (G1 concern 3): no repository name or host path reaches a caller who may not see it. |
+| 2026-11-27 | G4 | Section "Actions (P5)". `evidence.approve` is enabled only when the current run passed and names a commit (E02). A route that starts a workcell or a script returns before that work finishes. | The P5 leaves need the routes, the checks and the event names fixed before they are written. The button and the server disagreed whenever a run had not passed. |

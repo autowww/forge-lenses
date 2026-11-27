@@ -93,7 +93,7 @@ Branch `feature/clear-ui`, from the baseline commit on `ux/11-onboarding-qa-tele
 
 | step | status | attempts | commit | evidence |
 |---|---|---|---|---|
-| E01 | planned | 0 | | create requirement |
+| E01 | ready | 0 | | create requirement. Leaf `E01-create-requirement.md`. |
 | E02 | planned | 0 | | request plan and approve plan |
 | E03 | planned | 0 | | assign |
 | E04 | planned | 0 | | request fix |
