@@ -253,3 +253,7 @@ J03	lenses-enterprise/src/features/clear/api/processMap.ts	function edgesOf
 J03	lenses-enterprise/src/features/clear/agents/ProcessMap.tsx	strokeDasharray
 J03	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	Fix & retest
 J03	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_a_node_state_comes_from_its_queue
+J04	lenses-enterprise/src/features/clear/agents/ProcessMap.tsx	Select a step to see its queue.
+J04	lenses-enterprise/src/features/clear/agents/ProcessMap.tsx	Hands off to
+J04	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_trace_follows_the_requirement
+J04	lenses-enterprise/src/features/clear/agents/ProcessMap.test.tsx	test_a_missing_trace_is_not_on_the_map
