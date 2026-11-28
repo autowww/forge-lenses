@@ -4,6 +4,7 @@ import type { PhaseId, RepoSummary } from '../api/requirements'
 import { Button } from '../ui/Button'
 import { FocusButton } from '../ui/FocusButton'
 import { StatePanel } from '../ui/StatePanel'
+import { CreateRequirementDialog } from './CreateRequirementDialog'
 import { filterCounts, requirementsInRepo, visibleRequirements } from './filters'
 import { PhaseQueueDialog } from './PhaseQueueDialog'
 import { RequirementFlow } from './RequirementFlow'
@@ -59,7 +60,7 @@ function workingTrees(repos: RepoSummary[]): ReactNode {
   return pieces
 }
 
-function PageShell({ children }: { children: ReactNode }) {
+function PageShell({ children, onCreate }: { children: ReactNode; onCreate?: () => void }) {
   return (
     <div className="lc-page" data-testid="requirements-flow-page">
       <header className="lc-page-head">
@@ -69,6 +70,7 @@ function PageShell({ children }: { children: ReactNode }) {
         </div>
         <div className="lc-page-head__actions">
           <FocusButton />
+          {onCreate ? <Button onClick={onCreate}>New requirement</Button> : null}
         </div>
       </header>
       {children}
@@ -82,6 +84,7 @@ export function RequirementsFlowPage() {
   const navigate = useNavigate()
   const staleId = useId()
   const [dialog, setDialog] = useState<OpenDialog>(null)
+  const [createOpen, setCreateOpen] = useState(false)
 
   function changeView(next: ViewState) {
     navigate({ search: viewStateSearch(next, location.search) })
@@ -156,7 +159,7 @@ export function RequirementsFlowPage() {
   }
 
   return (
-    <PageShell>
+    <PageShell onCreate={() => setCreateOpen(true)}>
       {stale ? (
         <div className="lc-notice lc-notice--stale" role="status">
           <p className="lc-notice__text" id={staleId}>
@@ -234,6 +237,15 @@ export function RequirementsFlowPage() {
         blockedBy={blockedBy}
         onInspect={openInspect}
         onClose={closePhase}
+      />
+      <CreateRequirementDialog
+        open={createOpen}
+        repos={data.repos}
+        onClose={() => setCreateOpen(false)}
+        onCreated={() => {
+          setCreateOpen(false)
+          refresh()
+        }}
       />
     </PageShell>
   )

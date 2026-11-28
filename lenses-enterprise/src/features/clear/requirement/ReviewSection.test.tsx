@@ -233,27 +233,41 @@ describe('ReviewSection', () => {
     expect(postRequirementActionMock).not.toHaveBeenCalled()
   })
 
-  it('test_docs_refresh_posts_on_the_first_click', () => {
+  it('test_docs_refresh_posts_only_after_confirm', () => {
     postRequirementActionMock.mockResolvedValue({ status: 200, body: { ok: true } })
-    renderWorkspace(
-      ready(vi.fn(), {
-        next_action: {
-          id: 'docs.refresh',
-          label: 'Refresh documentation',
-          enabled: true,
-          blocked_reason: '',
-          section: 'evidence',
-        },
-        can_mutate: true,
-        run: EVIDENCE_RUN,
-      }),
-    )
+    const data = {
+      next_action: {
+        id: 'docs.refresh',
+        label: 'Refresh documentation',
+        enabled: true,
+        blocked_reason: '',
+        section: 'evidence',
+      },
+      can_mutate: true,
+      run: EVIDENCE_RUN,
+    }
+    renderWorkspace(ready(vi.fn(), data))
 
     fireEvent.click(screen.getByRole('button', { name: 'Refresh documentation' }))
 
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+    expect(screen.getByText('This asks for the documentation to be refreshed.')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Request the refresh' }))
+
     expect(postRequirementActionMock).toHaveBeenCalledTimes(1)
     expect(postRequirementActionMock.mock.calls[0]?.[1]).toBe('docs/refresh')
-    expect(screen.queryByRole('heading', { name: 'Record evidence' })).toBeNull()
+    expect(postRequirementActionMock.mock.calls[0]?.[2]).toEqual({
+      requirement_revision: 'aa',
+      plan_revision: 'bb',
+    })
+
+    cleanup()
+    postRequirementActionMock.mockClear()
+    renderWorkspace(ready(vi.fn(), data))
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh documentation' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
   })
 
   it('test_the_review_route_replaces_the_placeholder', () => {

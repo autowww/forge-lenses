@@ -212,3 +212,10 @@ export function createRequirement(
 ): Promise<RequirementActionResult> {
   return postJson('/api/requirements', body, signal)
 }
+
+export function draftRequirement(
+  body: { repo: string; title: string },
+  signal?: AbortSignal,
+): Promise<RequirementActionResult> {
+  return postJson('/api/requirements/draft', body, signal)
+}

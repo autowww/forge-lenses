@@ -290,6 +290,24 @@
   gap: var(--lc-space-2);
 }
 
+.lc-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-space-3);
+}
+
+.lc-create .lc-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.lc-create .lc-select,
+.lc-create textarea {
+  width: 100%;
+  max-width: none;
+}
+
 .lc-field__label {
   font-size: 13px;
   color: var(--lc-muted);

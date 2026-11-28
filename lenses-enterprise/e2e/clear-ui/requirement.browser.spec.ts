@@ -24,6 +24,7 @@ const ALPHA_M1E4 = 'alpha:M1E4'
 const ALPHA_M1E6 = 'alpha:M1E6'
 const ALPHA_M1E7 = 'alpha:M1E7'
 const BETA_M1E1 = 'beta:M1E1'
+const BETA_M1E2 = 'beta:M1E2'
 const BETA_M1E3 = 'beta:M1E3'
 
 const M1E7_RUN_ID = 'run-epic-m1e7-1'
@@ -135,10 +136,18 @@ test.describe('requirement record', () => {
     await expectTitle(page, title)
 
     await page.getByRole('button', { name: 'Create a plan', exact: true }).click()
+    const ask = page.locator('dialog[open]')
+    await expect(ask).toContainText('This asks for a plan of the current requirement.')
+    expect(countEvents(ALPHA_M1E1, 'plan.requested')).toBe(0)
+    await ask.getByRole('button', { name: 'Request the plan', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Approve plan', exact: true })).toBeVisible()
     expect(countEvents(ALPHA_M1E1, 'plan.requested')).toBe(1)
 
     await page.getByRole('button', { name: 'Approve plan', exact: true }).click()
+    const approve = page.locator('dialog[open]')
+    await expect(approve).toContainText('This approves the current plan.')
+    expect(countEvents(ALPHA_M1E1, 'plan.approved')).toBe(0)
+    await approve.getByRole('button', { name: 'Approve the plan', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Assign agent', exact: true })).toBeVisible()
     expect(countEvents(ALPHA_M1E1, 'plan.approved')).toBe(1)
 
@@ -186,9 +195,37 @@ test.describe('requirement record', () => {
     await expect(page.getByText(FLSW_STALE, { exact: true })).toBeVisible()
 
     await page.getByRole('button', { name: 'Refresh documentation', exact: true }).click()
+    const dialog = page.locator('dialog[open]')
+    await expect(dialog).toContainText('This asks for the documentation to be refreshed.')
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
+    expect(countEvents(BETA_M1E3, 'docs.refresh_requested')).toBe(0)
+
+    await page.getByRole('button', { name: 'Refresh documentation', exact: true }).click()
+    await page.locator('dialog[open]').getByRole('button', { name: 'Request the refresh', exact: true }).click()
     await expect(page.getByText(DOCS_STALE, { exact: true })).toBeVisible()
     await expect(page.getByText(FLSW_STALE, { exact: true })).toBeVisible()
     await expect.poll(() => countEvents(BETA_M1E3, 'docs.refresh_requested')).toBe(1)
+  })
+
+  test('a fix is requested only after confirm', async ({ page }) => {
+    await gotoStudio(page, '/requirements/alpha%3AM1E6/agent')
+    await page.getByRole('button', { name: 'Request a fix', exact: true }).click()
+    const dialog = page.locator('dialog[open]')
+    await expect(dialog).toContainText('This asks for a fix of the current run.')
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
+    expect(countEvents(ALPHA_M1E6, 'fix.requested')).toBe(0)
+
+    await page.getByRole('button', { name: 'Request a fix', exact: true }).click()
+    await page.locator('dialog[open]').getByRole('button', { name: 'Request the fix', exact: true }).click()
+    await expect.poll(() => countEvents(ALPHA_M1E6, 'fix.requested')).toBe(1)
+
+    await gotoStudio(page, '/requirements/beta%3AM1E2/agent')
+    await expect(page.getByRole('button', { name: 'Request a fix', exact: true })).toBeDisabled()
+    await expect(page.getByText(DIRTY_REASON, { exact: true })).toBeVisible()
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
+    expect(countEvents(BETA_M1E2, 'fix.requested')).toBe(0)
   })
 
   test('F-S09 evidence is recorded only after confirm', async ({ page, request }) => {

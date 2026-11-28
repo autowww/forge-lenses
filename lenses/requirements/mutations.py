@@ -105,6 +105,13 @@ def _answer(
     deploy_enabled: bool,
 ) -> tuple[int, dict[str, Any], bool]:
     """``(status, body, replay)`` for one request. Sends nothing."""
+    if post_path == _PREFIX + "/draft":
+        return _answer_draft(
+            workspace_root=workspace_root,
+            body=body,
+            access_for=access_for,
+            client_allowed=client_allowed,
+        )
     if post_path == _PREFIX:
         return _answer_create(
             workspace_root=workspace_root,
@@ -231,6 +238,49 @@ def _answer_create(
 
     status, payload, replayed = run_once(workspace_root, checked, digest, action)
     return status, payload, replayed or from_ledger
+
+
+def _answer_draft(
+    *,
+    workspace_root: Path,
+    body: dict[str, Any],
+    access_for: AccessFor,
+    client_allowed: bool,
+) -> tuple[int, dict[str, Any], bool]:
+    """``POST /api/requirements/draft``. Asks Astra and writes nothing."""
+    if not client_allowed:
+        return 403, _CLIENT, False
+    repo = _repository_name(body)
+    if repo is None:
+        return (
+            400,
+            {
+                "ok": False,
+                "error": "missing_repository",
+                "detail": "Name the repository this requirement belongs to.",
+            },
+            False,
+        )
+    access = access_for(repo)
+    if not _discovered(workspace_root, repo) or not access.can_read:
+        return (
+            404,
+            {
+                "ok": False,
+                "error": "requirement_not_found",
+                "detail": f"No requirements repository is named {repo}.",
+            },
+            False,
+        )
+    from lenses.requirements.draft import draft_requirement
+
+    title = body.get("title")
+    result = draft_requirement(
+        workspace_root,
+        title=title if isinstance(title, str) else "",
+    )
+    status = 400 if result.get("error") == "invalid_title" else 200
+    return status, result, False
 
 
 def _repository_name(body: dict[str, Any]) -> str | None:

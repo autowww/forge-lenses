@@ -170,9 +170,13 @@ describe('RequirementWorkspace', () => {
     const refresh = vi.fn()
     renderAt('/requirements/alpha%3AM1E3/plan', ready(refresh))
 
-    const button = screen.getByRole('button', { name: 'Approve plan' })
-    fireEvent.click(button)
-    fireEvent.click(button)
+    fireEvent.click(screen.getByRole('button', { name: 'Approve plan' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+    expect(screen.getByText('This approves the current plan.')).toBeTruthy()
+
+    const confirm = screen.getByRole('button', { name: 'Approve the plan' })
+    fireEvent.click(confirm)
+    fireEvent.click(confirm)
 
     expect(postRequirementActionMock).toHaveBeenCalledTimes(1)
     const call = postRequirementActionMock.mock.calls[0]
@@ -183,6 +187,93 @@ describe('RequirementWorkspace', () => {
     await waitFor(() => {
       expect(refresh).toHaveBeenCalledTimes(1)
     })
+  })
+
+  it('test_creating_a_plan_posts_only_after_confirm', () => {
+    postRequirementActionMock.mockResolvedValue({ status: 200, body: { ok: true } })
+    const data = {
+      next_action: {
+        id: 'plan.request',
+        label: 'Create a plan',
+        enabled: true,
+        blocked_reason: '',
+        section: 'overview',
+      },
+    }
+    renderAt('/requirements/alpha%3AM1E3/overview', ready(vi.fn(), {}, data))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create a plan' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+    expect(screen.getByText('This asks for a plan of the current requirement.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Request the plan' }))
+
+    expect(postRequirementActionMock).toHaveBeenCalledTimes(1)
+    expect(postRequirementActionMock.mock.calls[0]?.[1]).toBe('plan/request')
+    expect(postRequirementActionMock.mock.calls[0]?.[2]).toEqual({
+      requirement_revision: 'aa',
+      plan_revision: 'bb',
+    })
+
+    cleanup()
+    postRequirementActionMock.mockClear()
+    renderAt('/requirements/alpha%3AM1E3/overview', ready(vi.fn(), {}, data))
+    fireEvent.click(screen.getByRole('button', { name: 'Create a plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+  })
+
+  it('test_a_fix_posts_only_after_confirm', () => {
+    postRequirementActionMock.mockResolvedValue({ status: 200, body: { ok: true } })
+    const data = {
+      next_action: {
+        id: 'fix',
+        label: 'Request a fix',
+        enabled: true,
+        blocked_reason: '',
+        section: 'agent',
+      },
+    }
+    renderAt('/requirements/alpha%3AM1E3/agent', ready(vi.fn(), {}, data))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Request a fix' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+    expect(screen.getByText('This asks for a fix of the current run.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Request the fix' }))
+
+    expect(postRequirementActionMock).toHaveBeenCalledTimes(1)
+    expect(postRequirementActionMock.mock.calls[0]?.[1]).toBe('fix')
+    expect(postRequirementActionMock.mock.calls[0]?.[2]).toEqual({
+      requirement_revision: 'aa',
+      plan_revision: 'bb',
+    })
+
+    cleanup()
+    postRequirementActionMock.mockClear()
+    renderAt('/requirements/alpha%3AM1E3/agent', ready(vi.fn(), {}, data))
+    fireEvent.click(screen.getByRole('button', { name: 'Request a fix' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
+  })
+
+  it('test_a_disabled_fix_does_not_open', () => {
+    renderAt(
+      '/requirements/alpha%3AM1E3/agent',
+      ready(vi.fn(), {}, {
+        next_action: {
+          id: 'fix',
+          label: 'Request a fix',
+          enabled: false,
+          blocked_reason: 'The repository has uncommitted changes.',
+          section: 'agent',
+        },
+      }),
+    )
+
+    const button = screen.getByRole('button', { name: 'Request a fix' })
+    expect(button).toBeDisabled()
+    fireEvent.click(button)
+    expect(screen.queryByRole('heading', { name: 'Request a fix' })).toBeNull()
+    expect(postRequirementActionMock).not.toHaveBeenCalled()
   })
 
   it('test_approving_evidence_sends_the_run_and_the_commit', async () => {
@@ -233,6 +324,7 @@ describe('RequirementWorkspace', () => {
     renderAt('/requirements/alpha%3AM1E3/plan', ready(refresh))
 
     fireEvent.click(screen.getByRole('button', { name: 'Approve plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve the plan' }))
 
     expect(await screen.findByText('The plan has changed.')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ship the ledger')

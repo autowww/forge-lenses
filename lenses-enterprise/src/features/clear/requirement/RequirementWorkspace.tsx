@@ -33,6 +33,29 @@ const ACTION_ROUTES: Record<string, string> = {
 
 const TEXT_ACTIONS = new Set(['plan.wait', 'run.follow', 'none'])
 
+const CONFIRM_DIALOGS: Record<string, { title: string; description: string; confirm: string }> = {
+  'plan.request': {
+    title: 'Create a plan',
+    description: 'This asks for a plan of the current requirement.',
+    confirm: 'Request the plan',
+  },
+  'plan.approve': {
+    title: 'Approve plan',
+    description: 'This approves the current plan.',
+    confirm: 'Approve the plan',
+  },
+  fix: {
+    title: 'Request a fix',
+    description: 'This asks for a fix of the current run.',
+    confirm: 'Request the fix',
+  },
+  'docs.refresh': {
+    title: 'Refresh documentation',
+    description: 'This asks for the documentation to be refreshed.',
+    confirm: 'Request the refresh',
+  },
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -81,6 +104,7 @@ export function RequirementWorkspace() {
   const [assignOpen, setAssignOpen] = useState(false)
   const [evidenceOpen, setEvidenceOpen] = useState(false)
   const [releaseOpen, setReleaseOpen] = useState(false)
+  const [confirmId, setConfirmId] = useState<string | null>(null)
 
   if (status === 'loading' || (status === 'ready' && data === null)) {
     return (
@@ -123,6 +147,7 @@ export function RequirementWorkspace() {
   }
 
   const open = record.sections.find((section) => section.id === urlSection)
+  const confirmCopy = confirmId === null ? null : (CONFIRM_DIALOGS[confirmId] ?? null)
 
   function submit() {
     if (postingRef.current) return
@@ -166,24 +191,39 @@ export function RequirementWorkspace() {
       })
   }
 
+  function readyToConfirm(): boolean {
+    const action = record.next_action
+    return !stale && record.can_mutate && action.enabled && !postingRef.current
+  }
+
   function onNext() {
     const action = record.next_action
+    if (action.id in CONFIRM_DIALOGS) {
+      if (!readyToConfirm()) return
+      setConfirmId(action.id)
+      return
+    }
     if (action.id === 'assign') {
-      if (stale || !record.can_mutate || !action.enabled || postingRef.current) return
+      if (!readyToConfirm()) return
       setAssignOpen(true)
       return
     }
     if (action.id === 'evidence.approve') {
-      if (stale || !record.can_mutate || !action.enabled || postingRef.current) return
+      if (!readyToConfirm()) return
       setEvidenceOpen(true)
       return
     }
     if (action.id === 'release') {
-      if (stale || !record.can_mutate || !action.enabled || postingRef.current) return
+      if (!readyToConfirm()) return
       setReleaseOpen(true)
       return
     }
     submit()
+  }
+
+  function confirmNamed() {
+    submit()
+    setConfirmId(null)
   }
 
   function confirmAssign() {
@@ -345,6 +385,22 @@ export function RequirementWorkspace() {
               Request release
             </Button>
           </>
+        }
+      />
+      <Dialog
+        open={confirmCopy !== null}
+        onClose={() => setConfirmId(null)}
+        title={confirmCopy?.title ?? ''}
+        description={confirmCopy?.description}
+        footer={
+          confirmCopy === null ? undefined : (
+            <>
+              <Button onClick={() => setConfirmId(null)}>Cancel</Button>
+              <Button variant="primary" onClick={confirmNamed}>
+                {confirmCopy.confirm}
+              </Button>
+            </>
+          )
         }
       />
     </Page>
