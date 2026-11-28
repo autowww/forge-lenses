@@ -41,6 +41,42 @@ def test_a_model_reply_becomes_an_outcome_and_criteria(tmp_path: Path) -> None:
     assert ASTRA_MODEL == "chatgpt-6-astra-medium"
 
 
+def test_an_open_webui_base_asks_astra_on_the_chat_path(tmp_path: Path, monkeypatch) -> None:
+    local = tmp_path / ".lenses-local"
+    local.mkdir()
+    (local / "llm-settings.json").write_text(
+        '{"openai_compatible_base_url":"https://webui.example/api","keys":{"openai_compatible":"test-key"}}',
+        encoding="utf-8",
+    )
+    seen: dict = {}
+
+    def post(url, payload, headers, timeout):
+        seen["url"] = url
+        seen["model"] = payload["model"]
+        seen["auth"] = headers.get("Authorization")
+        return {
+            "choices": [
+                {
+                    "message": {
+                        "content": (
+                            '{"outcome":"A person can open the analytics page.",'
+                            '"criteria":["The page names the model."]}'
+                        )
+                    }
+                }
+            ]
+        }
+
+    monkeypatch.setattr("lenses.llm_http.http_post_json", post)
+    result = draft_requirement(tmp_path, title="Building Analytics Page")
+
+    assert seen["url"] == "https://webui.example/api/chat/completions"
+    assert seen["model"] == ASTRA_MODEL
+    assert seen["auth"] == "Bearer test-key"
+    assert result["ok"] is True
+    assert result["criteria"] == ["The page names the model."]
+
+
 def test_a_reply_that_is_not_json_is_not_a_draft(tmp_path: Path) -> None:
     result = draft_requirement(
         tmp_path,

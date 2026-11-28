@@ -46,21 +46,49 @@ def _prompt(title: str) -> str:
 
 def _complete(workspace_root: Path, message: str) -> str | None:
     from lenses.llm_completions import complete_user_message
+    from lenses.llm_http import http_post_json
     from lenses.llm_resolve import merged_secret_keys
     from lenses.llm_settings_store import load_raw, merged_openai_compat_base_url
 
     raw = load_raw(workspace_root)
+    keys = merged_secret_keys(raw)
+    base = merged_openai_compat_base_url(raw).rstrip("/")
+    # Open WebUI API keys are allowed on /api/chat/completions, not /api/v1/.
+    if base.endswith("/api"):
+        return _open_webui_text(base, message, keys.get("openai_compatible") or "", http_post_json)
     out = complete_user_message(
         "openai_compatible",
         message,
         ASTRA_MODEL,
-        merged_secret_keys(raw),
-        openai_compat_base_url=merged_openai_compat_base_url(raw) or None,
+        keys,
+        openai_compat_base_url=base or None,
     )
     if not out.get("ok"):
         return None
     text = out.get("text")
     return text if isinstance(text, str) and text.strip() else None
+
+
+def _open_webui_text(base: str, message: str, key: str, post: Callable[..., dict[str, Any]]) -> str | None:
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    out = post(
+        f"{base}/chat/completions",
+        {"model": ASTRA_MODEL, "messages": [{"role": "user", "content": message}]},
+        headers,
+        timeout=180,
+    )
+    if not isinstance(out, dict) or out.get("_transport_error"):
+        return None
+    choices = out.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        return None
+    msg = choices[0].get("message")
+    if not isinstance(msg, dict):
+        return None
+    text = msg.get("content")
+    return text.strip() if isinstance(text, str) and text.strip() else None
 
 
 def _parse(raw: str | None) -> tuple[str, list[str]] | None:
