@@ -246,8 +246,10 @@ def _block(
 
 
 def _allocate(root: Path, repo: str, data: bytes, start: int, end: int, number: int) -> str:
-    section = data[start:end].decode("utf-8", errors="replace")
-    highest = max(_highest_e(section, number), _ledger_highest(root, repo, number))
+    # Epics for one milestone can sit under a later heading. The id has to see them.
+    del start, end
+    text = data.decode("utf-8", errors="replace")
+    highest = max(_highest_e(text, number), _ledger_highest(root, repo, number))
     return f"M{number}E{highest + 1}"
 
 

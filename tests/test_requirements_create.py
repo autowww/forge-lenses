@@ -12,6 +12,7 @@ from clear_ui_ws import build_workspace, use_file_check_validate
 from lenses.requirements.access import resolve_access
 from lenses.requirements.idempotency import store_path
 from lenses.requirements.ledger import read_events
+from lenses.requirements.create import _insert
 from lenses.requirements.mutations import handle_requirements_post
 
 _ACTOR = "local-dev@lenses.loopback"
@@ -352,3 +353,17 @@ def test_two_creates_at_once_get_different_epic_ids(ws: Path) -> None:
 
     assert sorted(status for status, _key in answers) == [200, 200]
     assert {key for _status, key in answers} == {"alpha:M1E9", "alpha:M1E10"}
+
+
+def test_an_epic_under_a_later_heading_still_advances_the_id(tmp_path: Path) -> None:
+    wbs = (
+        "## Milestone M9 — One place\n\n"
+        "Review text.\n\n"
+        "## 3. WBS hierarchy\n\n"
+        "#### Epic: M9E5 — The page looks like the other Forge apps\n"
+    ).encode()
+    epic_id, updated = _insert(wbs, tmp_path, "forge-mlx", "Building Analytics Page", "A person can open the page.", ["The page names the model."])
+    text = updated.decode()
+    assert epic_id == "M9E6"
+    assert "#### Epic: M9E6 — Building Analytics Page" in text
+    assert "#### Epic: M9E5 — The page looks like the other Forge apps" in text
