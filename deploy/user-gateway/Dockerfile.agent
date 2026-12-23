@@ -1,0 +1,47 @@
+# forge_sdlc_agent — one tenant's Cursor / ChatGPT / Gemini browser.
+# Separate from the Lenses studio container. No host mounts except this
+# tenant's agent volume. No Docker socket. Loopback publishes only.
+FROM python:3.12-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        chromium \
+        fonts-liberation \
+        libasound2 \
+        libatk-bridge2.0-0 \
+        libatk1.0-0 \
+        libcups2 \
+        libdbus-1-3 \
+        libdrm2 \
+        libgbm1 \
+        libgtk-3-0 \
+        libnss3 \
+        libx11-xcb1 \
+        libxcomposite1 \
+        libxdamage1 \
+        libxrandr2 \
+        xdg-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/forge-sdlc-agent
+COPY requirements-user-image.txt ./requirements-user-image.txt
+RUN pip install --no-cache-dir -r requirements-user-image.txt \
+    && playwright install chromium
+COPY profile_sidecar.py ./profile_sidecar.py
+COPY entrypoint.agent.sh ./entrypoint.agent.sh
+
+RUN useradd -m -u 10002 -s /bin/false forgeagent \
+    && chown -R forgeagent:forgeagent /opt/forge-sdlc-agent \
+    && chmod 0555 /opt/forge-sdlc-agent/entrypoint.agent.sh /opt/forge-sdlc-agent/profile_sidecar.py
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    LENSES_WORKSPACE_ROOT=/workspace \
+    LENSES_CHROMIUM_PATH=/usr/bin/chromium \
+    LENSES_PROFILE_HEADLESS=1 \
+    HOME=/workspace
+
+USER forgeagent
+EXPOSE 8081
+LABEL org.forgesdlc.container_class=forge_sdlc_agent
+ENTRYPOINT ["/opt/forge-sdlc-agent/entrypoint.agent.sh"]
