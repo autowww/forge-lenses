@@ -13,4 +13,6 @@ The agent password is written only under the gateway state directory `agent-secr
 
 **Grant GitHub permission** confirms the agent username with the GitHub API, then records that login as the identity whose changes the wizard lists. Changing the username clears that grant until it is confirmed again.
 
+Market Studio and Fleet admin sign-in may return to `https://granite.forgedc.net`. Fleet admin on Mercury returns to `https://mercury.forgedc.net`. Those origins are on the external finish allowlist with WebUI, MLflow, and MLX.
+
 Open WebUI stays on `https://webui.forgedc.net`. The wizard does not copy a laptop browser profile and does not start Open WebUI on the operator machine.

@@ -10,6 +10,8 @@ _DEFAULT_ALLOWED = (
     "https://webui.forgedc.net",
     "https://mlflow.forgedc.net",
     "https://mlx.forgedc.net",
+    "https://granite.forgedc.net",
+    "https://mercury.forgedc.net",
 )
 
 

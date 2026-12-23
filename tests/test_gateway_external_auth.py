@@ -26,6 +26,14 @@ class GatewayExternalAuthTests(unittest.TestCase):
         packed = gea.resolve_external_return_to("https://mlx.forgedc.net/")
         self.assertEqual(gea.unpack_external_return(packed or ""), "https://mlx.forgedc.net")
 
+    def test_granite_origin_is_allowed(self) -> None:
+        packed = gea.resolve_external_return_to("https://granite.forgedc.net/")
+        self.assertEqual(gea.unpack_external_return(packed or ""), "https://granite.forgedc.net")
+
+    def test_mercury_origin_is_allowed(self) -> None:
+        packed = gea.resolve_external_return_to("https://mercury.forgedc.net/")
+        self.assertEqual(gea.unpack_external_return(packed or ""), "https://mercury.forgedc.net")
+
     def test_finish_url(self) -> None:
         url = gea.external_finish_url("https://mlflow.forgedc.net", "abc-def")
         self.assertEqual(url, "https://mlflow.forgedc.net/_forge_auth/finish?ticket=abc-def")
