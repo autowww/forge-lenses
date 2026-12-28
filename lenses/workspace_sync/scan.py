@@ -53,13 +53,18 @@ def _run_git(cwd: Path, *args: str, timeout: int = 30) -> tuple[int, str]:
             text=True,
             timeout=timeout,
         )
-        return r.returncode, (r.stdout or "").strip()
+        return r.returncode, (r.stdout or "").rstrip()
     except (OSError, subprocess.TimeoutExpired):
         return -1, ""
 
 
 def _path_from_porcelain(line: str) -> str:
-    path = line[3:] if len(line) > 3 else line
+    if len(line) > 2 and line[2] == " ":
+        path = line[3:]
+    elif len(line) > 1 and line[1] == " ":
+        path = line[2:]
+    else:
+        path = line[3:] if len(line) > 3 else line
     if " -> " in path:
         path = path.split(" -> ", 1)[1]
     return path.strip().strip('"')
