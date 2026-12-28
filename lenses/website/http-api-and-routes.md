@@ -64,6 +64,7 @@ Route catalog (maintainer): see **`docs/maintainer/website/interface-pages.md`**
 | `/toolset` | Card grid of workspace-root **`*.sh`** scripts (blurbs from comments) and `.cursor` presence. |
 | `/toolset/<name>` | Per-script run screen: confirm, then **`POST /api/toolset/run`** for console output. |
 | `/websites` | Firebase site repos: hero cards, stats, search, local preview links, copyable build/deploy commands, GitHub PAT sign-in for allowlisted actions. |
+| `/workspace-sync` | Classic Workspace Sync: scan, dry-run, step confirm, progress, fault, and rollback from YAML-backed APIs. Studio equivalent: `/studio/workspace-sync`. |
 | `/websites/browse?site=<name>` | Sticky dashboard chrome + sidebar page index + **iframe** preview (`/local-site/<name>/…`). |
 | `/search` | Local full-text search. **GET** query: **`q`** (keywords), optional **`limit`** (default **25**, max **100**), **`offset`** (pagination), **`repo`** or **`site`** (workspace child name — boosts results under **`/local-site/<name>/`**). Optional **`reindex=`** after index rebuild redirects. The index is **SQLite FTS5** at **`<workspace>/.lenses-local/lenses-search.sqlite`**. Populate with **`POST /api/search/reindex`** or **GET** **`/api/search/reindex?redirect=…`**; optional **`POST /api/search/ingest`** for client-rendered page text. |
 | `/wbs` | Index of `docs/requirements/WBS.md` and `WBS.csv` files. |
@@ -104,6 +105,14 @@ Top navigation and sidebar: workspace pages (including **Tutorials** → **`/tut
 | `POST` | `/api/search/reindex` | **202** when a background reindex starts: **`ok`**, **`status`**: `"started"`. Indexes HTML/Markdown under each workspace child’s **static output directory** (see **Local search index** — no Firebase CLI required) and under **`lenses-docs/`** in the forge-lenses checkout. **409** if a reindex is already running. **403** from non-loopback unless **`LENSES_ALLOW_ACTIONS=1`**. |
 | `POST` | `/api/search/ingest` | Body: JSON **`{"url":"<canonical url>","title":"<short>","text":"<plain text>"}`** ( **`text`** max ~512 KiB). Upserts one **`ingested`** document for dynamic/client-rendered views. **400** if **`url`** or **`text`** missing. **403** same as reindex. |
 | `GET` | `/api/workspace-state?git_extended=1` | Same shape, with `git` objects including `head_short`, `head_full`, `commit_subject`, `commit_date` for each git child. **`standards_compliance`** is included whenever the scan runs. |
+| `GET` | `/api/workspace-sync/catalog` | Merged YAML catalog as JSON: procedures, campaigns, park/skip lists. Runner secrets are omitted. |
+| `GET` | `/api/workspace-sync/scan?fetch=0\|1` | Classified git children: dirty buckets, ahead/behind, submodule drift, publish-record lag. |
+| `GET` | `/api/workspace-sync/plan` | Last saved campaign plan, or a freshly compiled plan from the catalog. |
+| `GET` | `/api/workspace-sync/runs/<id>` | Run progress projected from YAML: status, percent, steps, log tail, fault, rollback availability. |
+| `POST` | `/api/workspace-sync/plan` | Compile and save a campaign plan. Loopback / `LENSES_ALLOW_GIT_ACTIONS`. |
+| `POST` | `/api/workspace-sync/runs` | Start a run. Default `dry_run: true`. Body may set `campaign_id`. |
+| `POST` | `/api/workspace-sync/runs/<id>/step` | Advance one step. Body `{ "confirm": true, "dry_run": true\|false }`. |
+| `POST` | `/api/workspace-sync/runs/<id>/rollback` | Start YAML reverse procedures. Requires `{ "confirm": true }`. |
 | `GET` | `/api/project/<name>/context` | JSON: **`role`**, **`is_workspace_super_admin`**, **`can_read_project`**, **`can_write_project`**, **`effective_readonly`**, **`access_policy_enforced`**, **`git_user_name`**, **`git_user_email`**, **`session_login`** — for aligning UI with per-repo RBAC and `git config` display names. |
 | `GET` | `/api/project/<name>/stats` | Repo statistics: commits by week (90 days), contributors, extension counts, `tracked_files`, `commits_total`, and when available **`tracked_lines_approx`** (approximate newline count in tracked text files, capped — same heuristic as the Projects portal). **404** if the child is missing or not a git repo. **403** `project_forbidden` when access policy is enforced and the session lacks read access. |
 | `GET` | `/api/chart-data/overview` | JSON bundle for client-side charts on **`/overview/charts-api`**: daily commits, LoC bars, donut, compliance scores, extension heatmap (same inputs as the overview SSR charts). Requires a normal workspace scan. |

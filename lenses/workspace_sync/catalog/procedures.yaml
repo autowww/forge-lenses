@@ -1,0 +1,339 @@
+schema: lenses-workspace-sync-v1
+procedures:
+  - id: scan-workspace
+    kind: scan
+    title: Scan workspace
+    summary: Classify dirty trees, ahead/behind, submodule drift, and publish lag
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: scan_workspace_step
+    timeout_sec: 120
+    confirm_required: false
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: fetch-all
+    kind: git
+    title: Fetch remotes
+    summary: Fetch origin in each in-scope git child, one repo at a time
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: fetch_all_step
+    timeout_sec: 300
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_heads: all
+    rollback:
+      procedure: noop-rollback
+    on_fault: stop
+
+  - id: pull-behind
+    kind: git
+    title: Pull behind branches
+    summary: Fast-forward or rebase repos that are behind their upstream
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: pull_behind_step
+    timeout_sec: 300
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_heads: all
+    rollback:
+      procedure: restore-checkpoint-heads
+    on_fault: offer_rollback
+
+  - id: review-classified
+    kind: verify
+    title: Review classified changes
+    summary: Show ship, generated, noise, secret, and park buckets before any commit
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: review_classified_step
+    timeout_sec: 60
+    confirm_required: true
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: commit-classified
+    kind: git
+    title: Commit classified source
+    summary: Commit shippable source and submodule pointers; never stage secrets or noise
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: commit_classified_step
+    timeout_sec: 180
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_heads: all
+    rollback:
+      procedure: restore-checkpoint-heads
+    on_fault: offer_rollback
+
+  - id: push-ahead
+    kind: git
+    title: Push ahead branches
+    summary: Push branches that are ahead of upstream
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: push_ahead_step
+    timeout_sec: 300
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_heads: all
+    rollback:
+      procedure: revert-pushed-commits
+    on_fault: offer_rollback
+
+  - id: merge-clean-default
+    kind: git
+    title: Merge clean feature branches
+    summary: Merge feature branches into the default branch when the merge is clean
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: merge_clean_step
+    timeout_sec: 180
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_heads: all
+    rollback:
+      procedure: restore-checkpoint-heads
+    on_fault: offer_rollback
+
+  - id: ks-propagate
+    kind: build
+    title: Propagate kitchensink
+    summary: Run the workspace kitchensink sync and rebuild script
+    runner:
+      type: toolset_script
+      script: sync-kitchensink-and-rebuild.sh
+      args: []
+    preconditions:
+      require_script: sync-kitchensink-and-rebuild.sh
+    timeout_sec: 900
+    confirm_required: true
+    dry_run_supported: true
+    dry_run_args: ["--dry-run"]
+    checkpoint:
+      record_heads: all
+    rollback:
+      procedure: restore-checkpoint-heads
+    on_fault: offer_rollback
+
+  - id: deploy-public-sites
+    kind: deploy
+    title: Deploy public websites
+    summary: Build and publish the default Firebase sites
+    runner:
+      type: toolset_script
+      script: deploy-websites.sh
+      args: []
+    preconditions:
+      require_clean_repos: [forgesdlc, blueprints-website]
+      require_script: deploy-websites.sh
+    timeout_sec: 900
+    confirm_required: true
+    dry_run_supported: true
+    dry_run_args: ["--dry-run"]
+    checkpoint:
+      copy_files: [publish-record.json]
+      record_heads: [forgesdlc, blueprints-website]
+    rollback:
+      procedure: redeploy-recorded-heads
+    on_fault: offer_rollback
+
+  - id: deploy-private-sites
+    kind: deploy
+    title: Deploy private handbook sites
+    summary: Publish optional private handbook and product sites listed in the campaign overlay
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: deploy_private_sites_step
+    timeout_sec: 900
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      copy_files: [publish-record.json]
+      record_heads: all
+    rollback:
+      procedure: redeploy-recorded-heads
+    on_fault: offer_rollback
+
+  - id: fleet-upgrade
+    kind: deploy
+    title: Ship Fleet apt upgrade
+    summary: Publish Fleet packages and queue the remote apt upgrade
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: fleet_upgrade_step
+    timeout_sec: 900
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_heads: [forge-fleet]
+    rollback:
+      procedure: fleet-rollback-previous
+    on_fault: offer_rollback
+
+  - id: market-rollout
+    kind: deploy
+    title: Roll out Market Studio
+    summary: Queue the Market Studio rollout through Fleet HTTP with backup skipped unless overlay asks
+    runner:
+      type: http_fleet
+      method: POST
+      path: /v1/admin/forge-market-studio-rollout
+      body:
+        forge_market_skip_backup: "1"
+    timeout_sec: 120
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_fleet_health: true
+    rollback:
+      procedure: market-rollback-previous
+    on_fault: offer_rollback
+
+  - id: llm-rollout
+    kind: deploy
+    title: Roll out LLM control plane
+    summary: Rebuild and apply the Forge LLM gateway through Fleet HTTP
+    runner:
+      type: http_fleet
+      method: POST
+      path: /v1/admin/forge-llm-control-plane-rollout
+      body:
+        sync: true
+    timeout_sec: 120
+    confirm_required: true
+    dry_run_supported: true
+    checkpoint:
+      record_fleet_health: true
+    rollback:
+      procedure: llm-rollback-previous
+    on_fault: offer_rollback
+
+  - id: verify-sync
+    kind: verify
+    title: Verify git and publish state
+    summary: Re-scan repos and compare publish-record heads after the campaign
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: verify_sync_step
+    timeout_sec: 120
+    confirm_required: false
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: noop-rollback
+    kind: rollback
+    title: No-op rollback
+    summary: Fetch does not change working trees; nothing to restore
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: noop_rollback_step
+    timeout_sec: 30
+    confirm_required: false
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: restore-checkpoint-heads
+    kind: rollback
+    title: Restore checkpoint heads
+    summary: Return unpushed campaign commits to the recorded checkpoint SHAs
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: restore_checkpoint_heads_step
+    timeout_sec: 180
+    confirm_required: true
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: revert-pushed-commits
+    kind: rollback
+    title: Revert pushed campaign commits
+    summary: Revert pushed commits without force-push
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: revert_pushed_commits_step
+    timeout_sec: 180
+    confirm_required: true
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: redeploy-recorded-heads
+    kind: rollback
+    title: Redeploy recorded heads
+    summary: Republish sites from the checkpoint publish-record and recorded HEADs
+    runner:
+      type: python_module
+      module: lenses.workspace_sync.steps
+      function: redeploy_recorded_heads_step
+    timeout_sec: 900
+    confirm_required: true
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: fleet-rollback-previous
+    kind: rollback
+    title: Roll Fleet back to previous version
+    summary: Queue the previous Fleet apt version through Fleet HTTP
+    runner:
+      type: http_fleet
+      method: POST
+      path: /v1/admin/upgrade
+      body:
+        mode: upgrade
+        require_apt_channel: true
+        allow_git_fallback: false
+    timeout_sec: 120
+    confirm_required: true
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: market-rollback-previous
+    kind: rollback
+    title: Roll Market Studio back
+    summary: Re-queue Market Studio rollout for the checkpoint revision through Fleet HTTP
+    runner:
+      type: http_fleet
+      method: POST
+      path: /v1/admin/forge-market-studio-rollout
+      body:
+        forge_market_skip_backup: "1"
+    timeout_sec: 120
+    confirm_required: true
+    dry_run_supported: true
+    on_fault: stop
+
+  - id: llm-rollback-previous
+    kind: rollback
+    title: Roll LLM gateway back
+    summary: Re-apply the previous LLM control plane through Fleet HTTP
+    runner:
+      type: http_fleet
+      method: POST
+      path: /v1/admin/forge-llm-control-plane-rollout
+      body:
+        sync: true
+    timeout_sec: 120
+    confirm_required: true
+    dry_run_supported: true
+    on_fault: stop

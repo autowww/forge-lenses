@@ -1,0 +1,18 @@
+{
+  "slug": "publish-websites",
+  "path": "/websites",
+  "title": "Publish — sites",
+  "purpose": "Built HTML previews before sharing links",
+  "captured_at": "2026-08-30T08:38:05.360Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 978,
+  "client_height": 978,
+  "screenshot_document_height": 1098,
+  "h1": "Studio",
+  "document_title": "Sites · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/websites",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

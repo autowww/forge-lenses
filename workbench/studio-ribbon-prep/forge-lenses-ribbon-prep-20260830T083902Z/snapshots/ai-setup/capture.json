@@ -1,0 +1,18 @@
+{
+  "slug": "ai-setup",
+  "path": "/settings/llm",
+  "title": "AI Setup",
+  "purpose": "Wire model sources on this machine and sanity-check Chat",
+  "captured_at": "2026-08-30T08:36:21.864Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 4900,
+  "client_height": 4900,
+  "screenshot_document_height": 5021,
+  "h1": "Studio",
+  "document_title": "Tools › AI Setup · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/settings/llm",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

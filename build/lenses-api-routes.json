@@ -1,0 +1,534 @@
+[
+  {
+    "method": "GET",
+    "signature": "/api/access/policy"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/auth/oidc/callback"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/auth/oidc/login"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/auth/oidc/status"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/auth/status"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/blueprints/wizard/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/blueprints/wizard/sessions"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/chart-data/overview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/cicd/control-tower"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/cicd/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/connectors/health"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/cross-team-release/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/cross-team-release/overview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/delivery/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/delivery/overview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/devsecops/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/devsecops/overview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/docs-health/live-sessions"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/docs-health/summary"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/docs-health/work-items"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/fleet/settings"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/forge-work-model"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/forgesdlc-blog"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/forgesdlc-blog/content"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/governance/audit"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/governance/scopes"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/llm/diagnostics"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/llm/model-catalog-notifications"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/llm/ollama-status"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/llm/providers"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/llm/routing-preview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/llm/settings"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/llm/usage"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/ops-delivery/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/ops-delivery/overview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/orchestration/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/orchestration/entity"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/orchestration/portfolio-context"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/orchestration/status"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/orchestration/trace"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/plan-spine"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/quality/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/quality/overview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/repo-workflow/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/repo-workflow/overview"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/roadmap-outline"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/roadmap-section"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/roadmaps-matrix"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/sdlc-copilot/chat-stream"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/sdlc-copilot/enabled"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/search"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/search/reindex"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/sticker-board"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/sticker-board-registry"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/story-hub"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/timeline-context"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/today-charge"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/tutorials-index"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/wbs-file"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/wbs-management"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/workflow-context"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/workspace-md-file"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/workspace-md-index"
+  },
+  {
+    "method": "GET",
+    "signature": "/api/workspace-state"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/agent-runtime"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/agents"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/artifacts"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/assay-packets"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/blueprints/wizard/session"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/bridge"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/ceremonies"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/decisions"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/evidence"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/execution-sessions"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/handoffs"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/launches"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/methodology"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/outcomes"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/pdlc/bridge"
+  },
+  {
+    "method": "GET",
+    "signature": "PREFIX:/api/review-packs"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/access/set-member"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/actions/run"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/assay-packets"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/auth/github"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/auth/logout"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/artifact-export"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/artifact-recheck"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/artifact-review"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/clarify-suggest"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/create-repo"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/cursor-launch-pack/export"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/cursor-launch-pack/preview"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/generate-artifacts"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/interpret"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/session/<id>/refine"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/blueprints/wizard/telemetry"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/bridge/links"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/fleet/connect-forge-llm"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/fleet/discover"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/fleet/node-detail"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/fleet/probe"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/fleet/settings"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/fleet/test-fleet"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/forgesdlc-blog/sync"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/llm/chat"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/llm/ollama-action"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/llm/provider-probe"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/llm/routing-preview-draft"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/llm/settings"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/orchestration/seed-demo"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/review-packs"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/sdlc-copilot/chat"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/sdlc-copilot/chat-async"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/sdlc-copilot/commit-proposal"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/sdlc-copilot/topic-archive"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/search/ingest"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/search/reindex"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/sticker-board"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/sticker-board-registry"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/toolset/run"
+  },
+  {
+    "method": "POST",
+    "signature": "/api/wbs/create"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/agent-runtime"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/agents"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/artifacts"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/blueprints/wizard/session"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/ceremonies"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/decisions"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/execution-sessions"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/handoffs"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/launches"
+  },
+  {
+    "method": "POST",
+    "signature": "PREFIX:/api/outcomes"
+  },
+  {
+    "method": "PUT",
+    "signature": "PREFIX:/api/blueprints/wizard/session"
+  }
+]

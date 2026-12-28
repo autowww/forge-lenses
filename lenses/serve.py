@@ -67,6 +67,7 @@ from lenses.render import (
     page_workspace_md_view,
     page_websites,
     page_websites_browse,
+    page_workspace_sync,
 )
 from lenses.roadmap_outline import outline_json, parse_roadmap_markdown
 from lenses.safe_forge_paths import safe_forge_workspace_file
@@ -85,7 +86,15 @@ from lenses.tutorial_index import (
     tutorial_url_tail_matches,
 )
 from lenses.shell_actions import client_may_run_shell_actions, run_allowlisted_action
+from lenses.studio_static import (
+    safe_studio_static_file,
+    studio_spa_index_fallback,
+    studio_static_cache_control,
+    studio_static_rel_path,
+)
 from lenses.toolset_actions import run_toolset_script
+from lenses.workspace_sync.http import handle_get as workspace_sync_get
+from lenses.workspace_sync.http import handle_post as workspace_sync_post
 
 
 LENSES_REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -96,6 +105,8 @@ _DEFAULT_SCAN_CACHE_SEC = 20.0
 _scan_cache_lock = threading.Lock()
 # Key: git_extended only (workspace is fixed per process). Value: (state dict, monotonic time).
 _scan_cache_store: dict[tuple[bool], tuple[dict, float]] = {}
+# Single-flight: concurrent cache misses share one in-progress scan.
+_scan_inflight: dict[tuple[bool], threading.Event] = {}
 
 
 def _scan_cache_ttl_sec() -> float | None:
@@ -398,6 +409,8 @@ class LensesHandler(BaseHTTPRequestHandler):
         """Full workspace scan + standards enrichment. Cached briefly (see LENSES_SCAN_CACHE_SEC)."""
         ttl = _scan_cache_ttl_sec()
         key = (git_extended,)
+        wait_for: threading.Event | None = None
+        owns_scan = True
         if ttl is not None and not force_refresh:
             now = time.monotonic()
             with _scan_cache_lock:
@@ -406,20 +419,43 @@ class LensesHandler(BaseHTTPRequestHandler):
                     state_cached, t0 = hit
                     if now - t0 < ttl:
                         return copy.deepcopy(state_cached)
+                existing = _scan_inflight.get(key)
+                if existing is not None:
+                    wait_for = existing
+                    owns_scan = False
+                else:
+                    _scan_inflight[key] = threading.Event()
+            if wait_for is not None:
+                wait_for.wait(timeout=180)
+                with _scan_cache_lock:
+                    hit = _scan_cache_store.get(key)
+                    if hit is not None:
+                        return copy.deepcopy(hit[0])
+                owns_scan = True
+                with _scan_cache_lock:
+                    if key not in _scan_inflight:
+                        _scan_inflight[key] = threading.Event()
 
-        state = scan_workspace(
-            self.workspace_root,
-            LENSES_REPO_ROOT,
-            self.registry,
-            git_extended=git_extended,
-        )
-        enrich_on = os.environ.get("LENSES_STANDARDS_ENRICH", "1").strip().lower()
-        if enrich_on not in ("0", "false", "no", "off"):
-            enrich_workspace_with_standards(state, self.registry)
-        if ttl is not None:
-            with _scan_cache_lock:
-                _scan_cache_store[key] = (state, time.monotonic())
-        return copy.deepcopy(state)
+        try:
+            state = scan_workspace(
+                self.workspace_root,
+                LENSES_REPO_ROOT,
+                self.registry,
+                git_extended=git_extended,
+            )
+            enrich_on = os.environ.get("LENSES_STANDARDS_ENRICH", "1").strip().lower()
+            if enrich_on not in ("0", "false", "no", "off"):
+                enrich_workspace_with_standards(state, self.registry)
+            if ttl is not None:
+                with _scan_cache_lock:
+                    _scan_cache_store[key] = (state, time.monotonic())
+            return copy.deepcopy(state)
+        finally:
+            if owns_scan:
+                with _scan_cache_lock:
+                    done = _scan_inflight.pop(key, None)
+                if done is not None:
+                    done.set()
 
     def do_GET(self) -> None:  # noqa: N802
         parsed = urllib.parse.urlparse(self.path)
@@ -432,6 +468,33 @@ class LensesHandler(BaseHTTPRequestHandler):
         eu = self.registry.get("external_urls") or {}
         handbook_url = str(eu.get("handbook", "https://blueprints.forgesdlc.com/"))
         forge_url = str(eu.get("forge", "https://forgesdlc.com/"))
+
+        if parsed.path == "/studio":
+            self.send_response(302)
+            self.send_header("Location", "/studio/")
+            self.end_headers()
+            return
+        studio_file = safe_studio_static_file(LENSES_REPO_ROOT, parsed.path)
+        if studio_file is None:
+            studio_file = studio_spa_index_fallback(LENSES_REPO_ROOT, parsed.path)
+        if studio_file is not None:
+            mime, _ = mimetypes.guess_type(str(studio_file))
+            ctype = mime or "application/octet-stream"
+            if studio_file.suffix.lower() == ".html":
+                ctype = "text/html; charset=utf-8"
+            elif studio_file.suffix.lower() == ".js":
+                ctype = "text/javascript; charset=utf-8"
+            elif studio_file.suffix.lower() == ".css":
+                ctype = "text/css; charset=utf-8"
+            data = studio_file.read_bytes()
+            rel = studio_static_rel_path(parsed.path) or studio_file.name
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", studio_static_cache_control(rel))
+            self.end_headers()
+            self.wfile.write(data)
+            return
 
         ks_file = _safe_ks_file(LENSES_REPO_ROOT, parsed.path)
         if ks_file is not None:
@@ -599,6 +662,16 @@ class LensesHandler(BaseHTTPRequestHandler):
             )
             self._send_json(200 if payload.get("ok") else 404, payload)
             return
+
+        if path.startswith("/api/workspace-sync"):
+            if workspace_sync_get(
+                self,
+                path=path,
+                query=parsed.query or "",
+                lenses_repo_root=LENSES_REPO_ROOT,
+                workspace_root=self.workspace_root,
+            ):
+                return
 
         if path == "/api/workspace-state":
             ext = qs.get("git_extended", [])
@@ -856,6 +929,14 @@ class LensesHandler(BaseHTTPRequestHandler):
             ).encode("utf-8")
             self._send(200, html, "text/html; charset=utf-8")
             return
+        if path == "/workspace-sync":
+            html = page_workspace_sync(
+                handbook_url,
+                forge_url,
+                LENSES_REPO_ROOT,
+            ).encode("utf-8")
+            self._send(200, html, "text/html; charset=utf-8")
+            return
         if path == "/websites":
             html = page_websites(
                 state,
@@ -1097,6 +1178,15 @@ class LensesHandler(BaseHTTPRequestHandler):
         if post_path == "/api/toolset/run":
             self._post_api_toolset_run()
             return
+        if post_path.startswith("/api/workspace-sync"):
+            if workspace_sync_post(
+                self,
+                path=post_path,
+                client_ip=self.client_address[0],
+                lenses_repo_root=LENSES_REPO_ROOT,
+                workspace_root=self.workspace_root,
+            ):
+                return
 
         api_proj = _parse_api_project_subpath(parsed.path)
         if api_proj is None or api_proj[1] != "git":

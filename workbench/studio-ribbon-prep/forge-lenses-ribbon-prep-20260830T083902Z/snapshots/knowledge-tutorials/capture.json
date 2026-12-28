@@ -1,0 +1,18 @@
+{
+  "slug": "knowledge-tutorials",
+  "path": "/tutorials",
+  "title": "Tutorials",
+  "purpose": "Onboarding and product reference — curated learn path in Knowledge",
+  "captured_at": "2026-08-30T08:37:48.880Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 1129,
+  "client_height": 1129,
+  "screenshot_document_height": 1249,
+  "h1": "Studio",
+  "document_title": "Knowledge › Tutorials · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/tutorials",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

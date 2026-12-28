@@ -1,0 +1,18 @@
+{
+  "slug": "knowledge-evidence",
+  "path": "/knowledge/methodology/evidence",
+  "title": "Evidence registry",
+  "purpose": "Evidence graph and methodology-linked proof in the Knowledge area",
+  "captured_at": "2026-08-30T08:36:58.832Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 1878,
+  "client_height": 1878,
+  "screenshot_document_height": 1998,
+  "h1": "Studio",
+  "document_title": "Knowledge › Evidence registry · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/knowledge/methodology/evidence",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

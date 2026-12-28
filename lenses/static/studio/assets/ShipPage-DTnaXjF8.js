@@ -1,0 +1,1 @@
+import{g as e}from"./pages-BjPPorY8.js";export{e as ShipPage};

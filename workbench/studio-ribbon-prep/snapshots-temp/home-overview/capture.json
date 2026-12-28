@@ -1,0 +1,18 @@
+{
+  "slug": "home-overview",
+  "path": "/",
+  "title": "Home — workspace overview",
+  "purpose": "Portfolio confidence, attention queue, and shortcuts — one primary job above the fold",
+  "captured_at": "2026-08-30T08:34:34.529Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 8902,
+  "client_height": 8902,
+  "screenshot_document_height": 9346,
+  "h1": "Studio",
+  "document_title": "Home › Overview · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "work-timeline",
+  "path": "/timeline",
+  "title": "Work — timeline",
+  "purpose": "Delivery timeline for the selected scope — continuity with plan and boards",
+  "captured_at": "2026-08-30T08:35:09.718Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 2292,
+  "client_height": 2292,
+  "screenshot_document_height": 2412,
+  "h1": "Studio",
+  "document_title": "Work › Timeline · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/timeline",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

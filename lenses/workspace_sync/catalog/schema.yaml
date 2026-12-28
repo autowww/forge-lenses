@@ -1,0 +1,28 @@
+schema: lenses-workspace-sync-v1
+required_procedure_keys:
+  - id
+  - title
+  - kind
+  - summary
+  - runner
+allowed_kinds:
+  - scan
+  - git
+  - build
+  - deploy
+  - verify
+  - rollback
+allowed_runners:
+  - git_action
+  - toolset_script
+  - registry_action
+  - http_fleet
+  - python_module
+allowed_on_fault:
+  - stop
+  - skip_repo
+  - offer_rollback
+mutating_kinds:
+  - git
+  - build
+  - deploy

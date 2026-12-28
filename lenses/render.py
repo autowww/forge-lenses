@@ -997,6 +997,7 @@ def lenses_sidebar_html(nav_active: str, handbook_url: str, forge_url: str) -> s
         ("tutorials", "/tutorials", "Tutorials"),
         ("toolset", "/toolset", "Toolset"),
         ("websites", "/websites", "Websites"),
+        ("workspace-sync", "/workspace-sync", "Workspace sync"),
         ("board", "/board", "Sticker board"),
         ("wbs", "/wbs", "WBS"),
         ("plan", "/plan", "Forge plan"),
@@ -1060,6 +1061,7 @@ def nav_bar(
         ("tutorials", "/tutorials", "Tutorials"),
         ("toolset", "/toolset", "Toolset"),
         ("websites", "/websites", "Websites"),
+        ("workspace-sync", "/workspace-sync", "Workspace sync"),
         ("board", "/board", "Sticker board"),
         ("wbs", "/wbs", "WBS"),
         ("plan", "/plan", "Forge plan"),
@@ -3892,3 +3894,103 @@ def page_plan(
         forge_url=forge_url,
         dashboard_extra_css=extra_css,
     )
+
+
+def page_workspace_sync(
+    handbook_url: str,
+    forge_url: str,
+    lenses_repo_root: Path,
+) -> str:
+    """Classic Workspace Sync: generic run progress loaded from YAML-backed APIs."""
+    body_inner = """
+<p class="forge-support">Scan, plan, and run a workspace cleanup. Steps, titles, and rollback come from the server catalog. This page does not name deploy scripts.</p>
+<div class="mb-3">
+  <button type="button" class="btn btn-sm btn-outline-light" id="ws-scan">Scan</button>
+  <button type="button" class="btn btn-sm btn-outline-light" id="ws-plan">Plan</button>
+  <button type="button" class="btn btn-sm btn-outline-light" id="ws-dry">Start dry-run</button>
+  <button type="button" class="btn btn-sm btn-primary" id="ws-real">Start sync</button>
+  <button type="button" class="btn btn-sm btn-outline-warning" id="ws-step">Confirm next step</button>
+  <button type="button" class="btn btn-sm btn-outline-danger" id="ws-rollback">Rollback</button>
+</div>
+<p id="ws-status" class="forge-support">No run yet.</p>
+<div class="progress mb-3" style="height: 0.6rem;">
+  <div id="ws-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+</div>
+<div id="ws-fault" class="alert alert-warning" hidden></div>
+<ol id="ws-steps"></ol>
+<pre id="ws-log" class="forge-support" style="white-space: pre-wrap;"></pre>
+<script>
+(function() {
+  var runId = "";
+  function $(id) { return document.getElementById(id); }
+  function showFault(msg) {
+    var el = $("ws-fault");
+    if (!msg) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = msg;
+  }
+  function renderRun(run) {
+    runId = run.id || runId;
+    $("ws-status").textContent = (run.title || "Run") + " · " + (run.status || "") +
+      " · " + String(run.percent || 0) + "% · step " + (run.current_step || "—");
+    $("ws-bar").style.width = String(run.percent || 0) + "%";
+    showFault(run.fault_summary || "");
+    var ol = $("ws-steps");
+    ol.innerHTML = "";
+    (run.steps || []).forEach(function(step) {
+      var li = document.createElement("li");
+      li.textContent = (step.title || step.id) + " — " + (step.status || "pending");
+      ol.appendChild(li);
+    });
+    $("ws-log").textContent = run.log_tail || "";
+  }
+  function post(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function(r) { return r.json(); });
+  }
+  $("ws-scan").onclick = function() {
+    fetch("/api/workspace-sync/scan").then(function(r) { return r.json(); }).then(function(data) {
+      $("ws-log").textContent = JSON.stringify(data.summary || data, null, 2);
+    });
+  };
+  $("ws-plan").onclick = function() {
+    post("/api/workspace-sync/plan", {}).then(function(plan) {
+      $("ws-log").textContent = JSON.stringify(plan, null, 2);
+    });
+  };
+  var dryRun = true;
+  $("ws-dry").onclick = function() {
+    dryRun = true;
+    post("/api/workspace-sync/runs", { dry_run: true }).then(renderRun);
+  };
+  $("ws-real").onclick = function() {
+    if (!window.confirm("Start a real sync? This will commit, push, merge where clean, and run deploy steps after you confirm each one.")) return;
+    dryRun = false;
+    post("/api/workspace-sync/runs", { dry_run: false }).then(renderRun);
+  };
+  $("ws-step").onclick = function() {
+    if (!runId) return;
+    post("/api/workspace-sync/runs/" + encodeURIComponent(runId) + "/step", { confirm: true, dry_run: dryRun }).then(renderRun);
+  };
+  $("ws-rollback").onclick = function() {
+    if (!runId) return;
+    post("/api/workspace-sync/runs/" + encodeURIComponent(runId) + "/rollback", { confirm: true }).then(renderRun);
+  };
+})();
+</script>
+"""
+    bc = lenses_breadcrumb_html(("/", "Overview"), ("/workspace-sync", "Workspace sync"))
+    return _wrap_dashboard(
+        lenses_repo_root,
+        browser_title="Workspace sync — lenses",
+        nav_active="workspace-sync",
+        page_title="Workspace sync",
+        breadcrumb_html=bc,
+        body_inner=body_inner,
+        handbook_url=handbook_url,
+        forge_url=forge_url,
+    )
+

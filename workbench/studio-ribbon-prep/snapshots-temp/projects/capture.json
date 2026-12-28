@@ -1,0 +1,18 @@
+{
+  "slug": "projects",
+  "path": "/projects",
+  "title": "Projects",
+  "purpose": "Project portfolio — pick a repo scope for Work and Knowledge surfaces",
+  "captured_at": "2026-08-30T08:35:27.603Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 3319,
+  "client_height": 3319,
+  "screenshot_document_height": 3440,
+  "h1": "Studio",
+  "document_title": "Projects · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/projects",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

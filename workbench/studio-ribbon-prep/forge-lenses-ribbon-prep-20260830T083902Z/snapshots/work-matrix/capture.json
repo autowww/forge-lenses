@@ -1,0 +1,18 @@
+{
+  "slug": "work-matrix",
+  "path": "/plan/matrix",
+  "title": "Work — roadmap matrix",
+  "purpose": "Matrix view of roadmap horizons — rich content, not sparse placeholder",
+  "captured_at": "2026-08-30T08:35:15.463Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 1265,
+  "client_height": 1265,
+  "screenshot_document_height": 1385,
+  "h1": "Studio",
+  "document_title": "Work › Roadmap matrix · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/plan/matrix",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

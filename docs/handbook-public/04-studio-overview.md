@@ -12,7 +12,7 @@ learning_level: overview
 
 ## What it is
 
-**Forge Studio** (also called Lenses Studio) is the **React** UI served at **`/studio/`** on your local Lenses server. It is the default place for **new** product surfaces (with Classic HTML catching up over time). **Blueprints Wizard** is a Studio feature under **`/studio/blueprints/wizard/`**.
+**Forge Studio** (also called Lenses Studio) is the **React** UI served at **`/studio/`** on your local Lenses server. It is the default place for **new** product surfaces (with Classic HTML catching up over time). **Blueprints Wizard** is a Studio feature under **`/studio/blueprints/wizard/`**. **Workspace sync** at **`/studio/workspace-sync`** (Classic: **`/workspace-sync`**) shows YAML-driven cleanup progress, faults, and rollback.
 
 ## When to use it
 

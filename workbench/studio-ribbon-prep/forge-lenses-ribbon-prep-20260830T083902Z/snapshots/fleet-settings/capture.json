@@ -1,0 +1,18 @@
+{
+  "slug": "fleet-settings",
+  "path": "/settings/fleet",
+  "title": "Forge Fleet",
+  "purpose": "Fleet runner URLs, bearer auth, and discovery for governed jobs",
+  "captured_at": "2026-08-30T08:36:41.091Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 1288,
+  "client_height": 1288,
+  "screenshot_document_height": 1408,
+  "h1": "Studio",
+  "document_title": "Tools › Forge Fleet · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/settings/fleet",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

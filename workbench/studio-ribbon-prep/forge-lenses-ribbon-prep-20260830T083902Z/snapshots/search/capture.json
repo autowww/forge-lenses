@@ -1,0 +1,18 @@
+{
+  "slug": "search",
+  "path": "/search",
+  "title": "Search",
+  "purpose": "Workspace search — quick lookup and navigation from results",
+  "captured_at": "2026-08-30T08:35:45.237Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 577,
+  "client_height": 577,
+  "screenshot_document_height": 900,
+  "h1": "Studio",
+  "document_title": "Tools › Search · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/search",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

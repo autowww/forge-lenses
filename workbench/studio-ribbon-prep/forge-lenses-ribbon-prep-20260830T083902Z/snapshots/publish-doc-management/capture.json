@@ -1,0 +1,18 @@
+{
+  "slug": "publish-doc-management",
+  "path": "/doc-management",
+  "title": "Doc management",
+  "purpose": "Governed hydration sessions — intake, agents, approve, promote",
+  "captured_at": "2026-08-30T08:38:09.871Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 582,
+  "client_height": 582,
+  "screenshot_document_height": 900,
+  "h1": "Studio",
+  "document_title": "Publish › Doc management · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/doc-management",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

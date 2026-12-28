@@ -1,0 +1,294 @@
+{
+  "captured_at": "2026-08-30T08:38:53.223Z",
+  "base_url": "http://127.0.0.1:8080/studio",
+  "page_count": 15,
+  "ok_count": 15,
+  "failed_count": 0,
+  "pages": [
+    {
+      "ok": true,
+      "slug": "home-overview",
+      "path": "/",
+      "title": "Home — workspace overview",
+      "purpose": "Portfolio confidence, attention queue, and shortcuts — one primary job above the fold",
+      "captured_at": "2026-08-30T08:34:34.529Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 8902,
+      "client_height": 8902,
+      "screenshot_document_height": 9346,
+      "h1": "Studio",
+      "document_title": "Home › Overview · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "work-plan-summary",
+      "path": "/plan",
+      "title": "Work — plan summary",
+      "purpose": "Roadmap and scope for the active backlog — same Work journey as Today and Boards",
+      "captured_at": "2026-08-30T08:34:39.165Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 3419,
+      "client_height": 3419,
+      "screenshot_document_height": 3540,
+      "h1": "Studio",
+      "document_title": "Work › Plan summary · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/plan",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "work-boards",
+      "path": "/board",
+      "title": "Work — boards",
+      "purpose": "Sticker boards for active execution with freshness and ownership visible",
+      "captured_at": "2026-08-30T08:34:54.994Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 1639,
+      "client_height": 1639,
+      "screenshot_document_height": 1759,
+      "h1": "Studio",
+      "document_title": "Work › Boards · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/board",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "work-timeline",
+      "path": "/timeline",
+      "title": "Work — timeline",
+      "purpose": "Delivery timeline for the selected scope — continuity with plan and boards",
+      "captured_at": "2026-08-30T08:35:09.718Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 2292,
+      "client_height": 2292,
+      "screenshot_document_height": 2412,
+      "h1": "Studio",
+      "document_title": "Work › Timeline · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/timeline",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "work-matrix",
+      "path": "/plan/matrix",
+      "title": "Work — roadmap matrix",
+      "purpose": "Matrix view of roadmap horizons — rich content, not sparse placeholder",
+      "captured_at": "2026-08-30T08:35:15.463Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 1265,
+      "client_height": 1265,
+      "screenshot_document_height": 1385,
+      "h1": "Studio",
+      "document_title": "Work › Roadmap matrix · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/plan/matrix",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "projects",
+      "path": "/projects",
+      "title": "Projects",
+      "purpose": "Project portfolio — pick a repo scope for Work and Knowledge surfaces",
+      "captured_at": "2026-08-30T08:35:27.603Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 3319,
+      "client_height": 3319,
+      "screenshot_document_height": 3440,
+      "h1": "Studio",
+      "document_title": "Projects · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/projects",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "search",
+      "path": "/search",
+      "title": "Search",
+      "purpose": "Workspace search — quick lookup and navigation from results",
+      "captured_at": "2026-08-30T08:35:45.237Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 577,
+      "client_height": 577,
+      "screenshot_document_height": 900,
+      "h1": "Studio",
+      "document_title": "Tools › Search · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/search",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "copilot",
+      "path": "/chat",
+      "title": "Lenses Copilot",
+      "purpose": "Grounded long-form Copilot threads with history and provider context",
+      "captured_at": "2026-08-30T08:36:03.538Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 420,
+      "client_height": 420,
+      "screenshot_document_height": 900,
+      "h1": "Studio",
+      "document_title": "Tools › Lenses Copilot · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/chat",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "ai-setup",
+      "path": "/settings/llm",
+      "title": "AI Setup",
+      "purpose": "Wire model sources on this machine and sanity-check Chat",
+      "captured_at": "2026-08-30T08:36:21.864Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 4900,
+      "client_height": 4900,
+      "screenshot_document_height": 5021,
+      "h1": "Studio",
+      "document_title": "Tools › AI Setup · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/settings/llm",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "fleet-settings",
+      "path": "/settings/fleet",
+      "title": "Forge Fleet",
+      "purpose": "Fleet runner URLs, bearer auth, and discovery for governed jobs",
+      "captured_at": "2026-08-30T08:36:41.091Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 1288,
+      "client_height": 1288,
+      "screenshot_document_height": 1408,
+      "h1": "Studio",
+      "document_title": "Tools › Forge Fleet · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/settings/fleet",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "knowledge-evidence",
+      "path": "/knowledge/methodology/evidence",
+      "title": "Evidence registry",
+      "purpose": "Evidence graph and methodology-linked proof in the Knowledge area",
+      "captured_at": "2026-08-30T08:36:58.832Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 1878,
+      "client_height": 1878,
+      "screenshot_document_height": 1998,
+      "h1": "Studio",
+      "document_title": "Knowledge › Evidence registry · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/knowledge/methodology/evidence",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "knowledge-tutorials",
+      "path": "/tutorials",
+      "title": "Tutorials",
+      "purpose": "Onboarding and product reference — curated learn path in Knowledge",
+      "captured_at": "2026-08-30T08:37:48.880Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 1129,
+      "client_height": 1129,
+      "screenshot_document_height": 1249,
+      "h1": "Studio",
+      "document_title": "Knowledge › Tutorials · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/tutorials",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "publish-websites",
+      "path": "/websites",
+      "title": "Publish — sites",
+      "purpose": "Built HTML previews before sharing links",
+      "captured_at": "2026-08-30T08:38:05.360Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 978,
+      "client_height": 978,
+      "screenshot_document_height": 1098,
+      "h1": "Studio",
+      "document_title": "Sites · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/websites",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "publish-doc-management",
+      "path": "/doc-management",
+      "title": "Doc management",
+      "purpose": "Governed hydration sessions — intake, agents, approve, promote",
+      "captured_at": "2026-08-30T08:38:09.871Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 582,
+      "client_height": 582,
+      "screenshot_document_height": 900,
+      "h1": "Studio",
+      "document_title": "Publish › Doc management · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/doc-management",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    },
+    {
+      "ok": true,
+      "slug": "ux-insights",
+      "path": "/settings/ux-insights",
+      "title": "UX diagnostics",
+      "purpose": "Operator UX diagnostics and telemetry for Studio surfaces",
+      "captured_at": "2026-08-30T08:38:53.202Z",
+      "scroll_root": ".le-page--main",
+      "scroll_height": 1241,
+      "client_height": 1241,
+      "screenshot_document_height": 1361,
+      "h1": "Studio",
+      "document_title": "Admin & inspect › UX insights · Forge Studio",
+      "url": "http://127.0.0.1:8080/studio/settings/ux-insights",
+      "files": {
+        "viewport": "viewport.png",
+        "full_height": "full-height.png"
+      }
+    }
+  ]
+}

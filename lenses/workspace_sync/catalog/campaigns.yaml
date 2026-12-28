@@ -1,0 +1,20 @@
+schema: lenses-workspace-sync-v1
+campaigns:
+  - id: workspace-cleanup
+    title: Workspace git and deploy cleanup
+    summary: Fetch, classify, commit, push, merge where clean, then propagate and deploy
+    steps:
+      - scan-workspace
+      - fetch-all
+      - review-classified
+      - commit-classified
+      - pull-behind
+      - push-ahead
+      - merge-clean-default
+      - ks-propagate
+      - deploy-public-sites
+      - deploy-private-sites
+      - fleet-upgrade
+      - market-rollout
+      - llm-rollout
+      - verify-sync

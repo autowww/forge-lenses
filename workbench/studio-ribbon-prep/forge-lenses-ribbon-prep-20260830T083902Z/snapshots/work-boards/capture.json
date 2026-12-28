@@ -1,0 +1,18 @@
+{
+  "slug": "work-boards",
+  "path": "/board",
+  "title": "Work — boards",
+  "purpose": "Sticker boards for active execution with freshness and ownership visible",
+  "captured_at": "2026-08-30T08:34:54.994Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 1639,
+  "client_height": 1639,
+  "screenshot_document_height": 1759,
+  "h1": "Studio",
+  "document_title": "Work › Boards · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/board",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}

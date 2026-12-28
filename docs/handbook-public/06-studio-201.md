@@ -38,6 +38,7 @@ If you are unsure, start in **Flow** for execution days and **Artifacts** for pl
 | Daily stand-in | Workspace → one project → latest plan or board note |
 | Prep for refinement | **Artifacts** (if available) → scope slice for the increment |
 | Cross-team alignment | Same project in Studio, then confirm the same project in **Classic** at `/` if a report only exists there |
+| Workspace cleanup | **Sites → Workspace sync** (`/studio/workspace-sync`): scan, dry-run, confirm each step, watch progress, roll back after a fault |
 
 ## Do / avoid
 

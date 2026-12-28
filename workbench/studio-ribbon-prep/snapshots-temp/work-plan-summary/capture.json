@@ -1,0 +1,18 @@
+{
+  "slug": "work-plan-summary",
+  "path": "/plan",
+  "title": "Work — plan summary",
+  "purpose": "Roadmap and scope for the active backlog — same Work journey as Today and Boards",
+  "captured_at": "2026-08-30T08:34:39.165Z",
+  "scroll_root": ".le-page--main",
+  "scroll_height": 3419,
+  "client_height": 3419,
+  "screenshot_document_height": 3540,
+  "h1": "Studio",
+  "document_title": "Work › Plan summary · Forge Studio",
+  "url": "http://127.0.0.1:8080/studio/plan",
+  "files": {
+    "viewport": "viewport.png",
+    "full_height": "full-height.png"
+  }
+}
