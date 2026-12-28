@@ -77,5 +77,5 @@ def default_branch(repo: Path) -> str:
         check = run_git(repo, ["rev-parse", "--verify", name])
         if check.get("ok"):
             return name
-    head = run_git(repo, "rev-parse", "--abbrev-ref", "HEAD")
+    head = run_git(repo, ["rev-parse", "--abbrev-ref", "HEAD"])
     return str(head.get("stdout") or "main").strip() or "main"

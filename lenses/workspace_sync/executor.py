@@ -253,14 +253,23 @@ def advance_run(
     save_run(workspace_root, run)
     if proc.get("kind") in {"git", "build", "deploy"} and not use_dry:
         write_checkpoint(workspace_root, run, step, proc)
-    result = execute_procedure(
-        lenses_repo_root=lenses_repo_root,
-        workspace_root=workspace_root,
-        catalog=catalog,
-        proc=proc,
-        run=run,
-        dry_run=bool(use_dry),
-    )
+    try:
+        result = execute_procedure(
+            lenses_repo_root=lenses_repo_root,
+            workspace_root=workspace_root,
+            catalog=catalog,
+            proc=proc,
+            run=run,
+            dry_run=bool(use_dry),
+        )
+    except Exception as exc:
+        result = {
+            "ok": False,
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": f"{type(exc).__name__}: {exc}",
+            "error": "step_failed",
+        }
     step["finished_at"] = _now()
     step["exit_code"] = result.get("exit_code")
     step["log_tail"] = _tail((result.get("stdout") or "") + "\n" + (result.get("stderr") or ""))
