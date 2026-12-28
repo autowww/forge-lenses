@@ -166,7 +166,7 @@ def scan_repo(repo: Path, workspace_root: Path, *, fetch: bool = False) -> dict[
         "origin": origin if rc_o == 0 else "",
         "dirty": bool(lines),
         "ship_dirty": any(
-            buckets[k] for k in ("source", "untracked", "generated", "submodule")
+            buckets[k] for k in ("source", "untracked", "submodule")
         ),
         "porcelain_count": len(lines),
         "buckets": {k: {"count": len(v), "sample": v[:8]} for k, v in buckets.items()},
