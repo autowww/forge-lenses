@@ -42,14 +42,21 @@ def write_checkpoint(
     dest.mkdir(parents=True, exist_ok=True)
     heads: dict[str, str] = {}
     record_heads = spec.get("record_heads")
-    scan = scan_workspace_sync(workspace_root)
+    names: list[str] = []
     if record_heads == "all":
-        for repo in scan.get("repos") or []:
-            heads[str(repo["name"])] = str(repo.get("head") or "")
+        names = [
+            p.name
+            for p in sorted(workspace_root.iterdir(), key=lambda x: x.name.lower())
+            if p.is_dir() and (p / ".git").exists()
+        ]
     elif isinstance(record_heads, list):
-        by_name = {r["name"]: r for r in scan.get("repos") or []}
-        for name in record_heads:
-            heads[str(name)] = str((by_name.get(name) or {}).get("head") or "")
+        names = [str(n) for n in record_heads]
+    for name in names:
+        repo = workspace_root / name
+        if not (repo / ".git").exists():
+            continue
+        head = run_git(repo, ["rev-parse", "HEAD"], timeout=15)
+        heads[name] = str(head.get("stdout") or "").strip()
     copied: dict[str, str] = {}
     for rel in spec.get("copy_files") or []:
         src = workspace_root / str(rel)

@@ -160,19 +160,21 @@ def merge_clean_step(ctx: dict[str, Any]) -> dict[str, Any]:
         default = default_branch(path)
         if not branch or branch == default:
             continue
-        if repo.get("dirty"):
+        if repo.get("dirty") or repo.get("ship_dirty"):
             lines.append(f"skip {repo['name']}: dirty")
             continue
         if ctx.get("dry_run"):
             lines.append(f"dry-run merge {repo['name']} {branch} -> {default}")
             continue
-        checkout = run_git(path, ["checkout", default])
+        checkout = run_git(path, ["checkout", default], timeout=60)
         if not checkout["ok"]:
-            return _fail(f"checkout_failed:{repo['name']}", stderr=checkout.get("stderr") or "")
-        merge = run_git(path, ["merge", "--no-ff", "--no-edit", branch])
+            lines.append(f"skip {repo['name']}: checkout failed")
+            continue
+        merge = run_git(path, ["merge", "--no-ff", "--no-edit", branch], timeout=60)
         if not merge["ok"]:
             run_git(path, ["merge", "--abort"])
-            return _fail(f"conflict:{repo['name']}", stderr=merge.get("stderr") or "")
+            lines.append(f"skip {repo['name']}: merge conflict")
+            continue
         lines.append(f"merged {repo['name']}")
     return _ok("\n".join(lines) or "no feature branches to merge")
 
