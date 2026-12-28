@@ -80,7 +80,8 @@ def pull_behind_step(ctx: dict[str, Any]) -> dict[str, Any]:
         result = run_git(path, ["pull", "--rebase", "--autostash"], timeout=180)
         if not result["ok"]:
             run_git(path, ["rebase", "--abort"])
-            return _fail(f"pull_failed:{repo['name']}", "\n".join(lines), result.get("stderr") or "")
+            lines.append(f"skip {repo['name']}: rebase conflict")
+            continue
         lines.append(f"pulled {repo['name']}")
     return _ok("\n".join(lines) or "no behind repos")
 
@@ -131,6 +132,9 @@ def push_ahead_step(ctx: dict[str, Any]) -> dict[str, Any]:
     lines = []
     for repo in scan.get("repos") or []:
         if repo.get("parked") or not (repo.get("ahead") or 0):
+            continue
+        if repo.get("behind"):
+            lines.append(f"skip {repo['name']}: still behind upstream")
             continue
         if not repo.get("upstream"):
             lines.append(f"skip {repo['name']}: no upstream")
