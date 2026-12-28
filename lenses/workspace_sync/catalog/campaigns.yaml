@@ -11,6 +11,8 @@ campaigns:
       - pull-behind
       - push-ahead
       - merge-clean-default
+      - pull-behind
+      - push-ahead
       - ks-propagate
       - deploy-public-sites
       - deploy-private-sites
