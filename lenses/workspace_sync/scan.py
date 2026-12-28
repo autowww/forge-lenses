@@ -13,6 +13,8 @@ NOISE_MARKERS = (
     ".cursor/",
     "node_modules/",
     ".venv/",
+    "test-results/",
+    "playwright-report/",
 )
 GENERATED_PREFIXES = (
     "website/",

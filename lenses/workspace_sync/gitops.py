@@ -63,8 +63,12 @@ def classified_stage_paths(repo: Path) -> list[str]:
         if bucket in {"secret", "noise"}:
             continue
         path = _path_from_porcelain(line)
-        if path:
-            paths.append(path)
+        if not path:
+            continue
+        ignored = run_git(repo, ["check-ignore", "-q", "--", path])
+        if ignored.get("exit_code") == 0:
+            continue
+        paths.append(path)
     return paths
 
 
