@@ -97,7 +97,13 @@ def _run_toolset(workspace_root: Path, proc: dict[str, Any], *, dry_run: bool) -
     return run_allowlisted_action(workspace_root, ".", argv, timeout_sec=int(proc.get("timeout_sec") or 900))
 
 
-def _run_http_fleet(proc: dict[str, Any], catalog: dict[str, Any], *, dry_run: bool) -> dict[str, Any]:
+def _run_http_fleet(
+    proc: dict[str, Any],
+    catalog: dict[str, Any],
+    *,
+    dry_run: bool,
+    workspace_root: Path | None = None,
+) -> dict[str, Any]:
     runner = dict(proc.get("runner") or {})
     body = dict(runner.get("body") or {})
     if proc.get("id") == "market-rollout" and catalog.get("market_skip_backup", True):
@@ -110,6 +116,11 @@ def _run_http_fleet(proc: dict[str, Any], catalog: dict[str, Any], *, dry_run: b
             "exit_code": 0,
             "error": "",
         }
+    from lenses.workspace_sync.steps import ensure_fleet_credentials
+
+    root = workspace_root or Path(str(os.environ.get("LENSES_WORKSPACE_ROOT") or ""))
+    if root:
+        ensure_fleet_credentials(root)
     base = (os.environ.get("FORGE_FLEET_BASE_URL") or "").rstrip("/")
     token = os.environ.get("FORGE_FLEET_BEARER_TOKEN") or ""
     if not base or not token:
@@ -194,7 +205,7 @@ def execute_procedure(
     if rtype == "toolset_script":
         return _run_toolset(workspace_root, proc, dry_run=dry_run)
     if rtype == "http_fleet":
-        return _run_http_fleet(proc, catalog, dry_run=dry_run)
+        return _run_http_fleet(proc, catalog, dry_run=dry_run, workspace_root=workspace_root)
     if rtype == "git_action":
         repo = workspace_root / str(runner.get("repo") or "")
         action = str(runner.get("action") or "status")

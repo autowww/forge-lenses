@@ -201,6 +201,22 @@ def deploy_private_sites_step(ctx: dict[str, Any]) -> dict[str, Any]:
     return _ok("\n".join(lines) or "no private sites")
 
 
+def ensure_fleet_credentials(workspace_root: Path) -> None:
+    if os.environ.get("FORGE_FLEET_BASE_URL") and os.environ.get("FORGE_FLEET_BEARER_TOKEN"):
+        return
+    secrets = workspace_root / "forge-certificators" / "example-banks" / "forge-certificator-secrets.env"
+    if not secrets.is_file():
+        return
+    for line in secrets.read_text(encoding="utf-8").splitlines():
+        raw = line.strip()
+        if not raw or raw.startswith("#") or "=" not in raw:
+            continue
+        key, value = raw.split("=", 1)
+        key = key.strip()
+        if key in {"FORGE_FLEET_BASE_URL", "FORGE_FLEET_BEARER_TOKEN"} and not os.environ.get(key):
+            os.environ[key] = value.strip().strip('"').strip("'")
+
+
 def fleet_upgrade_step(ctx: dict[str, Any]) -> dict[str, Any]:
     root = Path(ctx["workspace_root"])
     fleet = root / "forge-fleet"
@@ -208,6 +224,7 @@ def fleet_upgrade_step(ctx: dict[str, Any]) -> dict[str, Any]:
         return _fail("forge_fleet_missing")
     if ctx.get("dry_run"):
         return _ok("dry-run fleet upgrade --remote-upgrade --publish-apt-cdn --no-install")
+    ensure_fleet_credentials(root)
     from lenses.shell_actions import run_allowlisted_action
 
     return run_allowlisted_action(
