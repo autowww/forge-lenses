@@ -133,25 +133,45 @@ def _run_http_fleet(
         }
     url = base + str(runner.get("path") or "")
     data = json.dumps(body).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=data,
-        method=str(runner.get("method") or "POST"),
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=int(proc.get("timeout_sec") or 120)) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
-            return {"ok": True, "stdout": raw, "stderr": "", "exit_code": 0, "error": ""}
-    except urllib.error.HTTPError as exc:
-        raw = exc.read().decode("utf-8", errors="replace")
-        return {"ok": False, "error": "deploy_failed", "stdout": raw, "stderr": str(exc), "exit_code": exc.code}
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "deploy_failed", "stdout": "", "stderr": str(exc), "exit_code": -1}
+    timeout = int(proc.get("timeout_sec") or 120)
+    last_error = ""
+    last_body = ""
+    last_code = -1
+    for attempt in range(3):
+        req = urllib.request.Request(
+            url,
+            data=data,
+            method=str(runner.get("method") or "POST"),
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                return {"ok": True, "stdout": raw, "stderr": "", "exit_code": 0, "error": ""}
+        except urllib.error.HTTPError as exc:
+            last_body = exc.read().decode("utf-8", errors="replace")
+            last_error = str(exc)
+            last_code = exc.code
+            if exc.code not in {502, 503, 504} or attempt == 2:
+                return {
+                    "ok": False,
+                    "error": "deploy_failed",
+                    "stdout": last_body,
+                    "stderr": last_error,
+                    "exit_code": last_code,
+                }
+        except Exception as exc:  # noqa: BLE001
+            last_error = str(exc)
+            if attempt == 2:
+                return {"ok": False, "error": "deploy_failed", "stdout": "", "stderr": last_error, "exit_code": -1}
+        import time
+
+        time.sleep(60)
+    return {"ok": False, "error": "deploy_failed", "stdout": last_body, "stderr": last_error, "exit_code": last_code}
 
 
 def _preconditions_ok(

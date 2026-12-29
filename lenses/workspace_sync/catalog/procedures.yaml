@@ -216,7 +216,7 @@ procedures:
       method: POST
       path: /v1/admin/forge-llm-control-plane-rollout
       body:
-        sync: true
+        sync: false
     timeout_sec: 120
     confirm_required: true
     dry_run_supported: true
