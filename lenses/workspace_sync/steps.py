@@ -198,7 +198,6 @@ def deploy_private_sites_step(ctx: dict[str, Any]) -> dict[str, Any]:
         if not ran.get("ok"):
             return _fail(f"deploy_failed:{site}", ran.get("stdout") or "", ran.get("stderr") or "")
         lines.append(f"deployed {site}")
-        _ = result
     return _ok("\n".join(lines) or "no private sites")
 
 
